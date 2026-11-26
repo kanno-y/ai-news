@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIニュース朝刊 2026-11-27</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--sub:#5b6474;--accent:#2f6fed;--warn:#d9480f}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1e232b;--ink:#e8ebf0;--sub:#9aa3b2;--accent:#6e9bff;--warn:#ff8a5c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+header h1{margin:0;font-size:26px}header p{margin:4px 0 0;color:var(--sub)}
+.lead{background:var(--card);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:24px 0}
+.lead b{color:var(--warn)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{border:1px solid var(--sub);background:transparent;color:var(--ink);border-radius:999px;padding:4px 14px;cursor:pointer;font-size:14px}
+.filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sec{margin:20px 0 10px;font-size:19px}
+.none{color:var(--sub);font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:16px}
+.card{background:var(--card);border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px}
+.tag{font-size:12px;color:var(--sub)}
+.card h2{margin:0;font-size:17px;line-height:1.5}.card p{margin:0}
+.try{background:rgba(47,111,237,.12);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}.try b{color:var(--accent)}
+.cmd{display:flex;gap:8px;align-items:flex-start}.cmd code{flex:1;display:block;white-space:pre-wrap;word-break:break-all;padding:6px 8px}
+.card a{color:var(--accent);font-size:14px;text-decoration:none;margin-top:auto}.card a:hover{text-decoration:underline}
+footer{margin-top:32px;color:var(--sub);font-size:13px}
+.tips{margin-top:40px}.sec-h{font-size:21px;margin:0 0 4px}.sec-sub{margin:0 0 16px;color:var(--sub);font-size:14px}
+code{font-size:.9em;background:rgba(127,127,127,.15);padding:0 4px;border-radius:4px}
+.share{border:1px dashed var(--sub);border-radius:8px;padding:8px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.share-h{font-size:12px;color:var(--sub)}.share-t{margin:0;word-break:break-all}
+.copy{align-self:flex-end;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:6px;padding:2px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
+.copy.done{background:var(--accent);color:#fff}
+.must{color:var(--warn);margin-left:6px;font-weight:600}
+</style><body><div class="wrap">
+<header><h1>AIニュース朝刊</h1><p class="idx-link" style="margin:4px 0"><a href="../index.html" style="color:inherit;font-size:.9em">過去分の一覧 →</a></p><p>2026年11月27日（金）　ニュース3件・Tips3件</p></header>
+<div class="lead"><b>今日のひとこと</b>　GitHub で <code>gh search prs "docs: dependency audit notes" --owner &lt;組織名&gt;</code> を1回だけ走らせてみましょう。進行中の CI シークレット窃取キャンペーンの「下見 PR」が来ていないかを、1分で確かめられます。</div>
+<div class="filters" id="f"><button class="on" data-c="all">すべて</button><button data-c="must">⚠️ 要確認</button><button data-c="skill">🧭 エージェント活用スキル</button><button data-c="sec">🔒 セキュリティ</button><button data-c="tool">🛠 ツール活用</button></div>
+
+<section data-s="must"><h3 class="sec">⚠️ 要確認</h3><p class="none">今日は、菅野さんの環境ですぐ対応が要る破壊的変更や廃止はありません。</p></section>
+
+<section data-s="skill"><h3 class="sec">🧭 エージェント活用スキル</h3><div class="grid">
+<article class="card" data-c="skill"><span class="tag">🧭 エージェント活用スキル</span><h2>CLAUDE.md には「コードを読んでも分からないこと」だけを書き、守られない行は hook に移す</h2><p>11月16日時点の Anthropic のベストプラクティスをまとめた記事です。書く前に「コードを読めば分かるか」「Claude は実際にそこを見るか」の2つを問い、両方 yes なら書かない。会議で決めたこと、頭の中にあるデプロイ手順、テストに要る環境変数のように、リポジトリに無い情報だけを残します。強調しても守られない行は CLAUDE.md ではなく hook の担当、という線引きも示しています。</p><div class="try"><b>👉 やってみる：</b>今の CLAUDE.md を Claude Code に棚卸しさせる（まだ書き換えない）。<div class="cmd"><code id="c1">CLAUDE.md の各行を表にして、「コードを読めば分かる（削除候補）」「リポジトリに無い情報（残す）」「必ず守らせたいのに守られていない（hook や deny ルールに移す候補）」「特定ディレクトリだけの話（.claude/rules/ に移す候補）」に分類して。根拠になるファイルパスも添えて。ファイルはまだ編集しないで。</code><button class="copy" data-target="c1">コピー</button></div>表を見て、削る行・移す行を自分で決めてから PR にする。テストを走らせるコマンドの行は必ず残す（記事では CLAUDE.md で一番役に立つ行とされています）。</div><a href="https://www.getlockstep.dev/blog/claude-code-best-practices" target="_blank">Lockstep：Claude Code best practices (2026) ↗</a></article>
+</div></section>
+
+<section data-s="sec"><h3 class="sec">🔒 セキュリティ</h3><div class="grid">
+<article class="card" data-c="sec"><span class="tag">🔒 セキュリティ</span><h2>GitHub Actions と npm の install フックから CI シークレットを盗む「wfx-loot」を、PR・コミット・AWS の信頼ポリシーで点検する</h2><p>OX Security によると、乗っ取られた GitHub アカウントが「docs: dependency audit notes」という下見 PR で書き込み権限を確かめ、CI 整備に見せかけた悪性コミットを入れて数秒〜数分で取り消し、ワークフローの実行とログも消します。盗む対象は GitHub トークン、AWS などのクラウド認証情報、npm の公開トークン、AI プロバイダーの API キーで、記事公開時点でもキャンペーンは続いていました。消された実行は run 番号の欠番として残るのが一番確かな手がかりとされています。</p><div class="try"><b>👉 やってみる：</b>関わっている組織で、記事が挙げる PR・コミット名を検索し、AWS 側に残る裏口も探す。<div class="cmd"><code id="c2">gh search prs "docs: dependency audit notes" --owner &lt;組織名&gt; --state open</code><button class="copy" data-target="c2">コピー</button></div><div class="cmd"><code id="c3">gh search commits "ci: refresh build cache" --owner &lt;組織名&gt;</code><button class="copy" data-target="c3">コピー</button></div><div class="cmd"><code id="c4">aws iam list-roles --query "Roles[?contains(to_json(AssumeRolePolicyDocument), '\"AWS\":\"*\"')].RoleName" --output text</code><button class="copy" data-target="c4">コピー</button></div>ヒットしたら、そのリポジトリの Actions から届くシークレットとロールはすべて漏れた前提で入れ替える。記事は CloudTrail で wfx- で始まるセッション名も探すよう勧めています。</div><a href="https://www.ox.security/blog/thousands-of-github-accounts-hijacked-with-wfx-loot-ci-secret-stealing-malware-via-github-actions-npm/" target="_blank">OX Security：wfx-loot CI Secret Stealing Malware ↗</a></article>
+</div></section>
+
+<section data-s="tool"><h3 class="sec">🛠 ツール活用</h3><div class="grid">
+<article class="card" data-c="tool"><span class="tag">🛠 ツール活用</span><h2>Claude Code v2.1.332：MCP サーバーの Skill を <code>/</code> メニューから使い、Skill に埋め込まれたシェルを <code>PreSkillShellCommand</code> で止める</h2><p>11月25日の v2.1.332 で、MCP サーバーが提供する Skill（ベータ）が <code>server:skill</code> の名前で <code>/</code> メニューに出るようになりました。あわせて、Skill やコマンドが読み込み時に走らせるシェルを事前に拒否できる <code>PreSkillShellCommand</code> フックが入りました。拒否すると Skill はそのシェルの出力なしで読み込まれます。外から入れた Skill が勝手にネットワークへ出るのを止める用途に使えます。</p><div class="try"><b>👉 やってみる：</b>更新して <code>/</code> を押し、<code>server:skill</code> 形式の Skill が出るか見る。そのうえで <code>.claude/settings.json</code> に、Skill 読み込み時の <code>curl</code> を止めるフックを足す。<div class="cmd"><code id="c5">claude update &amp;&amp; claude --version</code><button class="copy" data-target="c5">コピー</button></div><div class="cmd"><code id="c6">{
+  "hooks": {
+    "PreSkillShellCommand": [
+      { "matcher": "Bash",
+        "hooks": [ { "type": "command", "if": "Bash(curl *)",
+          "command": "echo 'Skill 読み込み時の curl は止めています' &gt;&amp;2; exit 2" } ] }
+    ]
+  }
+}</code><button class="copy" data-target="c6">コピー</button></div>v2.1.331 以前の Claude Code でこの設定を読むと起動時にダイアログが出るので、チームで共有する前に全員の版をそろえる。</div><a href="https://code.claude.com/docs/en/changelog" target="_blank">Claude Code changelog（2.1.332） ↗</a></article>
+</div></section>
+
+<section class="tips"><h2 class="sec-h">👥 チームに共有したいTips</h2><p class="sec-sub">「共有用」の文はそのまま Slack に貼れます。</p><div class="grid">
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>2回直してもずれるなら、3回目を言う前に <code>/clear</code> してプロンプトを書き直す</h2><p>ずれ始めたらすぐ <code>Esc</code> で止め、2回修正しても直らなければ <code>/clear</code> で会話をリセットし、よりよいプロンプトで始め直すのが Anthropic の勧め方です。修正を重ねて文脈が汚れるのを防げます。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share1">Claude Code がずれたときは、3回目の修正を言う前に /clear して、ファイル名・症状・完成の条件を入れたプロンプトで始め直すのがおすすめだそうです。ずれ始めたら Esc ですぐ止めるのもコツです。https://www.getlockstep.dev/blog/claude-code-best-practices</p><button class="copy" data-target="share1">コピー</button></div><a href="https://www.getlockstep.dev/blog/claude-code-best-practices" target="_blank">Lockstep：Claude Code best practices (2026) ↗</a></article>
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>worktree で並列に動かすときは <code>.env</code> を <code>.worktreeinclude</code> に書いておく</h2><p><code>claude -w</code> でセッションごとに worktree を分けると、gitignore された <code>.env</code> などは新しい worktree に入りません。<code>.worktreeinclude</code> に列挙しておくとコピーされるので、並列セッションでテストが環境変数不足で落ちるのを防げます。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share2">Claude Code を claude -w で worktree ごとに並列で動かすときは、.env のような gitignore 済みの小さなファイルを .worktreeinclude に書いておくと、新しい worktree にもコピーされます。https://www.getlockstep.dev/blog/claude-code-best-practices</p><button class="copy" data-target="share2">コピー</button></div><a href="https://www.getlockstep.dev/blog/claude-code-best-practices" target="_blank">Lockstep：Claude Code best practices (2026) ↗</a></article>
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>「Claude Code に何を使っているか」は <code>/usage</code> の内訳で見る</h2><p>有料プランでは <code>/usage</code> が使用量を Skill・サブエージェント・プラグイン・MCP サーバーごとに分けて表示します。ループやゴールチェック、サブエージェントは入力していない間もリクエストを送り続けるので、まず内訳で見当を付けます。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share3">Claude Code の使用量が気になったら、/usage を開くと Skill・サブエージェント・プラグイン・MCP サーバーごとの内訳が見られます（有料プラン）。/loop やサブエージェントは手を離している間も動くので、そこから見るのがおすすめです。https://www.getlockstep.dev/blog/claude-code-best-practices</p><button class="copy" data-target="share3">コピー</button></div><a href="https://www.getlockstep.dev/blog/claude-code-best-practices" target="_blank">Lockstep：Claude Code best practices (2026) ↗</a></article>
+</div></section>
+<footer>出典は各リンク先の一次情報・報道記事です。</footer></div><script>
+document.getElementById('f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+document.querySelectorAll('#f button').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('section[data-s]').forEach(s=>s.style.display=(b.dataset.c==='all'||s.dataset.s===b.dataset.c)?'':'none');});
+</script><script>
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);return ok}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.target).textContent;let ok=false;
+try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true}}catch(e){}
+if(!ok)ok=fallbackCopy(t);b.textContent=ok?'コピーしました':'コピーできませんでした';b.classList.toggle('done',ok);setTimeout(()=>{b.textContent='コピー';b.classList.remove('done')},1800)}));
+</script><p class="idx-link" style="text-align:center;margin:24px 0 32px"><a href="../index.html" style="color:inherit">← 過去分の一覧へ</a></p>
+</body></html>
