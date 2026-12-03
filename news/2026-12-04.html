@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIニュース朝刊 2026-12-04</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--sub:#5b6474;--accent:#2f6fed;--warn:#d9480f}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1e232b;--ink:#e8ebf0;--sub:#9aa3b2;--accent:#6e9bff;--warn:#ff8a5c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+header h1{margin:0;font-size:26px}header p{margin:4px 0 0;color:var(--sub)}
+.lead{background:var(--card);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:24px 0}
+.lead b{color:var(--warn)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{border:1px solid var(--sub);background:transparent;color:var(--ink);border-radius:999px;padding:4px 14px;cursor:pointer;font-size:14px}
+.filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sec{margin:20px 0 10px;font-size:19px}
+.none{color:var(--sub);font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:16px}
+.card{background:var(--card);border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px}
+.tag{font-size:12px;color:var(--sub)}
+.card h2{margin:0;font-size:17px;line-height:1.5}.card p{margin:0}
+.try{background:rgba(47,111,237,.12);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}.try b{color:var(--accent)}
+.cmd{display:flex;gap:8px;align-items:flex-start}.cmd code{flex:1;display:block;white-space:pre-wrap;word-break:break-all;padding:6px 8px}
+.card a{color:var(--accent);font-size:14px;text-decoration:none;margin-top:auto}.card a:hover{text-decoration:underline}
+footer{margin-top:32px;color:var(--sub);font-size:13px}
+.tips{margin-top:40px}.sec-h{font-size:21px;margin:0 0 4px}.sec-sub{margin:0 0 16px;color:var(--sub);font-size:14px}
+code{font-size:.9em;background:rgba(127,127,127,.15);padding:0 4px;border-radius:4px}
+.share{border:1px dashed var(--sub);border-radius:8px;padding:8px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.share-h{font-size:12px;color:var(--sub)}.share-t{margin:0;word-break:break-all}
+.copy{align-self:flex-end;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:6px;padding:2px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
+.copy.done{background:var(--accent);color:#fff}
+.must{color:var(--warn);margin-left:6px;font-weight:600}
+</style>
+<body><div class="wrap">
+<header><h1>AIニュース朝刊</h1><p class="idx-link" style="margin:4px 0"><a href="../index.html" style="color:inherit;font-size:.9em">過去分の一覧 →</a></p><p>2026年12月4日（金）　ニュース4件・Tips2件</p></header>
+<div class="lead"><b>今日のひとこと</b>　<code>claude mcp list</code> を1回走らせて、修正版のない <code>gemini-mcp-tool</code> が入っていないかを確かめましょう。ついでに「別の CLI を呼ぶ MCP サーバー」がどれかを把握しておくと、次の脆弱性情報にすぐ反応できます。</div>
+<div class="filters" id="f"><button class="on" data-c="all">すべて</button><button data-c="must">⚠️ 要確認</button><button data-c="skill">🧭 エージェント活用スキル</button><button data-c="sec">🔒 セキュリティ</button><button data-c="tool">🛠 ツール活用</button></div>
+
+<section data-s="must"><h3 class="sec">⚠️ 要確認</h3><p class="none">今回、菅野さんの環境で対応が要る破壊的変更・廃止はありませんでした。</p></section>
+
+<section data-s="skill"><h3 class="sec">🧭 エージェント活用スキル</h3><div class="grid">
+<article class="card" data-c="skill"><span class="tag">🧭 エージェント活用スキル</span><h2>仕様書に「最初に読むもの」「機械で確かめる完了条件」「止まって聞く条件」の欄を作り、エージェントが推測で埋める余地を消す</h2><p>Sorin Mustaca の Agentic Scrum 第3回（11月30日更新）は、要件をコーディングエージェント向けの <code>agent-spec.md</code> に訳し直す型を示しています。Goal・Read first・Tasks, in order・Interfaces and contracts・Constraints・Definition of done・Out of scope・Stop and ask when の欄を固定し、完了条件は形容詞ではなく機械で実行できるコマンドにし、要件とコードが矛盾したら推測せず止まらせる、という考え方です。AGENTS.md は1ページ以内に抑え、機能ごとの要件はそこに書かない、とも勧めています。</p><div class="try"><b>👉 やってみる：</b>次に着手するチケットで、実装の前にこう頼んで仕様だけを作らせ、自分でレビューしてから実装に進む（パスやコマンドはリポジトリに合わせる）。<div class="cmd"><code id="c1">まだコードは書かないで。このチケットの内容から specs/&lt;チケット番号&gt;/agent-spec.md を次の見出しで作って。
+## Goal
+## Read first（読むべきファイルとフォルダを具体的なパスで）
+## Tasks, in order（1つずつレビューできる小ささで）
+## Interfaces and contracts（GraphQL のスキーマ、入力と出力、空のときの振る舞い）
+## Constraints（新しい依存を足さない など）
+## Definition of done（npx vitest run、npm run lint、npx tsc --noEmit のように実行できるコマンドだけ）
+## Out of scope
+## Stop and ask when（要件と今のコードが矛盾したとき、Read first 以外のフォルダを変える必要が出たとき）
+「適切に」「速く」のようなあいまいな言葉は使わず、書いていない前提があれば最後に一覧にして。</code><button class="copy" data-target="c1">コピー</button></div>でき上がったら、あいまいな語・書かれていない前提・どのタスクも扱っていない失敗ケース・大きすぎるタスク・機械で確かめられない完了条件の5点を見て、直しは手で書き換えずにエージェントに指摘して作り直させる。</div><a href="https://www.sorinmustaca.com/agentic-scrum-part-3-specs-a-coding-agent-can-follow/" target="_blank">Sorin Mustaca：Agentic Scrum, Part 3 of 5 ↗</a></article>
+</div></section>
+
+<section data-s="sec"><h3 class="sec">🔒 セキュリティ</h3><div class="grid">
+<article class="card" data-c="sec"><span class="tag">🔒 セキュリティ</span><h2>修正版のない gemini-mcp-tool の引数インジェクション（CVE-2026-142216）を手がかりに、CLI を包む MCP サーバーを点検する</h2><p>gemini-mcp-tool 1.1.8 までは <code>model</code> パラメータを確かめずに Gemini CLI のコマンドラインへ渡すため、プロンプトインジェクションで <code>--yolo</code> を紛れ込ませると、ホストでシェルコマンドやファイル変更が確認なしに走ります（CVSS 4.0 で 7.7）。12月3日時点で修正版はありません。Web ページや README、Issue を読んだエージェントがこのツールを呼ぶだけで起きるので、「別の CLI を呼び出す MCP サーバー」全般に同じ型の穴がないかを見るきっかけになります。</p><div class="try"><b>👉 やってみる：</b>まず仕事と個人の両方の環境で、入っているかを探す。<div class="cmd"><code id="c2">claude mcp list | grep -i gemini; grep -rn "gemini-mcp-tool" .mcp.json ~/.claude.json ~/.cursor/mcp.json 2&gt;/dev/null</code><button class="copy" data-target="c2">コピー</button></div>見つかったら、修正版が出るまで外すか、<code>~/.gemini/settings.json</code> で <code>security.disableYoloMode</code> を <code>true</code> にし、<code>ask-gemini</code> と <code>brainstorm</code> を自動許可から外す。ほかのサーバーもまとめて Claude Code に見させる。<div class="cmd"><code id="c3">.mcp.json と ~/.claude.json に登録されている MCP サーバーのうち、内部で別のコマンドラインツールを起動するものを挙げて。それぞれについて、ツールの引数がそのままコマンドライン引数やシェルに渡る箇所がないかを、npx で取ってくるパッケージなら公開ソースで確かめて表にして。設定はまだ変えないで。</code><button class="copy" data-target="c3">コピー</button></div></div><a href="https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-141614" target="_blank">ENISA EUVD：EUVD-2026-141614（CVE-2026-142216） ↗</a></article>
+</div></section>
+
+<section data-s="tool"><h3 class="sec">🛠 ツール活用</h3><div class="grid">
+<article class="card" data-c="tool"><span class="tag">🛠 ツール活用</span><h2>Grok Build 2.0.9（旧 Cursor CLI）の <code>grok generate-rule</code> で、プロジェクトのルールファイルを対話で作る</h2><p>12月3日の Grok Build 2.0.9 で、プロジェクト用・ユーザー用のルールファイルを対話しながら作る <code>grok generate-rule</code> と、今のディレクトリの N 番目に新しいセッションを再開する <code>--resume=-N</code> が入りました。2.0 のインストーラーは <code>cursor-agent</code> の名前が空いていればそのコマンドも作るので、既存のスクリプトはそのまま呼べます。</p><div class="try"><b>👉 やってみる：</b>作業リポジトリで版とアカウントを確かめてから、繰り返し口頭で伝えている決まり（例：テストは Vitest、GraphQL の型は生成物を使う、Lambda のハンドラは薄く保つ）を1つ選んでルールにする。<div class="cmd"><code id="c4">grok about &amp;&amp; grok generate-rule</code><button class="copy" data-target="c4">コピー</button></div>できたファイルを開き、コードを読めば分かることまで書かれていないかを削ってからコミットする。前の作業に戻るときは <code>grok --resume=-2</code> のように番号で呼び出す。</div><a href="https://grok.com/product/build/changelog" target="_blank">Grok Build changelog（2.0.9） ↗</a></article>
+<article class="card" data-c="tool"><span class="tag">🛠 ツール活用</span><h2>Claude Code の <code>Interrupt</code> hook で、並列セッションの「誰が止めたか」を記録する</h2><p>12月3日の v2.1.335 で、ターンが中断されたときに発火し、止めたのが人か、別のセッションか、システムかを伝える <code>Interrupt</code> hook イベントが加わりました。Orca で複数のセッションを並べているとき、どれがなぜ止まったのかを後から追えるようになります。</p><div class="try"><b>👉 やってみる：</b>Claude Code を v2.1.335 以降にしたうえで、こう頼んで記録用の hook を足す。<div class="cmd"><code id="c5">Claude Code の hooks のドキュメントで Interrupt イベントの入力の形を確かめて、中断されるたびに日時・セッションID・カレントディレクトリ・誰が止めたかを ~/.claude/interrupts.log に1行追記する hook を ~/.claude/settings.json に追加して。追加前に差分を見せて。</code><button class="copy" data-target="c5">コピー</button></div>しばらく使ったら <code>tail ~/.claude/interrupts.log</code> で、システム側の中断が多いセッション（上限待ちやタイムアウト）がないかを見る。</div><a href="https://code.claude.com/docs/en/changelog" target="_blank">Claude Code changelog（2.1.335） ↗</a></article>
+</div></section>
+
+<section class="tips"><h2 class="sec-h">👥 チームに共有したいTips</h2><p class="sec-sub">「共有用」の文はそのまま Slack に貼れます。</p><div class="grid">
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>Claude Code に探させるときは、Glob をフォルダ名から始めて範囲を絞る</h2><p>v2.1.336 で、<code>src/**/*.ts</code> のようにフォルダを名指しした Glob パターンは、そのフォルダだけを検索するようになりました。大きなリポジトリでは「どこを探すか」を依頼文で指定すると速くなります。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share1">Claude Code v2.1.336 から、src/**/*.ts のようにフォルダ名で始まる Glob はそのフォルダの中だけを探すようになりました。大きいリポジトリでファイル探しが遅いときは、依頼文で「packages/api/ の中から探して」のように範囲を伝えてみてください。https://code.claude.com/docs/en/changelog</p><button class="copy" data-target="share1">コピー</button></div><a href="https://code.claude.com/docs/en/changelog" target="_blank">Claude Code changelog（2.1.336） ↗</a></article><article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>信頼できないページやリポジトリを読ませる前に <code>/mcp disable all</code></h2><p>v2.1.335 で、ターミナルの <code>/mcp disable</code>・<code>/mcp enable</code> を名前なしで打つと MCP の画面が開き、<code>all</code> で全サーバーをまとめて切り替えられるようになりました。外部の Issue や README を読ませる作業の間だけ MCP を止めておくのが手軽になります。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share2">Claude Code v2.1.335 から /mcp disable all で MCP サーバーをまとめて止められるようになりました。知らないリポジトリや外部の Issue を読ませるときは、その間だけ止めておくとプロンプトインジェクション対策として安心です（戻すときは /mcp enable all）。https://code.claude.com/docs/en/changelog</p><button class="copy" data-target="share2">コピー</button></div><a href="https://code.claude.com/docs/en/changelog" target="_blank">Claude Code changelog（2.1.335） ↗</a></article>
+</div></section>
+<footer>出典は各リンク先の一次情報・報道記事です。</footer></div><script>
+document.getElementById('f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+document.querySelectorAll('#f button').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('section[data-s]').forEach(s=>s.style.display=(b.dataset.c==='all'||s.dataset.s===b.dataset.c)?'':'none');});
+</script><script>
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);return ok}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.target).textContent;let ok=false;
+try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true}}catch(e){}
+if(!ok)ok=fallbackCopy(t);b.textContent=ok?'コピーしました':'コピーできませんでした';b.classList.toggle('done',ok);setTimeout(()=>{b.textContent='コピー';b.classList.remove('done')},1800)}));
+</script><p class="idx-link" style="text-align:center;margin:24px 0 32px"><a href="../index.html" style="color:inherit">← 過去分の一覧へ</a></p>
+</body></html>
