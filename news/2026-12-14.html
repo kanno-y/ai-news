@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIニュース朝刊 2026-12-14</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--sub:#5b6474;--accent:#2f6fed;--warn:#d9480f}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1e232b;--ink:#e8ebf0;--sub:#9aa3b2;--accent:#6e9bff;--warn:#ff8a5c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+header h1{margin:0;font-size:26px}header p{margin:4px 0 0;color:var(--sub)}
+.lead{background:var(--card);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:24px 0}
+.lead b{color:var(--warn)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{border:1px solid var(--sub);background:transparent;color:var(--ink);border-radius:999px;padding:4px 14px;cursor:pointer;font-size:14px}
+.filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sec{margin:20px 0 10px;font-size:19px}
+.none{color:var(--sub);font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:16px}
+.card{background:var(--card);border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px}
+.tag{font-size:12px;color:var(--sub)}
+.card h2{margin:0;font-size:17px;line-height:1.5}.card p{margin:0}
+.try{background:rgba(47,111,237,.12);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}.try b{color:var(--accent)}
+.cmd{display:flex;gap:8px;align-items:flex-start}.cmd code{flex:1;display:block;white-space:pre-wrap;word-break:break-all;padding:6px 8px}
+.card a{color:var(--accent);font-size:14px;text-decoration:none;margin-top:auto}.card a:hover{text-decoration:underline}
+footer{margin-top:32px;color:var(--sub);font-size:13px}
+.tips{margin-top:40px}.sec-h{font-size:21px;margin:0 0 4px}.sec-sub{margin:0 0 16px;color:var(--sub);font-size:14px}
+code{font-size:.9em;background:rgba(127,127,127,.15);padding:0 4px;border-radius:4px}
+.share{border:1px dashed var(--sub);border-radius:8px;padding:8px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.share-h{font-size:12px;color:var(--sub)}.share-t{margin:0;word-break:break-all}
+.copy{align-self:flex-end;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:6px;padding:2px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
+.copy.done{background:var(--accent);color:#fff}
+.must{color:var(--warn);margin-left:6px;font-weight:600}
+</style>
+<body><div class="wrap">
+<header><h1>AIニュース朝刊</h1><p class="idx-link" style="margin:4px 0"><a href="../index.html" style="color:inherit;font-size:.9em">過去分の一覧 →</a></p><p>2026年12月14日（月）　ニュース5件・Tips2件</p></header>
+<div class="lead"><b>今日のひとこと</b>　仕事のリポジトリの <code>.claude/settings.json</code> に、<code>tsc --noEmit</code> が通るまで Claude が作業を終えられない <code>Stop</code> hook を1つ足してみましょう（設定は下の 🧭 にあります）。</div>
+<div class="filters" id="f"><button class="on" data-c="all">すべて</button><button data-c="must">⚠️ 要確認</button><button data-c="skill">🧭 エージェント活用スキル</button><button data-c="sec">🔒 セキュリティ</button><button data-c="tool">🛠 ツール活用</button></div>
+
+<section data-s="must"><h3 class="sec">⚠️ 要確認</h3><p class="none">今回は、対応が必要な破壊的変更・廃止・重大なセキュリティ修正はありませんでした。</p></section>
+
+<section data-s="skill"><h3 class="sec">🧭 エージェント活用スキル</h3><div class="grid">
+<article class="card" data-c="skill"><span class="tag">🧭 エージェント活用スキル</span><h2>「終わりました」を型チェックで裏づける：<code>Stop</code> hook で、<code>tsc</code> が通るまで Claude に作業を終えさせない</h2><p>Claude Code の公式ベストプラクティスは、Claude は「終わったように見えた」ところで止まるので、合否が出るチェックを渡すべきだとしています。CLAUDE.md に「最後に型チェックして」と書いても守られるのは大半のときだけで、必ず守らせたいなら <code>Stop</code> hook で強制します。終了コード 2 で終了を止め、stderr に出した内容が「まだ終われない理由」として Claude に返ります。</p><div class="try"><b>👉 やってみる：</b>Next.js のリポジトリの <code>.claude/settings.json</code> に次を足す（pnpm でなければ <code>npx tsc --noEmit</code> に置き換える）。<div class="cmd"><code id="c1">{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "pnpm tsc --noEmit 1&gt;&amp;2 || exit 2" }
+        ]
+      }
+    ]
+  }
+}</code><button class="copy" data-target="c1">コピー</button></div>動きを確かめるには、わざと型が壊れる変更を頼む。<div class="cmd"><code id="c2">どこか1つの関数の戻り値の型を、呼び出し側と合わない型に変えて。変えたら作業を終えて。</code><button class="copy" data-target="c2">コピー</button></div>終わらずにコンパイルエラーを読んで直しに戻れば成功です。Vitest まで毎回回すと遅いので、まずは型チェックだけにする。なお、ツールを使わずに8回続けて止めると、Claude Code は次の停止を通します（上限は <code>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP</code> で変えられます）。</div><a href="https://code.claude.com/docs/en/best-practices" target="_blank">Claude Code Docs：Best practices（Give Claude a check to run） ↗</a></article>
+<article class="card" data-c="skill"><span class="tag">🧭 エージェント活用スキル</span><h2>一部のディレクトリだけのルールは、<code>paths</code> 付きの <code>.claude/rules/</code> に分けて、CLAUDE.md を短く保つ</h2><p>CLAUDE.md は毎回すべて読み込まれ、関係ない作業でも注意を少しずつ取られます。公式ガイドは、特定の場所でしか効かないルールを <code>.claude/rules/</code> に置き、<code>paths:</code> で対象を絞って、そこを触るときだけ読ませる方法を勧めています。</p><div class="try"><b>👉 やってみる：</b>Claude Code に、いまの CLAUDE.md から分けられるルールを探させる。<div class="cmd"><code id="c3">CLAUDE.md と AGENTS.md を読んで、特定のディレクトリ（例：Next.js の app/、AppSync のリゾルバ、Lambda、IaC）を触るときにしか関係しないルールを洗い出して。ルールごとに、移す先のファイル名（.claude/rules/〇〇.md）と paths に書く glob を表にして。まだファイルは変えないで。</code><button class="copy" data-target="c3">コピー</button></div>表を見て納得したら、1つずつ次の形で作る（glob は自分のリポジトリに合わせる）。<div class="cmd"><code id="c4">---
+paths:
+  - "src/app/**/*.tsx"
+---
+- Server Component が既定。"use client" は状態やイベントが要るファイルだけに付ける</code><button class="copy" data-target="c4">コピー</button></div>作ったら、そのディレクトリのファイルを触る作業を頼んでから <code>/context all</code> を打ち、ルールが読み込まれているかを見る。</div><a href="https://code.claude.com/docs/en/best-practices" target="_blank">Claude Code Docs：Best practices（Scope rules to one part of the codebase） ↗</a></article>
+</div></section>
+
+<section data-s="sec"><h3 class="sec">🔒 セキュリティ</h3><div class="grid">
+<article class="card" data-c="sec"><span class="tag">🔒 セキュリティ</span><h2>他人のリポジトリを clone したら、エージェントに「README のとおりにセットアップして」と頼む前に、設定ファイルを指すシンボリックリンクを探す</h2><p>12月11日に公開された Zed のアドバイザリ（GHSA-v428-q8gr-cfpg、深刻度 High、v1.3.5 で修正）では、<code>hello.txt</code> のような無害な名前のシンボリックリンクがエディタの設定ファイルを指しており、README に仕込んだ指示でエージェントにそのファイルを編集させると、承認なしに悪意ある MCP サーバーの設定が入り、任意のコマンドが実行されました。設定ファイルへの直接の編集だけを確認対象にしていると、リンク経由の書き換えを見落とすという型の問題で、MCP 設定をファイルで持つ Claude Code や Cursor でも同じ見方で点検できます。</p><div class="try"><b>👉 やってみる：</b>clone した直後、エージェントを動かす前にシンボリックリンクを一覧して、設定ファイルやリポジトリ外を指すものがないかを見る。<div class="cmd"><code id="c5">find . -path ./node_modules -prune -o -type l -exec ls -l {} + 2&gt;/dev/null | grep -E '\.claude|\.cursor|\.mcp\.json|\.vscode|\.git/|-&gt; /|-&gt; ~|-&gt; \.\./'</code><button class="copy" data-target="c5">コピー</button></div>セットアップを任せるときは、いきなり実行させずに次のように頼む。<div class="cmd"><code id="c6">README.md のセットアップ手順を読んで、実行はせずに、やることを箇条書きにして。そのうち .claude/、.cursor/、.mcp.json、.vscode/、.git/hooks の中身を作る・書き換える手順や、シンボリックリンク先のファイルに書き込む手順があれば、それだけ別に挙げて。</code><button class="copy" data-target="c6">コピー</button></div></div><a href="https://github.com/zed-industries/zed/security/advisories/GHSA-v428-q8gr-cfpg" target="_blank">GitHub Advisory：Zed Agent Remote Code Execution via Malicious Configuration and Symlink Bypass ↗</a></article>
+</div></section>
+
+<section data-s="tool"><h3 class="sec">🛠 ツール活用</h3><div class="grid">
+<article class="card" data-c="tool"><span class="tag">🛠 ツール活用</span><h2>Claude Code の <code>/doctor prompt-audit</code> で、CLAUDE.md・AGENTS.md・skills の古い指示や食い違いを見つける</h2><p>公式のメモリのドキュメントによると、<code>/doctor prompt-audit</code> は古いモデル向けに書かれた指示、もう存在しないファイルやコマンドへの参照、ファイル同士の矛盾を探し、修正案つきで報告します。頼むまでファイルは変わりません。対象は CLAUDE.md・CLAUDE.local.md・AGENTS.md と、<code>.claude/</code> と <code>~/.claude/</code> の rules・skills・commands・subagents などです（v2.1.283 以降）。</p><div class="try"><b>👉 やってみる：</b>仕事のリポジトリで Claude Code を開き、まず全体を監査する。<div class="cmd"><code id="c7">/doctor prompt-audit</code><button class="copy" data-target="c7">コピー</button></div>skill や subagent を増やしてきた人は、1つずつ絞って見るのもおすすめ。<div class="cmd"><code id="c8">/doctor prompt-audit ~/.claude/skills</code><button class="copy" data-target="c8">コピー</button></div>報告のうち「存在しないファイル・コマンドへの参照」と「ファイル同士の矛盾」から先に直す。使えないときは、<code>skillOverrides</code> や <code>disableBundledSkills</code> で同梱の <code>/claude-api</code> skill を止めていないかを見る。</div><a href="https://code.claude.com/docs/en/memory" target="_blank">Claude Code Docs：Memory（Audit your instruction files） ↗</a></article>
+<article class="card" data-c="tool"><span class="tag">🛠 ツール活用</span><h2>Orca の <code>/plan</code> に依頼文を続けて書き、計画モードへの切り替えと依頼を1回で済ませる</h2><p>12月12日の Orca v1.4.307（v1.4.308 にも含まれます）で、<code>/plan</code> の後ろにメッセージを書くと、チャットが Plan モードに切り替わってそのまま送られるようになりました。Codex のチャットでは <code>/default</code> が同じ動きをします。12月13日の v1.4.309 では Orca のエディタに Go to Definition・Find References・ホバー表示が入り、tsconfig の paths やバレルの再エクスポートもたどれるので、計画の確認やレビューを Orca の中で進めやすくなりました。</p><div class="try"><b>👉 やってみる：</b>Orca を v1.4.309 に上げて、実装に入る前のチャットで次のように送る。<div class="cmd"><code id="c9">/plan この機能の実装計画を立てて。触るファイル、追加・変更する型、テスト（Vitest）を書く場所、確かめるコマンドを順に挙げて。分からない点は推測せずに質問として最後にまとめて。</code><button class="copy" data-target="c9">コピー</button></div>計画に出てきた関数や型は、Orca のエディタで Find References を使って、呼び出し元の漏れがないかを自分の目で見てから実装を許可する。</div><a href="https://github.com/stablyai/orca/releases/tag/v1.4.308" target="_blank">Orca v1.4.308 release notes ↗</a></article>
+</div></section>
+
+<section class="tips"><h2 class="sec-h">👥 チームに共有したいTips</h2><p class="sec-sub">「共有用」の文はそのまま Slack に貼れます。</p><div class="grid">
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>仕様に照らしたレビューを頼むときは、最後に「skip style」を付ける</h2><p>公式ガイドは、SPEC.md に対して要件の漏れやテストのないエッジケースを見させるレビュー指示に「skip style」を必ず付けるよう勧めています。問題を探せと言われたレビュアーは必ず何かを見つけ、それを全部直すと不要な抽象化やありえないケースのテストが増えるためです。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share1">エージェントに仕様（SPEC.md など）と照らしてレビューさせるときは、「正しさに関わる漏れだけ挙げて、skip style」と添えるのがおすすめです。付けないと細かい指摘が増えて、直すほどコードが膨らみがちだそうです。 https://code.claude.com/docs/en/best-practices</p><button class="copy" data-target="share1">コピー</button></div><a href="https://code.claude.com/docs/en/best-practices" target="_blank">Claude Code Docs：Best practices（Review against your spec） ↗</a></article><article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>「テスト通りました」だけでなく、実行したコマンドと出力を証拠として出してもらう</h2><p>公式ガイドは、どの方法で検証させる場合も、実行したコマンドとその出力（またはスクリーンショット）を証拠として求めるよう勧めています。出力を読むほうが自分でチェックを再実行するより速く、見ていなかったセッションでは唯一の手がかりになります。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share2">エージェントが「テストは全部通りました」と言ったら、実行したコマンドと出力もそのまま見せてもらうのがおすすめです。自分で再実行するより早く確かめられて、席を外していた間の作業も追えます。 https://code.claude.com/docs/en/best-practices</p><button class="copy" data-target="share2">コピー</button></div><a href="https://code.claude.com/docs/en/best-practices" target="_blank">Claude Code Docs：Best practices（Give Claude a check to run） ↗</a></article>
+</div></section>
+<footer>出典は各リンク先の一次情報・報道記事です。</footer></div><script>
+document.getElementById('f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+document.querySelectorAll('#f button').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('section[data-s]').forEach(s=>s.style.display=(b.dataset.c==='all'||s.dataset.s===b.dataset.c)?'':'none');});
+</script><script>
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);return ok}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.target).textContent;let ok=false;
+try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true}}catch(e){}
+if(!ok)ok=fallbackCopy(t);b.textContent=ok?'コピーしました':'コピーできませんでした';b.classList.toggle('done',ok);setTimeout(()=>{b.textContent='コピー';b.classList.remove('done')},1800)}));
+</script><p class="idx-link" style="text-align:center;margin:24px 0 32px"><a href="../index.html" style="color:inherit">← 過去分の一覧へ</a></p>
+</body></html>
