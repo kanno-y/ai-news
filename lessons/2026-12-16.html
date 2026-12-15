@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仕事を子エージェントに分けると、なぜ大きな仕事を扱えるのか（2026-12-16・2日目）</title>
+<style>
+:root{
+  --bg:#fbf7ee; --paper:#fffdf8; --ink:#2b2b2b; --dim:#6b6b6b; --line:#d9d2c3;
+  --blue:#2f6fd6; --blue-bg:#e6effc; --orange:#f2b13c; --green:#5fb45a; --green-bg:#eef8ec; --red:#c4472f; --red-bg:#fbeae5;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans CJK JP","Noto Sans JP","Meiryo",sans-serif;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --mono:"Noto Sans Mono CJK JP","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:17px}
+main{max-width:1120px;margin:0 auto;padding:36px 28px 64px}
+img,svg{max-width:100%}
+.eyebrow{margin:0;color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.04em}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.3;margin:6px 0 8px}
+.sub{margin:0 0 24px;font-size:clamp(17px,2vw,21px);color:#4a4a4a}
+
+/* 3行まとめ */
+.concl{background:var(--paper);border:3px solid var(--blue);border-radius:20px;padding:18px 24px 18px 20px;margin:0 0 36px}
+.concl h2{margin:0 0 8px;font-size:18px;color:var(--blue)}
+.concl ol{margin:0;padding-left:1.6em}
+.concl li{font-size:clamp(17px,2vw,21px);font-weight:700;margin:4px 0}
+
+/* eli5 ブロック */
+.block{margin:0 0 28px}
+.block h2{font-size:clamp(21px,2.6vw,28px);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.block h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--orange);color:#fff;font-size:.8em;flex:none}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
+.card{background:#fff;border:4px solid #ffd27a;border-radius:22px;padding:18px 10px;text-align:center;min-width:0}
+.emoji{font-size:clamp(48px,6vw,72px);line-height:1.1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",var(--font)}
+.card p{font-size:clamp(16px,1.8vw,21px);font-weight:700;margin:8px 0 0;line-height:1.45}
+.arw{align-self:center;font-size:28px;color:#c79a3a;font-weight:700}
+.note{margin:12px 0 0;font-size:clamp(16px,1.8vw,19px)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#fff;border:4px solid #9ad0ff;border-radius:22px;padding:20px 18px;text-align:center}
+.panel.green{border-color:#a8e6a3}
+.panel .emoji{font-size:clamp(44px,5vw,60px)}
+.panel .t{font-size:clamp(18px,2.2vw,24px);font-weight:700;margin:6px 0 12px}
+.panel p{font-size:clamp(16px,1.8vw,19px);margin:10px 0 0}
+
+.desk{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center}
+.paper{background:#fff;border:2px solid #bbb;border-radius:8px;padding:8px 10px;font-size:clamp(14px,1.6vw,19px);white-space:nowrap}
+.paper.old{opacity:.45;text-decoration:line-through;border-style:dashed}
+.win{border:4px solid var(--blue);border-radius:14px;padding:6px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;position:relative}
+.win::before{content:"窓（一度に読める範囲）";position:absolute;top:-.85em;left:12px;background:#fff;padding:0 6px;color:var(--blue);font-size:13px;font-weight:700;line-height:1.2}
+.win{margin-top:.6em}
+.lbl-row{display:flex;justify-content:center;gap:16px;font-size:14px;color:var(--dim);margin-top:6px}
+
+.toks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.toks span{font-family:var(--mono);font-size:clamp(15px,1.8vw,19px);padding:4px 10px;border:2px solid #9ad0ff;border-radius:8px;background:var(--blue-bg)}
+.count{font-weight:700;color:var(--blue)}
+
+.memo{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;max-width:640px;margin:6px auto 0}
+.mbox{border:3px solid #8f8f8f;border-radius:14px;padding:12px 8px;background:#fff;font-weight:700;font-size:clamp(15px,1.8vw,19px)}
+.mbox.db{border-radius:14px/22px;border-color:var(--green);background:var(--green-bg)}
+.marw{font-size:clamp(14px,1.6vw,17px);color:#3d7a3a;font-weight:700;line-height:1.4}
+.marw b{display:block;font-size:26px;line-height:1}
+
+/* もう一歩くわしく */
+details.more{margin:40px 0 36px;border:2px solid var(--line);border-radius:16px;background:var(--paper)}
+details.more>summary{cursor:pointer;list-style:none;padding:18px 22px;font-size:clamp(20px,2.4vw,26px);font-weight:700;display:flex;align-items:center;gap:12px;border-radius:14px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▶";font-size:.7em;color:var(--blue);transition:transform .2s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more>summary small{font-weight:400;font-size:.6em;color:var(--dim);margin-left:auto}
+.deep{padding:4px 26px 28px;border-top:1px solid var(--line)}
+.deep section{margin-top:32px}
+.deep .k{margin:0;color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.06em}
+.deep h3{font-family:var(--serif);font-size:clamp(20px,2.3vw,26px);margin:2px 0 12px;line-height:1.4}
+.deep h4{font-size:18px;margin:24px 0 8px}
+.deep p{margin:10px 0;max-width:46em}
+.deep figure{margin:14px 0;background:
+  radial-gradient(circle, #e3ddcf 1px, transparent 1px) 0 0/18px 18px, #f7f3ea;
+  border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
+.deep figcaption{font-size:15px;color:#444;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.fign{font-weight:700;margin-right:.6em;color:var(--dim)}
+term,.term{border-bottom:1px dotted var(--blue);color:inherit}
+.hint{font-size:14px;color:var(--dim)}
+
+/* 図：共通 */
+.dg{width:100%}
+.dg text{font-family:var(--font);fill:var(--ink)}
+.m-only{display:none}
+
+/* Fig1 読み直し */
+.flow1{display:grid;grid-template-columns:minmax(0,1.1fr) auto minmax(0,1.1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.stack{display:grid;gap:10px}
+.node{background:#fff;border:1.5px solid #b9b2a3;border-radius:7px;padding:12px 10px;text-align:center;font-weight:700;box-shadow:0 4px 10px rgba(0,0,0,.05)}
+.node small{display:block;font-weight:500;color:var(--dim);font-size:.85em}
+.node.key{border:2px solid var(--blue);background:var(--blue-bg)}
+.fan{display:grid;gap:10px}
+.fan span{color:var(--dim);font-size:14px;text-align:right;white-space:nowrap}
+.fan span::after{content:" →";color:var(--blue)}
+.fan span.hot{color:var(--blue);font-weight:700}
+.out-arw{color:var(--dim);font-size:14px;text-align:center;white-space:nowrap}
+.out-arw::after{content:" →";display:block;font-size:22px;line-height:1;color:#555}
+
+/* 枠（窓）図 */
+.winrow{display:grid;gap:6px}
+.slot{border:1.5px solid #b9b2a3;border-radius:4px;background:#fff;padding:14px 4px;text-align:center;font-weight:600;min-width:0}
+.slot.on{background:var(--blue-bg);border:2px solid var(--blue)}
+.slot.gone{border-style:dashed;color:#555;text-decoration:line-through}
+.slot .g{color:var(--dim);font-weight:400}
+.frame-b{border:1.5px dashed #9a9284;border-radius:6px;padding:8px}
+.cap-b{font-size:14px;color:var(--dim);font-weight:700;margin-top:4px}
+.dimline{display:flex;align-items:center;gap:8px;color:var(--blue);font-weight:700;font-size:14px;margin-top:6px}
+.dimline::before,.dimline::after{content:"";flex:1;border-top:2px solid var(--blue)}
+.axis{font-size:14px;color:var(--dim);margin-bottom:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pair h4{margin-top:8px}
+
+/* ステップ再生 */
+.player-fig{--s:1}
+.st-track{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:6px;align-items:stretch}
+.st-track .out{position:relative}
+.st-track .win4{grid-column:2/6;border:1.5px dashed #9a9284;border-radius:6px;padding:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.st-track .slot{transition:opacity .25s}
+.only1,.only3{display:none}
+.st-track .v{display:none}
+.player-fig[data-step="1"] .v1,.player-fig[data-step="2"] .v2,.player-fig[data-step="3"] .v3{display:inline}
+.st-track .slot,.winrow .slot{white-space:nowrap}
+.player-fig[data-step="1"] .s-b,.player-fig[data-step="1"] .s-c{visibility:hidden}
+.player-fig:not([data-step="3"]) .out .slot,.player-fig:not([data-step="3"]) .risk-note{visibility:hidden}
+.player{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.player ol{flex:1 1 100%;margin:0;padding:0;list-style:none}
+.player li{display:none}
+.player-fig[data-step="1"] .player li:nth-child(1),.player-fig[data-step="2"] .player li:nth-child(2),.player-fig[data-step="3"] .player li:nth-child(3){display:block}
+.player li::before{content:attr(data-n) "　";font-weight:700;color:var(--blue)}
+.player button{font:inherit;font-size:15px;padding:4px 12px;border:1px solid #b9b2a3;border-radius:6px;background:#fff;cursor:pointer}
+.player button:hover{background:var(--blue-bg)}
+.player input{flex:1;min-width:80px}
+
+.mid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mid3 .tag{text-align:center;font-size:15px;color:var(--dim);font-weight:700;margin-top:4px}
+.mid3 .tag.risk{color:var(--red)}
+.mid3 .slot.mid{border-style:dashed}
+
+/* Fig5 */
+.flow5{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.2fr);gap:12px;align-items:stretch;max-width:820px;margin:0 auto}
+.flow5{grid-template-areas:"ag links mem" "ag down conv";row-gap:28px}
+.flow5 .f5-ag{grid-area:ag;align-self:center}
+.flow5 .f5-links{grid-area:links;align-self:center;display:grid;gap:6px;font-size:15px;text-align:center}
+.flow5 .f5-mem{grid-area:mem}
+.flow5 .f5-down{grid-area:down;align-self:center;font-size:15px;text-align:center}
+.flow5 .f5-conv{grid-area:conv}
+.m-only-i{display:none}
+.flow5 .ln{font-weight:700}
+.flow5 .ln.hot{color:var(--blue)}
+.flow5 .db{position:relative;padding-left:44px}
+.cyl{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:22px;height:28px;border:2px solid #6aae64;border-radius:50%/22%;background:#fff}
+.cyl::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:9px;border:2px solid #6aae64;border-radius:50%;background:#eef8ec}
+.legend{display:none}
+
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;background:#fff}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+.tbl th{background:#f1ece0}
+.tbl small{display:block;color:var(--dim)}
+
+/* 今日の問い */
+.try{background:#fff;border:4px solid var(--orange);border-radius:22px;padding:22px 24px;margin-top:8px}
+.try h2{margin:0 0 10px;font-size:clamp(21px,2.6vw,28px)}
+.try ol{margin:0 0 12px;padding-left:1.5em;font-size:clamp(16px,1.9vw,19px)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res div{border-radius:12px;padding:12px 14px;background:var(--bg)}
+.res b{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.res .ok b{background:var(--green)}
+.res .ng b{background:#d98a1f}
+.res p{margin:4px 0 0}
+.next{margin-top:28px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.next b{color:var(--blue)}
+
+@media (max-width:760px){
+  main{padding:22px 14px 48px}
+  .concl{padding:14px 14px 14px 12px}
+  .steps{grid-template-columns:1fr 1fr;gap:12px}
+  .steps .arw{display:none}
+  .two,.pair,.res{grid-template-columns:1fr}
+  .deep{padding:4px 12px 20px}
+  .deep figure{padding:12px 10px 8px}
+  details.more>summary{padding:14px}
+  details.more>summary small{display:none}
+  .flow1{grid-template-columns:1fr;gap:6px}
+  .fan{grid-template-columns:repeat(3,1fr);gap:4px}
+  .fan span{text-align:center;font-size:13px}
+  .fan span::after{content:"";display:block;color:var(--blue);font-size:20px;line-height:1}
+  .fan span::after{content:"↓"}
+  .out-arw::after{content:"↓"}
+  .flow1 .stack{grid-template-columns:repeat(3,1fr);gap:6px}
+  .flow1 .node{padding:10px 4px;font-size:14px}
+  .memo{grid-template-columns:1fr;max-width:320px}
+  .marw b{font-size:22px}
+  .st-track{grid-template-columns:1fr;gap:8px}
+  .st-track .win4{grid-column:1;grid-template-columns:repeat(2,1fr)}
+  .player-fig:not([data-step="3"]) .out .slot{display:none}
+  .flow5{grid-template-columns:1fr;max-width:340px;gap:6px}
+  .flow5{grid-template-areas:"ag" "links" "mem" "down" "conv";row-gap:8px}
+  .m-only-i{display:inline}
+  .d-only{display:none}
+  .winrow .slot,.st-track .slot{padding:10px 2px;font-size:14px}
+  .mid3 .tag{font-size:12px;white-space:nowrap}
+  .tbl td:first-child,.tbl th:first-child{white-space:nowrap}
+  .paper{padding:6px 7px}
+  .mid3 .slot{font-size:14px;padding:10px 2px}
+  .mid3 .tag{font-size:13px}
+  .try{padding:16px 14px}
+}
+@media print{details.more{border:none}details.more>*{display:block}}
+
+/* ===== ロードマップ表示 ===== */
+.rm{background:var(--blue-bg);border:2px solid #b7cdf2;border-radius:14px;padding:12px 16px;margin:0 0 22px;font-size:16px}
+.rm .rm-h{font-weight:700;color:var(--blue);margin:0 0 4px;font-size:15px}
+.rm a{color:var(--blue);font-weight:700;word-break:break-all}
+.rm ul{margin:6px 0 0;padding-left:1.3em}
+.rm li{margin:2px 0}
+.rm .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:6px}
+.rm small{display:block;color:var(--dim);margin-top:6px;font-size:13px}
+.topnav{font-size:14px;margin:0 0 10px}
+.topnav a{color:var(--blue)}
+
+/* 追加 eli5 */
+.panel ul,.mcard ul{text-align:left;margin:8px auto 0;padding-left:1.3em;display:inline-block}
+.keepdrop{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;text-align:left}
+.kd{border-radius:14px;padding:12px 14px;font-size:clamp(15px,1.7vw,18px)}
+.kd.k{background:var(--blue-bg);border:3px solid #9ad0ff}
+.kd.s{background:#f4f1ea;border:3px dashed #bdb5a4}
+.kd b{display:block;margin-bottom:2px}
+.kd.warn{grid-column:1/-1;background:var(--red-bg);border:3px solid #eab3a6}
+.pair.mem2{margin:14px 0}
+.mcard{background:#fff;border:3px solid var(--line);border-radius:16px;padding:14px 16px;text-align:center}
+.mcard.sh{border-color:#ffd27a}.mcard.lg{border-color:#a8e6a3}
+.mcard h4{margin:4px 0 6px;font-size:20px}
+.mcard .emoji{font-size:44px}
+.mcard .em{font-weight:700;color:var(--dim);font-size:15px}
+.mcard p{margin:6px 0}
+.mcard ul{font-size:16px}
+
+/* 追加 図 */
+.costcalc{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.cc-box{background:#fff;border:1.5px solid #b9b2a3;border-radius:8px;padding:10px 14px;text-align:center;font-weight:700}
+.cc-box small{display:block;font-weight:400;color:var(--dim)}
+.cc-box.key{border:2px solid var(--blue);background:var(--blue-bg)}
+.cc-op{font-size:26px;font-weight:700;color:var(--dim)}
+.decide{max-width:760px;margin:0 auto}
+.dq{background:#fff;border:2px solid var(--blue);border-radius:10px;padding:12px;text-align:center;font-size:18px}
+.dbr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.dyes,.dno{border-radius:10px;padding:12px 14px;border:2px solid}
+.dyes{background:var(--green-bg);border-color:#a8e6a3}
+.dno{background:#fff7e6;border-color:#ffd27a}
+.dyes small,.dno small{display:block;color:var(--dim);margin-top:4px}
+.fail .fcard{background:#fff;border:2px solid #eab3a6;border-radius:12px;padding:14px;text-align:center}
+.fail .fcard h4{margin:4px 0 6px}
+.fail .emoji{font-size:40px}
+.fail .ex{font-size:15px;color:var(--dim)}
+.compact{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.chist{display:grid;gap:8px}
+.cl{font-weight:700;color:var(--dim);font-size:14px}
+.ci{background:#fff;border:1.5px solid #b9b2a3;border-radius:7px;padding:8px 10px;font-size:15px}
+.ci.keep{border:2px solid var(--blue);background:var(--blue-bg);font-weight:700}
+.ci.squeeze{border-style:dashed;color:#555}
+.ci.sum{background:#f4f1ea;border-style:dashed}
+.carw{text-align:center;font-size:13px;color:var(--dim);font-weight:700}
+.carw b{display:block;font-size:26px;color:#555}
+.legend2{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.lk{color:var(--blue);font-weight:700}.ls{color:var(--dim)}
+.over .ocard{background:#fff;border-radius:12px;padding:12px 14px;border:2px solid}
+.over .good{border-color:#a8e6a3}.over .bad{border-color:#eab3a6}
+.over .tg{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font-size:14px;margin-bottom:8px}
+.over .good .tg{background:var(--green)}.over .bad .tg{background:var(--red)}
+.bub{border-radius:10px;padding:8px 12px;margin:6px 0;font-size:15px}
+.bub.s{background:#f4f1ea}.bub.a{background:var(--blue-bg)}
+.bub small{display:block;color:var(--red);font-weight:700}
+.bub u{text-decoration:none;background:#fff3b0}
+.res-t{margin:8px 0 0;font-weight:700}
+
+/* セルフチェック */
+.check{background:#fff;border:4px solid var(--blue);border-radius:22px;padding:20px 24px;margin:0 0 28px}
+.check>h2{margin:0 0 4px;font-size:clamp(21px,2.6vw,28px)}
+.check>.lead{margin:0 0 12px;color:var(--dim);font-size:15px}
+.ck-group h3{font-size:18px;margin:18px 0 6px;color:var(--blue)}
+.ck-group .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-right:8px;font-weight:400}
+details.ans{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--paper)}
+details.ans>summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::after{content:"答えを見る ▾";margin-left:auto;flex:none;font-weight:400;font-size:13px;color:var(--blue)}
+details.ans[open]>summary::after{content:"閉じる ▴"}
+details.ans .qn{color:var(--blue);flex:none}
+details.ans p{margin:0;padding:2px 14px 12px;background:var(--green-bg);border-radius:0 0 10px 10px;padding-top:10px}
+
+/* フッター */
+.fnav{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+.fnav a{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--blue);font-weight:700;text-decoration:none}
+.fnav a:hover{background:var(--blue-bg)}
+.next .nt{flex:1 1 100%}
+.next .nt small{display:block;color:var(--dim)}
+
+@media (max-width:760px){
+  .keepdrop,.dbr{grid-template-columns:1fr}
+  .compact{grid-template-columns:1fr}
+  .carw b{transform:rotate(90deg);display:inline-block}
+  .tbl td:first-child,.tbl th:first-child{white-space:normal;width:38%;font-size:14px;word-break:break-all}
+  .tbl th,.tbl td{padding:8px 8px}
+  .check{padding:14px 12px}
+  details.ans>summary{flex-wrap:wrap}
+  details.ans>summary::after{margin-left:0;flex:1 1 100%}
+}
+
+/* 2日目 追加 */
+.orch{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.4fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.kids{display:grid;gap:8px}
+.oarw{color:var(--dim);font-size:14px;text-align:center;font-weight:700;white-space:nowrap}
+.oarw b{display:block;font-size:24px;line-height:1;color:#555}
+.ctxcmp .winrow .slot{font-size:14px;padding:10px 2px}
+.slot.full{background:var(--red-bg);border:2px solid #eab3a6}
+.slot.sum{background:var(--green-bg);border:2px solid #a8e6a3}
+.srcs{margin:8px 0 0;padding-left:1.3em;font-size:15px}
+.srcs li{margin:4px 0;word-break:break-all}
+@media (max-width:760px){
+  .orch{grid-template-columns:1fr}
+  .oarw b{transform:rotate(90deg);display:inline-block}
+  .kids{grid-template-columns:repeat(3,1fr);gap:6px}
+  .kids .node{padding:10px 4px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<main>
+
+<!-- [必須1] ヘッダー -->
+<header>
+  <p class="topnav"><a href="index.html">← レッスン一覧</a></p>
+  <p class="eyebrow">2026-12-16（水）· 10分レッスン · 今週のテーマ「エージェントのメモリとサブエージェント」· 2日目</p>
+  <h1>仕事を「子エージェント」に分けると、<br class="m-only-i">なぜ大きな仕事を扱えるのか</h1>
+  <p class="sub">AI の知識がなくても読めます · 上の部分だけで約5分、くわしい部分まで読むと約11分</p>
+  <div class="rm" id="roadmap">
+    <p class="rm-h">📍 対応するロードマップ</p>
+    <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai</a>
+    <ul>
+      <li>サブエージェント ＞ サブエージェント構造<span class="rid">s17-1</span></li>
+      <li>サブエージェント ＞ コンテキストの分離<span class="rid">s17-2</span></li>
+    </ul>
+    <small>ロードマップのページは Google ログインが必要です。この2項目の内容を、このページだけで読み切れるようにまとめています。</small>
+  </div>
+</header>
+
+<!-- [必須2] 3行まとめ -->
+<section class="concl" aria-labelledby="concl-h">
+  <h2 id="concl-h">3行でいうと</h2>
+  <ol>
+    <li>サブエージェントは、親の AI が大きな仕事を小分けにして子の AI に任せ、戻ってきた結果を親がまとめる、という親子の構造。</li>
+    <li>子は親とは別の「読める枠」（コンテキスト）で働き、親には要約だけを返す。だから親の枠があふれず、大きな仕事を最後まで扱える。</li>
+    <li>まとめるときは、返す形をそろえ、結果が食い違ったときの扱いを先に決めておく。途中の情報が多い調べ物ほど、分ける効果が大きい。</li>
+  </ol>
+</section>
+
+<!-- [必須3] eli5 パート -->
+<section class="block">
+  <h2><span class="n">1</span>親が分けて、子に任せて、親がまとめる</h2>
+  <div class="steps">
+    <div class="card"><div class="emoji">🧑‍💼</div><p>① 親が<br>大きな仕事を受ける</p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">✂️</div><p>② 小さな仕事に<br>分ける</p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">👷</div><p>③ それぞれを<br>子に任せる</p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">🧩</div><p>④ 返ってきた結果を<br>親がまとめる</p></div>
+  </div>
+  <p class="note">料理長がメニューを分けて、焼き場・揚げ場・盛り付けの担当に任せ、最後に1皿にまとめるのと同じ形です。子は自分の担当だけを見ればよいので、迷わず、速く進められます。</p>
+</section>
+
+<div class="two">
+  <section class="block panel">
+    <div class="emoji">🗂️</div>
+    <p class="t">2　子は「自分の机」で作業する</p>
+    <div class="desk">
+      <span class="paper">検索結果</span><span class="paper">ログ</span><span class="paper">ファイル</span><span class="paper">メモ</span>
+    </div>
+    <p>途中の紙は子の机に置いたまま。<br>親に届くのは <b>まとめ1枚</b> だけ 📄</p>
+  </section>
+
+  <section class="block panel green">
+    <div class="emoji">🌊</div>
+    <p class="t">分けないと、親の机があふれる</p>
+    <div class="desk">
+      <span class="paper old">最初の指示</span><span class="win"><span class="paper">検索結果</span><span class="paper">ログ</span><span class="paper">ログ</span></span>
+    </div>
+    <p>途中の紙が全部親に積まれると、窓がすぐ一杯に。<br>大事な最初の指示が窓から落ちる 🍂（昨日の話）</p>
+  </section>
+</div>
+
+<section class="block">
+  <h2><span class="n">3</span>まとめるときの気をつけどころ</h2>
+  <div class="keepdrop">
+    <div class="kd k"><b>📐 返す形をそろえる</b>「結論・根拠・未確認のこと」のように、子全員に同じ形で返してもらう。そろっていないと、親がまとめにくい。</div>
+    <div class="kd k"><b>⚖️ 食い違ったら？を先に決める</b>子どうしの答えが合わないときに、どちらを採るか・だれが確かめるかを、任せる前に決めておく。</div>
+    <div class="kd warn"><b>⚠️ 任せ方があいまいだと</b>同じことを2人が調べたり、だれも調べない穴ができたりする。目的・返す形・担当の範囲をはっきり渡す。</div>
+  </div>
+  <p class="note">🔍 分ける効果が特に大きいのは、<b>途中で読む情報がとても多い仕事</b>（広い調べ物、長いテストのログ、大量のファイル読み）です。</p>
+</section>
+
+<!-- [必須4] もう一歩くわしく -->
+<details class="more" id="more">
+  <summary>もう一歩くわしく<small>図3＋向き・不向き＋用語＋出典</small></summary>
+  <div class="deep">
+
+    <section>
+      <p class="k">1 · 構造</p>
+      <h3>親は「司令塔」、子は「担当者」</h3>
+      <figure>
+        <div class="orch" role="img" aria-label="親エージェントが仕事を3つに分けて子A・子B・子Cに渡し、それぞれの要約が親に戻って、親が1つの答えにまとめる">
+          <div class="node key">親エージェント<small>分ける・任せる</small></div>
+          <div class="oarw">任せる<b>→</b></div>
+          <div class="kids">
+            <div class="node">子 A<small>担当 1</small></div>
+            <div class="node">子 B<small>担当 2</small></div>
+            <div class="node">子 C<small>担当 3</small></div>
+          </div>
+          <div class="oarw">要約を返す<b>→</b></div>
+          <div class="node key">親がまとめる<small>1つの答えへ</small></div>
+        </div>
+        <figcaption><span class="fign">Fig. 1</span>親が分けて任せ、子の要約を集めて1つにまとめます。親子のやり取りは「依頼」と「要約」だけです。</figcaption>
+      </figure>
+      <p><span class="term">サブエージェント</span>とは、親の<span class="term">エージェント</span>（目標に向かって自分で手順を考えて動く AI）から仕事を任される、子のエージェントのことです。親は全体を見て仕事を分け、子は渡された1つの担当だけに集中します。Anthropic はこの形を「オーケストレーター（司令塔）とワーカー（担当者）」と呼び、中心の AI が仕事を分け、ワーカーに任せ、結果をまとめる流れとして説明しています。</p>
+      <p>1つの AI がすべてを抱え込むより、分けたほうがよい理由は2つあります。</p>
+      <ul>
+        <li><b>精度</b>：子は限られた範囲の情報だけを扱うので、関係のない情報に気を取られにくくなります。</li>
+        <li><b>速さ</b>：おたがいに関係のない担当なら、子を同時に（並列で）動かせます。</li>
+      </ul>
+    </section>
+
+    <section>
+      <p class="k">2 · コンテキストの分離</p>
+      <h3>子の途中経過は、親の枠に入れない</h3>
+      <figure class="ctxcmp">
+        <div class="pair">
+          <div>
+            <h4>分けない場合（親の枠）</h4>
+            <div class="frame-b"><div class="winrow" style="grid-template-columns:repeat(3,1fr)" role="img" aria-label="親の枠が検索結果やログで埋まっている">
+              <div class="slot gone">最初の指示</div><div class="slot full">検索結果</div><div class="slot full">検索結果</div>
+              <div class="slot full">ログ</div><div class="slot full">ログ</div><div class="slot full">ファイル</div>
+            </div></div>
+            <div class="cap-b">途中経過で一杯。最初の指示が押し出される</div>
+          </div>
+          <div>
+            <h4>分けた場合（親の枠）</h4>
+            <div class="frame-b"><div class="winrow" style="grid-template-columns:repeat(3,1fr)" role="img" aria-label="親の枠には指示と子の要約だけが入り、空きが残っている">
+              <div class="slot on">最初の指示</div><div class="slot sum">子Aの要約</div><div class="slot sum">子Bの要約</div>
+              <div class="slot"><span class="g">空き</span></div><div class="slot"><span class="g">空き</span></div><div class="slot"><span class="g">空き</span></div>
+            </div></div>
+            <div class="cap-b">要約だけが入るので、空きが残る</div>
+          </div>
+        </div>
+        <figcaption><span class="fign">Fig. 2</span>同じ仕事でも、途中経過を子の枠に閉じこめると、親の枠には余裕が残ります。</figcaption>
+      </figure>
+      <p><span class="term">コンテキスト</span>は、AI がそのとき手元に持っている会話の履歴や情報のことです。昨日のレッスンのとおり、AI が一度に読める量（コンテキストウィンドウ）には上限があります。</p>
+      <p>Claude Code（Anthropic のコーディング用 AI）の公式ドキュメントでは、サブエージェントはそれぞれ<b>自分専用のコンテキストウィンドウ</b>で動き、検索結果やログなどの細かい出力は子の側にとどまり、<b>親の会話には要約だけが戻る</b>、と説明されています。これが<span class="term">コンテキストの分離</span>です。</p>
+      <p>もし分離しないで、子のやり取りを全部親の枠に入れると、枠はすぐ一杯になります。すると古い部分が落ちたり縮められたりして、最初の指示や大事な決定が見えなくなり、大きな仕事を最後まで通せなくなります。</p>
+    </section>
+
+    <section>
+      <p class="k">3 · 向き・不向き</p>
+      <h3>どんな仕事で分けると効くか</h3>
+      <figure>
+        <div class="decide">
+          <div class="dq">途中で読む情報が多く、ほかの担当と切り離して進められる？</div>
+          <div class="dbr">
+            <div class="dyes"><b>はい → 分けると効く</b><small>例：広い範囲の調べ物、長いテスト結果のうち失敗だけ知りたい、たくさんのファイルを読む</small></div>
+            <div class="dno"><b>いいえ → 親でそのまま</b><small>例：何度も相談しながら決める小さな作業。子は白紙から始まるので、状況を集め直す手間がかかる</small></div>
+          </div>
+        </div>
+        <figcaption><span class="fign">Fig. 3</span>分けるかどうかの目安。分けた子は、親の会話を最初から知っているわけではありません。</figcaption>
+      </figure>
+      <p>Anthropic が自社の調べ物機能について書いた記事では、複数エージェントの構成が特に力を発揮するのは「並列にしやすい仕事」「1つの枠に収まらない量の情報を扱う仕事」だとしています。一方で、使うトークン（AI が読み書きする量の単位）は大きく増え、同じ記事では通常のチャットのおよそ15倍を使ったと報告しています。分けるのは、それに見合う大きな仕事のときです。</p>
+      <h4>まとめで起きやすい失敗</h4>
+      <p>同じ記事によると、任せ方の説明が短くあいまいだと、子どうしが同じ調べ物を重ねたり、だれも調べない穴ができたりしました。そのため、子にはそれぞれ<b>目的・返す形・使ってよい道具や情報源・担当の範囲</b>を渡すべきだ、としています。返す形がそろっていれば、親はまとめやすく、食い違いにも気づきやすくなります。食い違ったときは、根拠を見比べる、親が確かめ直す、などの扱いを先に決めておきます。</p>
+    </section>
+
+    <section>
+      <p class="k">4 · 用語</p>
+      <h3>今日の言葉</h3>
+      <table class="tbl">
+        <thead><tr><th>言葉</th><th>ひとことで言うと</th></tr></thead>
+        <tbody>
+          <tr><td><b>エージェント</b></td><td>目標に向かって、自分で手順を考えて作業を進める AI。</td></tr>
+          <tr><td><b>サブエージェント</b></td><td>親のエージェントから仕事の一部を任される、子のエージェント。</td></tr>
+          <tr><td><b>オーケストレーター</b><small>司令塔</small></td><td>仕事を分けて割り当て、結果をまとめる役。ここでは親のこと。</td></tr>
+          <tr><td><b>委譲</b></td><td>自分の仕事の一部を、ほかの人（ここでは子）に任せること。</td></tr>
+          <tr><td><b>集約</b></td><td>子から返ってきた結果を集めて、1つにまとめること。</td></tr>
+          <tr><td><b>コンテキストの分離</b></td><td>子が親とは別の枠で働き、親には要約だけを返すこと。</td></tr>
+          <tr><td><b>並列実行</b></td><td>関係のない仕事を、同時に進めること。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <p class="k">5 · 出典</p>
+      <h3>このページのもとにした資料</h3>
+      <ul class="srcs">
+        <li><a href="https://docs.anthropic.com/en/docs/claude-code/sub-agents" target="_blank" rel="noopener">Claude Code ドキュメント「Create custom subagents」</a>（子は専用のコンテキストウィンドウで動き、要約だけを返す／向いている場面）</li>
+        <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener">Anthropic「How we built our multi-agent research system」</a>（司令塔と担当者の構成、向いている仕事、トークン量、任せ方があいまいなときの失敗）</li>
+        <li><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic「Building effective agents」</a>（Orchestrator-workers：分ける・任せる・まとめる）</li>
+      </ul>
+    </section>
+
+  </div>
+</details>
+
+<!-- [必須5] セルフチェック -->
+<section class="check" id="selfcheck">
+  <h2>✅ セルフチェック</h2>
+  <p class="lead">ロードマップの2項目それぞれの確認問題です。まず自分で答えてから、「答えを見る」を開いて確かめましょう。答えはすべて、このページの中にあります。</p>
+
+    <div class="ck-group">
+      <h3><span class="rid">s17-1</span>サブエージェント ＞ サブエージェント構造</h3>
+      <details class="ans"><summary><span class="qn">Q1</span>サブエージェントとは何ですか。親と子はどういう関係ですか。</summary><p>親のエージェントが大きな仕事を小さな仕事に分け、それぞれを子のエージェント（サブエージェント）に任せ、返ってきた結果を親がまとめる構造です。親は全体を見る司令塔、子は1つの担当に集中する担当者です。</p></details>
+      <details class="ans"><summary><span class="qn">Q2</span>仕事を分けて子に任せると、どんな良いことがありますか。</summary><p>子は限られた範囲の情報だけを扱えばよいので、気が散らず、1つ1つの処理の精度が上がります。また、関係のない担当どうしは同時に進められるので、全体が速くなります。1つの AI がすべてを1つの枠で抱え込まずに済みます。</p></details>
+      <details class="ans"><summary><span class="qn">Q3</span>子の結果をまとめるとき、何に気をつけますか。</summary><p>子全員に同じ形で結果を返してもらうこと、そして子どうしの結果が食い違ったときにどう扱うか（どちらを採るか、だれが確かめるか）を先に決めておくことです。任せ方があいまいだと、重複や抜けも起きるので、目的と担当の範囲もはっきり渡します。</p></details>
+    </div>
+
+    <div class="ck-group">
+      <h3><span class="rid">s17-2</span>サブエージェント ＞ コンテキストの分離</h3>
+      <details class="ans"><summary><span class="qn">Q1</span>子のコンテキストが親と分かれていると、何が良いのですか。</summary><p>子が途中で読んだ検索結果やログなどの細かいやり取りは子の側にとどまり、親には要約だけが届きます。そのため親のコンテキストウィンドウを圧迫せず、親は全体の流れや大事な決定を見失わずに済みます。</p></details>
+      <details class="ans"><summary><span class="qn">Q2</span>コンテキストを分けないと、どんな問題が起きますか。</summary><p>子のやり取りが全部親の枠に積まれ、親のコンテキストウィンドウがすぐ一杯になります。古い部分が落ちたり縮められたりして、最初の指示や決定が見えなくなり、大きな仕事全体を扱えなくなります。</p></details>
+      <details class="ans"><summary><span class="qn">Q3</span>コンテキストの分離は、どんな仕事で特に効きますか。</summary><p>途中で読む情報がとても多い仕事です。たとえば広い範囲の調べ物、長いテスト結果やログの確認、大量のファイル読みなど。子が処理して要約だけ返すことで、全体の効率が保てます。逆に、何度も相談しながら進める小さな作業では、分ける手間のほうが大きくなりがちです。</p></details>
+    </div>
+</section>
+
+<!-- [必須6] 今日の問い -->
+<section class="try" id="try">
+  <h2>🙋 今日の問い：sdpf-spec で試してみよう</h2>
+  <ol>
+    <li>sdpf-spec の質問の仕組みで、気になっている仕様を1つ選びます。</li>
+    <li><b>「画面・API・データの3つの観点に分けて、それぞれ別々に調べて要約してから、1つにまとめて。観点どうしで食い違う点があれば、それも挙げて」</b>と聞いてみます。</li>
+    <li>観点ごとの要約が同じ形でそろっているか、食い違いをはっきり挙げているかを見ます。</li>
+  </ol>
+  <div class="res">
+    <div class="ok"><b>そろっていて、食い違いも出る</b><p>分けて調べてまとめる流れがうまく働いています。仕様のどこが観点ごとにずれているか、手がかりになります。</p></div>
+    <div class="ng"><b>形がばらばら・食い違いが出ない</b><p>返す形や、食い違いの扱いを頼み方で決めていなかったのかもしれません。「結論・根拠・未確認」の形を指定して、もう一度試してみましょう。</p></div>
+  </div>
+  <p class="hint">※ 1回の結果だけでは決まりません。仕組みの見当をつけるための実験です。</p>
+</section>
+
+<!-- [必須7] フッター -->
+<div class="next">
+  <div class="nt"><b>次回</b>　サブエージェント（s17）＞ オーケストレーション設計・並列実行時の作業分離<small>「複数の AI を同時に動かすとき、どう分担して、どうぶつからないようにするか」</small></div>
+</div>
+<nav class="fnav" aria-label="フッター">
+  <a href="index.html">📚 レッスン一覧</a>
+  <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">🗺️ ロードマップ</a>
+</nav>
+
+</main>
+</body>
+</html>
