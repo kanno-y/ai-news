@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI はなぜ「忘れる」のか／メモリと圧縮（2026-12-15・1日目）</title>
+<style>
+:root{
+  --bg:#fbf7ee; --paper:#fffdf8; --ink:#2b2b2b; --dim:#6b6b6b; --line:#d9d2c3;
+  --blue:#2f6fd6; --blue-bg:#e6effc; --orange:#f2b13c; --green:#5fb45a; --green-bg:#eef8ec; --red:#c4472f; --red-bg:#fbeae5;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans CJK JP","Noto Sans JP","Meiryo",sans-serif;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --mono:"Noto Sans Mono CJK JP","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:17px}
+main{max-width:1120px;margin:0 auto;padding:36px 28px 64px}
+img,svg{max-width:100%}
+.eyebrow{margin:0;color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.04em}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.3;margin:6px 0 8px}
+.sub{margin:0 0 24px;font-size:clamp(17px,2vw,21px);color:#4a4a4a}
+
+/* 3行まとめ */
+.concl{background:var(--paper);border:3px solid var(--blue);border-radius:20px;padding:18px 24px 18px 20px;margin:0 0 36px}
+.concl h2{margin:0 0 8px;font-size:18px;color:var(--blue)}
+.concl ol{margin:0;padding-left:1.6em}
+.concl li{font-size:clamp(17px,2vw,21px);font-weight:700;margin:4px 0}
+
+/* eli5 ブロック */
+.block{margin:0 0 28px}
+.block h2{font-size:clamp(21px,2.6vw,28px);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.block h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--orange);color:#fff;font-size:.8em;flex:none}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
+.card{background:#fff;border:4px solid #ffd27a;border-radius:22px;padding:18px 10px;text-align:center;min-width:0}
+.emoji{font-size:clamp(48px,6vw,72px);line-height:1.1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",var(--font)}
+.card p{font-size:clamp(16px,1.8vw,21px);font-weight:700;margin:8px 0 0;line-height:1.45}
+.arw{align-self:center;font-size:28px;color:#c79a3a;font-weight:700}
+.note{margin:12px 0 0;font-size:clamp(16px,1.8vw,19px)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#fff;border:4px solid #9ad0ff;border-radius:22px;padding:20px 18px;text-align:center}
+.panel.green{border-color:#a8e6a3}
+.panel .emoji{font-size:clamp(44px,5vw,60px)}
+.panel .t{font-size:clamp(18px,2.2vw,24px);font-weight:700;margin:6px 0 12px}
+.panel p{font-size:clamp(16px,1.8vw,19px);margin:10px 0 0}
+
+.desk{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center}
+.paper{background:#fff;border:2px solid #bbb;border-radius:8px;padding:8px 10px;font-size:clamp(14px,1.6vw,19px);white-space:nowrap}
+.paper.old{opacity:.45;text-decoration:line-through;border-style:dashed}
+.win{border:4px solid var(--blue);border-radius:14px;padding:6px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;position:relative}
+.win::before{content:"窓（一度に読める範囲）";position:absolute;top:-.85em;left:12px;background:#fff;padding:0 6px;color:var(--blue);font-size:13px;font-weight:700;line-height:1.2}
+.win{margin-top:.6em}
+.lbl-row{display:flex;justify-content:center;gap:16px;font-size:14px;color:var(--dim);margin-top:6px}
+
+.toks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.toks span{font-family:var(--mono);font-size:clamp(15px,1.8vw,19px);padding:4px 10px;border:2px solid #9ad0ff;border-radius:8px;background:var(--blue-bg)}
+.count{font-weight:700;color:var(--blue)}
+
+.memo{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;max-width:640px;margin:6px auto 0}
+.mbox{border:3px solid #8f8f8f;border-radius:14px;padding:12px 8px;background:#fff;font-weight:700;font-size:clamp(15px,1.8vw,19px)}
+.mbox.db{border-radius:14px/22px;border-color:var(--green);background:var(--green-bg)}
+.marw{font-size:clamp(14px,1.6vw,17px);color:#3d7a3a;font-weight:700;line-height:1.4}
+.marw b{display:block;font-size:26px;line-height:1}
+
+/* もう一歩くわしく */
+details.more{margin:40px 0 36px;border:2px solid var(--line);border-radius:16px;background:var(--paper)}
+details.more>summary{cursor:pointer;list-style:none;padding:18px 22px;font-size:clamp(20px,2.4vw,26px);font-weight:700;display:flex;align-items:center;gap:12px;border-radius:14px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▶";font-size:.7em;color:var(--blue);transition:transform .2s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more>summary small{font-weight:400;font-size:.6em;color:var(--dim);margin-left:auto}
+.deep{padding:4px 26px 28px;border-top:1px solid var(--line)}
+.deep section{margin-top:32px}
+.deep .k{margin:0;color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.06em}
+.deep h3{font-family:var(--serif);font-size:clamp(20px,2.3vw,26px);margin:2px 0 12px;line-height:1.4}
+.deep h4{font-size:18px;margin:24px 0 8px}
+.deep p{margin:10px 0;max-width:46em}
+.deep figure{margin:14px 0;background:
+  radial-gradient(circle, #e3ddcf 1px, transparent 1px) 0 0/18px 18px, #f7f3ea;
+  border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
+.deep figcaption{font-size:15px;color:#444;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.fign{font-weight:700;margin-right:.6em;color:var(--dim)}
+term,.term{border-bottom:1px dotted var(--blue);color:inherit}
+.hint{font-size:14px;color:var(--dim)}
+
+/* 図：共通 */
+.dg{width:100%}
+.dg text{font-family:var(--font);fill:var(--ink)}
+.m-only{display:none}
+
+/* Fig1 読み直し */
+.flow1{display:grid;grid-template-columns:minmax(0,1.1fr) auto minmax(0,1.1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.stack{display:grid;gap:10px}
+.node{background:#fff;border:1.5px solid #b9b2a3;border-radius:7px;padding:12px 10px;text-align:center;font-weight:700;box-shadow:0 4px 10px rgba(0,0,0,.05)}
+.node small{display:block;font-weight:500;color:var(--dim);font-size:.85em}
+.node.key{border:2px solid var(--blue);background:var(--blue-bg)}
+.fan{display:grid;gap:10px}
+.fan span{color:var(--dim);font-size:14px;text-align:right;white-space:nowrap}
+.fan span::after{content:" →";color:var(--blue)}
+.fan span.hot{color:var(--blue);font-weight:700}
+.out-arw{color:var(--dim);font-size:14px;text-align:center;white-space:nowrap}
+.out-arw::after{content:" →";display:block;font-size:22px;line-height:1;color:#555}
+
+/* 枠（窓）図 */
+.winrow{display:grid;gap:6px}
+.slot{border:1.5px solid #b9b2a3;border-radius:4px;background:#fff;padding:14px 4px;text-align:center;font-weight:600;min-width:0}
+.slot.on{background:var(--blue-bg);border:2px solid var(--blue)}
+.slot.gone{border-style:dashed;color:#555;text-decoration:line-through}
+.slot .g{color:var(--dim);font-weight:400}
+.frame-b{border:1.5px dashed #9a9284;border-radius:6px;padding:8px}
+.cap-b{font-size:14px;color:var(--dim);font-weight:700;margin-top:4px}
+.dimline{display:flex;align-items:center;gap:8px;color:var(--blue);font-weight:700;font-size:14px;margin-top:6px}
+.dimline::before,.dimline::after{content:"";flex:1;border-top:2px solid var(--blue)}
+.axis{font-size:14px;color:var(--dim);margin-bottom:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pair h4{margin-top:8px}
+
+/* ステップ再生 */
+.player-fig{--s:1}
+.st-track{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:6px;align-items:stretch}
+.st-track .out{position:relative}
+.st-track .win4{grid-column:2/6;border:1.5px dashed #9a9284;border-radius:6px;padding:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.st-track .slot{transition:opacity .25s}
+.only1,.only3{display:none}
+.st-track .v{display:none}
+.player-fig[data-step="1"] .v1,.player-fig[data-step="2"] .v2,.player-fig[data-step="3"] .v3{display:inline}
+.st-track .slot,.winrow .slot{white-space:nowrap}
+.player-fig[data-step="1"] .s-b,.player-fig[data-step="1"] .s-c{visibility:hidden}
+.player-fig:not([data-step="3"]) .out .slot,.player-fig:not([data-step="3"]) .risk-note{visibility:hidden}
+.player{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.player ol{flex:1 1 100%;margin:0;padding:0;list-style:none}
+.player li{display:none}
+.player-fig[data-step="1"] .player li:nth-child(1),.player-fig[data-step="2"] .player li:nth-child(2),.player-fig[data-step="3"] .player li:nth-child(3){display:block}
+.player li::before{content:attr(data-n) "　";font-weight:700;color:var(--blue)}
+.player button{font:inherit;font-size:15px;padding:4px 12px;border:1px solid #b9b2a3;border-radius:6px;background:#fff;cursor:pointer}
+.player button:hover{background:var(--blue-bg)}
+.player input{flex:1;min-width:80px}
+
+.mid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mid3 .tag{text-align:center;font-size:15px;color:var(--dim);font-weight:700;margin-top:4px}
+.mid3 .tag.risk{color:var(--red)}
+.mid3 .slot.mid{border-style:dashed}
+
+/* Fig5 */
+.flow5{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.2fr);gap:12px;align-items:stretch;max-width:820px;margin:0 auto}
+.flow5{grid-template-areas:"ag links mem" "ag down conv";row-gap:28px}
+.flow5 .f5-ag{grid-area:ag;align-self:center}
+.flow5 .f5-links{grid-area:links;align-self:center;display:grid;gap:6px;font-size:15px;text-align:center}
+.flow5 .f5-mem{grid-area:mem}
+.flow5 .f5-down{grid-area:down;align-self:center;font-size:15px;text-align:center}
+.flow5 .f5-conv{grid-area:conv}
+.m-only-i{display:none}
+.flow5 .ln{font-weight:700}
+.flow5 .ln.hot{color:var(--blue)}
+.flow5 .db{position:relative;padding-left:44px}
+.cyl{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:22px;height:28px;border:2px solid #6aae64;border-radius:50%/22%;background:#fff}
+.cyl::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:9px;border:2px solid #6aae64;border-radius:50%;background:#eef8ec}
+.legend{display:none}
+
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;background:#fff}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+.tbl th{background:#f1ece0}
+.tbl small{display:block;color:var(--dim)}
+
+/* 今日の問い */
+.try{background:#fff;border:4px solid var(--orange);border-radius:22px;padding:22px 24px;margin-top:8px}
+.try h2{margin:0 0 10px;font-size:clamp(21px,2.6vw,28px)}
+.try ol{margin:0 0 12px;padding-left:1.5em;font-size:clamp(16px,1.9vw,19px)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res div{border-radius:12px;padding:12px 14px;background:var(--bg)}
+.res b{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.res .ok b{background:var(--green)}
+.res .ng b{background:#d98a1f}
+.res p{margin:4px 0 0}
+.next{margin-top:28px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.next b{color:var(--blue)}
+
+@media (max-width:760px){
+  main{padding:22px 14px 48px}
+  .concl{padding:14px 14px 14px 12px}
+  .steps{grid-template-columns:1fr 1fr;gap:12px}
+  .steps .arw{display:none}
+  .two,.pair,.res{grid-template-columns:1fr}
+  .deep{padding:4px 12px 20px}
+  .deep figure{padding:12px 10px 8px}
+  details.more>summary{padding:14px}
+  details.more>summary small{display:none}
+  .flow1{grid-template-columns:1fr;gap:6px}
+  .fan{grid-template-columns:repeat(3,1fr);gap:4px}
+  .fan span{text-align:center;font-size:13px}
+  .fan span::after{content:"";display:block;color:var(--blue);font-size:20px;line-height:1}
+  .fan span::after{content:"↓"}
+  .out-arw::after{content:"↓"}
+  .flow1 .stack{grid-template-columns:repeat(3,1fr);gap:6px}
+  .flow1 .node{padding:10px 4px;font-size:14px}
+  .memo{grid-template-columns:1fr;max-width:320px}
+  .marw b{font-size:22px}
+  .st-track{grid-template-columns:1fr;gap:8px}
+  .st-track .win4{grid-column:1;grid-template-columns:repeat(2,1fr)}
+  .player-fig:not([data-step="3"]) .out .slot{display:none}
+  .flow5{grid-template-columns:1fr;max-width:340px;gap:6px}
+  .flow5{grid-template-areas:"ag" "links" "mem" "down" "conv";row-gap:8px}
+  .m-only-i{display:inline}
+  .d-only{display:none}
+  .winrow .slot,.st-track .slot{padding:10px 2px;font-size:14px}
+  .mid3 .tag{font-size:12px;white-space:nowrap}
+  .tbl td:first-child,.tbl th:first-child{white-space:nowrap}
+  .paper{padding:6px 7px}
+  .mid3 .slot{font-size:14px;padding:10px 2px}
+  .mid3 .tag{font-size:13px}
+  .try{padding:16px 14px}
+}
+@media print{details.more{border:none}details.more>*{display:block}}
+
+/* ===== ロードマップ表示 ===== */
+.rm{background:var(--blue-bg);border:2px solid #b7cdf2;border-radius:14px;padding:12px 16px;margin:0 0 22px;font-size:16px}
+.rm .rm-h{font-weight:700;color:var(--blue);margin:0 0 4px;font-size:15px}
+.rm a{color:var(--blue);font-weight:700;word-break:break-all}
+.rm ul{margin:6px 0 0;padding-left:1.3em}
+.rm li{margin:2px 0}
+.rm .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:6px}
+.rm small{display:block;color:var(--dim);margin-top:6px;font-size:13px}
+.topnav{font-size:14px;margin:0 0 10px}
+.topnav a{color:var(--blue)}
+
+/* 追加 eli5 */
+.panel ul,.mcard ul{text-align:left;margin:8px auto 0;padding-left:1.3em;display:inline-block}
+.keepdrop{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;text-align:left}
+.kd{border-radius:14px;padding:12px 14px;font-size:clamp(15px,1.7vw,18px)}
+.kd.k{background:var(--blue-bg);border:3px solid #9ad0ff}
+.kd.s{background:#f4f1ea;border:3px dashed #bdb5a4}
+.kd b{display:block;margin-bottom:2px}
+.kd.warn{grid-column:1/-1;background:var(--red-bg);border:3px solid #eab3a6}
+.pair.mem2{margin:14px 0}
+.mcard{background:#fff;border:3px solid var(--line);border-radius:16px;padding:14px 16px;text-align:center}
+.mcard.sh{border-color:#ffd27a}.mcard.lg{border-color:#a8e6a3}
+.mcard h4{margin:4px 0 6px;font-size:20px}
+.mcard .emoji{font-size:44px}
+.mcard .em{font-weight:700;color:var(--dim);font-size:15px}
+.mcard p{margin:6px 0}
+.mcard ul{font-size:16px}
+
+/* 追加 図 */
+.costcalc{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.cc-box{background:#fff;border:1.5px solid #b9b2a3;border-radius:8px;padding:10px 14px;text-align:center;font-weight:700}
+.cc-box small{display:block;font-weight:400;color:var(--dim)}
+.cc-box.key{border:2px solid var(--blue);background:var(--blue-bg)}
+.cc-op{font-size:26px;font-weight:700;color:var(--dim)}
+.decide{max-width:760px;margin:0 auto}
+.dq{background:#fff;border:2px solid var(--blue);border-radius:10px;padding:12px;text-align:center;font-size:18px}
+.dbr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.dyes,.dno{border-radius:10px;padding:12px 14px;border:2px solid}
+.dyes{background:var(--green-bg);border-color:#a8e6a3}
+.dno{background:#fff7e6;border-color:#ffd27a}
+.dyes small,.dno small{display:block;color:var(--dim);margin-top:4px}
+.fail .fcard{background:#fff;border:2px solid #eab3a6;border-radius:12px;padding:14px;text-align:center}
+.fail .fcard h4{margin:4px 0 6px}
+.fail .emoji{font-size:40px}
+.fail .ex{font-size:15px;color:var(--dim)}
+.compact{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.chist{display:grid;gap:8px}
+.cl{font-weight:700;color:var(--dim);font-size:14px}
+.ci{background:#fff;border:1.5px solid #b9b2a3;border-radius:7px;padding:8px 10px;font-size:15px}
+.ci.keep{border:2px solid var(--blue);background:var(--blue-bg);font-weight:700}
+.ci.squeeze{border-style:dashed;color:#555}
+.ci.sum{background:#f4f1ea;border-style:dashed}
+.carw{text-align:center;font-size:13px;color:var(--dim);font-weight:700}
+.carw b{display:block;font-size:26px;color:#555}
+.legend2{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.lk{color:var(--blue);font-weight:700}.ls{color:var(--dim)}
+.over .ocard{background:#fff;border-radius:12px;padding:12px 14px;border:2px solid}
+.over .good{border-color:#a8e6a3}.over .bad{border-color:#eab3a6}
+.over .tg{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font-size:14px;margin-bottom:8px}
+.over .good .tg{background:var(--green)}.over .bad .tg{background:var(--red)}
+.bub{border-radius:10px;padding:8px 12px;margin:6px 0;font-size:15px}
+.bub.s{background:#f4f1ea}.bub.a{background:var(--blue-bg)}
+.bub small{display:block;color:var(--red);font-weight:700}
+.bub u{text-decoration:none;background:#fff3b0}
+.res-t{margin:8px 0 0;font-weight:700}
+
+/* セルフチェック */
+.check{background:#fff;border:4px solid var(--blue);border-radius:22px;padding:20px 24px;margin:0 0 28px}
+.check>h2{margin:0 0 4px;font-size:clamp(21px,2.6vw,28px)}
+.check>.lead{margin:0 0 12px;color:var(--dim);font-size:15px}
+.ck-group h3{font-size:18px;margin:18px 0 6px;color:var(--blue)}
+.ck-group .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-right:8px;font-weight:400}
+details.ans{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--paper)}
+details.ans>summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::after{content:"答えを見る ▾";margin-left:auto;flex:none;font-weight:400;font-size:13px;color:var(--blue)}
+details.ans[open]>summary::after{content:"閉じる ▴"}
+details.ans .qn{color:var(--blue);flex:none}
+details.ans p{margin:0;padding:2px 14px 12px;background:var(--green-bg);border-radius:0 0 10px 10px;padding-top:10px}
+
+/* フッター */
+.fnav{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+.fnav a{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--blue);font-weight:700;text-decoration:none}
+.fnav a:hover{background:var(--blue-bg)}
+.next .nt{flex:1 1 100%}
+.next .nt small{display:block;color:var(--dim)}
+
+@media (max-width:760px){
+  .keepdrop,.dbr{grid-template-columns:1fr}
+  .compact{grid-template-columns:1fr}
+  .carw b{transform:rotate(90deg);display:inline-block}
+  .tbl td:first-child,.tbl th:first-child{white-space:normal;width:38%;font-size:14px;word-break:break-all}
+  .tbl th,.tbl td{padding:8px 8px}
+  .check{padding:14px 12px}
+  details.ans>summary{flex-wrap:wrap}
+  details.ans>summary::after{margin-left:0;flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<main>
+
+<!-- [必須1] ヘッダー：日付・タイトル・ロードマップのリンクと対応項目 -->
+<header>
+  <p class="topnav"><a href="index.html">← レッスン一覧</a></p>
+  <p class="eyebrow">2026-12-15（火）· 10分レッスン · 今週のテーマ「エージェントのメモリとサブエージェント」· 1日目</p>
+  <h1>AI はなぜ、長い会話で<br class="m-only-i">「忘れる」のか<br><span style="font-size:.6em;font-weight:700;color:#4a4a4a">——そして、どう覚えさせるのか</span></h1>
+  <p class="sub">AI の知識がなくても読めます · 上の部分だけで約6分、くわしい部分まで読むと約12分</p>
+  <div class="rm" id="roadmap">
+    <p class="rm-h">📍 対応するロードマップ</p>
+    <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai</a>
+    <ul>
+      <li>LLM ＞ トークンとコンテキスト<span class="rid">s02</span></li>
+      <li>メモリ ＞ 短期/長期メモリ<span class="rid">s16</span></li>
+      <li>メモリ ＞ コンテキスト圧縮<span class="rid">s16</span></li>
+    </ul>
+    <small>ロードマップのページは Google ログインが必要です。この3項目の内容を、このページだけで読み切れるようにまとめています。</small>
+  </div>
+</header>
+
+<!-- [必須2] 3行まとめ -->
+<section class="concl" aria-labelledby="concl-h">
+  <h2 id="concl-h">3行でいうと</h2>
+  <ol>
+    <li>AI は会話を「覚えて」いない。返事のたびに、それまでの会話を最初から「読み直して」いて、一度に読める量（コンテキストウィンドウ）には上限がある。</li>
+    <li>上限が近づいたら古い履歴を要約して縮める（圧縮）。ただし縮めすぎると「なぜそう決めたか」が消えて、あとで矛盾した行動をする。</li>
+    <li>次回以降も使いたいことは会話の外の「長期メモリ」に書き、今回だけで済むことは「短期メモリ」でよい。</li>
+  </ol>
+</section>
+
+<!-- [必須3] eli5 パート：絵と短い言葉だけで全体像（ロードマップ全項目の要点をここで） -->
+<section class="block">
+  <h2><span class="n">1</span>AI は毎回、最初から読み直している</h2>
+  <div class="steps">
+    <div class="card"><div class="emoji">💬</div><p>① 質問する</p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">📚</div><p>② これまでの会話を<br>ぜんぶ渡される</p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">👀</div><p>③ 最初から<br>読み直す</p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">✍️</div><p>④ 答えを書く</p></div>
+  </div>
+  <p class="note">人はさっき聞いたことを頭に残しています。AI は残していないので、毎回②〜③をして、前の話に答えています。</p>
+</section>
+
+<div class="two">
+  <section class="block panel">
+    <div class="emoji">🪟</div>
+    <p class="t">2　読めるのは「窓」のぶんだけ</p>
+    <div class="desk">
+      <span class="paper old">1回目</span><span class="paper old">2回目</span>
+      <span class="win"><span class="paper">3回目</span><span class="paper">4回目</span><span class="paper">5回目</span><span class="paper">6回目</span></span>
+    </div>
+    <p>会話が長くなると、古い紙は窓から落ちる 🍂<br>落ちた紙は AI に渡らない → それが「忘れる」</p>
+  </section>
+
+  <section class="block panel">
+    <div class="emoji">✂️</div>
+    <p class="t">窓の広さは「トークン」で数える</p>
+    <div class="toks" aria-label="「AIは会話を覚える」をトークンに分けた例"><span>AI</span><span>は</span><span>会話</span><span>を</span><span>覚える</span></div>
+    <p>トークン＝文章を細かく切ったかけら。<br>左の「AIは会話を覚える」は、だいたい <span class="count">5トークン</span>。<br>単語の数とは一致しない。<br><b>💰 料金もトークンの数で決まる</b>（長いほど高い）。</p>
+  </section>
+</div>
+
+<div class="two">
+  <section class="block panel green">
+    <div class="emoji">📝</div>
+    <p class="t">3　覚える場所は2つ</p>
+    <div class="memo" style="grid-template-columns:1fr;max-width:420px;gap:10px">
+      <div class="mbox" style="border-color:#ffd27a">🗒️ <b>短期メモリ</b><br><small style="font-weight:400">今の作業のあいだだけ。終わったら捨てる</small></div>
+      <div class="mbox db">🗄️ <b>長期メモリ</b><br><small style="font-weight:400">次の日も使う。外のメモ・データベースに残す</small></div>
+    </div>
+    <p><b>「次回も使う？」</b> はい → 長期 ／ いいえ → 短期<br>間違えると「大事なことが消える」か「ゴミが溜まる」。</p>
+  </section>
+
+  <section class="block panel green">
+    <div class="emoji">📦</div>
+    <p class="t">4　長くなったら「縮める」（圧縮）</p>
+    <div class="keepdrop" style="grid-template-columns:1fr">
+      <div class="kd k"><b>🔒 残す</b>ゴールに関わる決定／まだ解決していない課題</div>
+      <div class="kd s"><b>縮めてよい</b>解決済みのやり取りの細かいところ</div>
+      <div class="kd warn"><b>⚠️ 縮めすぎ注意</b>「なぜそう決めたか」まで消えると、あとで矛盾したことをしてしまう</div>
+    </div>
+  </section>
+</div>
+
+<!-- [必須4] くわしいパート（折りたたみ）：図・ステップ再生・用語表 -->
+<details class="more" id="more">
+  <summary>もう一歩くわしく<small>図10＋用語＋ステップ再生</small></summary>
+  <div class="deep">
+
+    <section>
+      <p class="k">1 · 仕組み</p>
+      <h3>3回目の質問でも、AI は1回目から読み直す</h3>
+      <figure>
+        <div class="flow1" role="img" aria-label="1回目のやり取り、2回目のやり取り、3回目の質問がまとめて AI に渡され、AI が読んで3回目の返事を書く">
+          <div class="stack">
+            <div class="node">1回目のやり取り</div>
+            <div class="node">2回目のやり取り</div>
+            <div class="node">3回目の質問</div>
+          </div>
+          <div class="fan" aria-hidden="true"><span>いっしょに渡す</span><span>いっしょに渡す</span><span class="hot">いっしょに渡す</span></div>
+          <div class="node key">AI（LLM）<small>毎回すべて読み直す</small></div>
+          <div class="out-arw" aria-hidden="true">読んで答える</div>
+          <div class="node">3回目の返事</div>
+        </div>
+        <figcaption><span class="fign">Fig. 1</span>AI には「覚えておく記憶」がなく、返事を作るたびに会話全体を渡されて読み直します。</figcaption>
+      </figure>
+      <p>AI の中身は <span class="term">LLM</span>（Large Language Model＝文章を読んで続きを作る AI。ChatGPT などの中身）です。LLM は、会話が終わるたびに白紙に戻ります。</p>
+      <p>それでも前の話に答えられるのは、アプリの側が「これまでのやり取り」を保存しておき、新しい質問といっしょに毎回まとめて渡しているからです。</p>
+    </section>
+
+    <section>
+      <p class="k">2 · 読める量</p>
+      <h3>一度に読める量には上限があり、それをコンテキストウィンドウと呼ぶ</h3>
+      <figure>
+        <div class="axis">会話の内容（古い順 →）</div>
+        <div class="frame-b">
+          <div class="winrow" style="grid-template-columns:repeat(5,1fr)" role="img" aria-label="会話の長さが、読める上限であるコンテキストウィンドウに収まっている図">
+            <div class="slot on">1回目</div><div class="slot on">2回目</div><div class="slot on">3回目</div>
+            <div class="slot"><span class="g">空き</span></div><div class="slot"><span class="g">空き</span></div>
+          </div>
+        </div>
+        <div class="cap-b">コンテキストウィンドウ</div>
+        <div class="dimline">一度に読める上限</div>
+        <figcaption><span class="fign">Fig. 2</span>会話がこの枠に収まっている間は、AI は最初から最後まで全部読めます。</figcaption>
+      </figure>
+      <p>この枠の広さは <span class="term">トークン</span> という単位で数えます。トークンは文章を細かく区切ったかけらです。この「一度に読める枠」のことを <span class="term">コンテキストウィンドウ</span> と呼びます。</p>
+      <div class="pair">
+        <div>
+          <h4>日本語の例</h4>
+          <div class="toks" style="justify-content:flex-start" aria-label="「AIは会話を覚える」をトークンに分けた例"><span>AI</span><span>は</span><span>会話</span><span>を</span><span>覚える</span></div>
+          <p>日本語では、1つのトークンがだいたい1文字から数文字です。</p>
+        </div>
+        <div>
+          <h4>英語の例</h4>
+          <div class="toks" style="justify-content:flex-start" aria-label="Remembering を分けた例"><span>Remember</span><span>ing</span></div>
+          <p>英語では、1つの単語が1つか数個のトークンになります。</p>
+        </div>
+      </div>
+      <p class="hint">※ 分け方はモデル（AI の種類）によって違います。上はイメージです。</p>
+      <p>つまり、<b>単語の数とトークンの数は一致しません</b>。長い英単語は2つ以上に分かれることがあり、反対に、よく使う短い言葉は1つにまとまることもあります。</p>
+      <h4>トークンは「料金」にも関わる</h4>
+      <figure>
+        <div class="costcalc" role="img" aria-label="料金は、トークン数に単価をかけて決まる">
+          <div class="cc-box">渡す文章と<br>返事の長さ<small>（トークン数）</small></div><div class="cc-op">×</div><div class="cc-box">1トークンあたりの<br>単価</div><div class="cc-op">＝</div><div class="cc-box key">利用料金</div>
+        </div>
+        <figcaption><span class="fign">Fig. 2b</span>AI を API（プログラムから AI を呼び出す窓口）で使う場合の料金は、多くの場合「トークン数 × 単価」で決まります。</figcaption>
+      </figure>
+      <p>渡す文章も返ってくる文章も長いほど、料金が上がります。だから「何を、どれだけ AI に渡すか」を決める <span class="term">コンテキスト設計</span> は、答えの正確さだけでなく、お金にも関わる大事な判断です。</p>
+    </section>
+
+    <section>
+      <p class="k">3 · あふれるとき</p>
+      <h3>枠を超えると古い部分を削るか要約するので、「忘れた」ように見える</h3>
+      <p>会話が上限を超えそうになると、古い部分から切り捨てられたり、要約で短くされたりします。モデルによっては、上限を超えた時点でエラーになり、受け付けないこともあります。どちらにしても、AI は<b>それまでの流れを踏まえた答えができなく</b>なります。</p>
+      <figure class="player-fig" data-step="1" id="steps">
+        <div class="axis">会話が進むと、内容は増えていく →　（点線の箱＝枠の外）</div>
+        <div class="st-track" role="img" aria-label="会話が上限を超え、古いやり取りが枠の外に押し出されて読まれなくなる流れ">
+          <div class="out"><div class="slot gone">1回目</div></div>
+          <div class="win4">
+            <div class="slot on"><span class="v v1 v2">1回目</span><span class="v v3">2回目</span></div>
+            <div class="slot on s-b"><span class="v v2">2回目</span><span class="v v3">3回目</span></div>
+            <div class="slot on s-b"><span class="v v2">3回目</span><span class="v v3">4回目</span></div>
+            <div class="slot on s-c"><span class="v v2">4回目</span><span class="v v3">5回目〜</span></div>
+          </div>
+        </div>
+        <div class="cap-b">コンテキストウィンドウ（読める範囲）</div>
+        <div class="risk-note"><span class="d-only">←</span><span class="m-only-i">↑</span> 枠の外の「1回目」は、削られる・要約される → AI にはもう渡らない</div>
+        <div class="player">
+          <ol class="st-cap">
+            <li data-n="1/3">1回目のやり取りは、まだ枠の中にあります。</li>
+            <li data-n="2/3">やり取りが増えて、枠がいっぱいになります。</li>
+            <li data-n="3/3">さらに続くと、いちばん古い1回目が枠の外へ押し出されます。AI はそれを読めないので、1回目の内容に答えられなくなります。</li>
+          </ol>
+          <button type="button" data-go="-1" aria-label="前へ">‹</button>
+          <button type="button" data-play>再生</button>
+          <input type="range" min="1" max="3" step="1" value="1" aria-label="ステップ">
+          <button type="button" data-go="1" aria-label="次へ">›</button>
+        </div>
+        <figcaption><span class="fign">Fig. 3</span>「忘れる」の正体は、枠からあふれた古い部分が AI に渡らなくなることです。</figcaption>
+      </figure>
+      
+      <h4>枠に収まっていても、真ん中は見落とされやすい</h4>
+      <figure>
+        <div class="mid3" role="img" aria-label="長い文章の最初と最後は拾われやすく、真ん中は見落とされやすい">
+          <div><div class="slot on">最初のほう</div><div class="tag">拾われやすい</div></div>
+          <div><div class="slot mid"><span class="g">真ん中</span></div><div class="tag risk">見落とされやすい</div></div>
+          <div><div class="slot on">最後のほう</div><div class="tag">拾われやすい</div></div>
+        </div>
+        <figcaption><span class="fign">Fig. 4</span>上限を超えていなくても、長い文章の真ん中にある情報は見落とされやすい傾向が知られています。</figcaption>
+      </figure>
+    </section>
+
+    
+    
+    <section>
+      <p class="k">4 · 短期メモリと長期メモリ</p>
+      <h3>覚えておく場所は2種類。使い道で置き場所を決める</h3>
+      <p>エージェント（自分で手順を考えて作業を進める AI）は、作業のあいだ、いろいろな情報を持ち歩きます。その置き場所は2種類に分かれます。</p>
+      <figure>
+        <div class="flow5" role="img" aria-label="エージェントが外のメモに大事なことを書き出し、必要なときだけ取り出して会話に差し込む">
+          <div class="node key f5-ag">エージェント</div>
+          <div class="f5-links">
+            <div class="ln">大事なことを書く <span class="d-only">→</span></div>
+            <div class="ln hot"><span class="d-only">←</span> 必要なときだけ読む</div>
+          </div>
+          <div class="node db f5-mem"><span class="cyl" aria-hidden="true"></span>外のメモ<small>ファイル・DB（データベース）</small></div>
+          <div class="ln hot f5-down"><span class="d-only">↘ </span>差し込んで答える <span class="m-only-i">↓</span></div>
+          <div class="node f5-conv">今の会話</div>
+        </div>
+        <figcaption><span class="fign">Fig. 5</span>大事なことを会話の外に書き出し、必要なときだけ読んで会話に差し込みます。この「外のメモ」が長期メモリです。</figcaption>
+      </figure>
+      <div class="pair mem2">
+        <div class="mcard sh"><div class="emoji">🗒️</div><h4>短期メモリ</h4>
+          <p><b>作業しているあいだだけ</b>手元に置く、一時的な状態。</p>
+          <ul><li>今のタスクの進み具合</li><li>直前に使った道具の結果</li><li>ユーザーの今回の質問</li></ul>
+          <p class="em">作業が終われば消えてよい（使い捨て）</p></div>
+        <div class="mcard lg"><div class="emoji">🗄️</div><h4>長期メモリ</h4>
+          <p><b>次の日・次の会話でも使えるよう</b>、データベースなどに残した情報。</p>
+          <ul><li>これまでのやり取りの要約</li><li>ユーザーの好みの設定</li><li>決まった方針とその理由</li></ul>
+          <p class="em">セッションをまたいで再利用する</p></div>
+      </div>
+      <figure>
+        <div class="decide" role="img" aria-label="次回以降も使いたい情報なら長期メモリ、今回だけなら短期メモリに置く">
+          <div class="dq">この情報は、<b>次回以降も</b>使いたい？</div>
+          <div class="dbr">
+            <div class="dyes"><b>はい</b> → 長期メモリへ<small>例：好みの設定、過去のやり取りの要約</small></div>
+            <div class="dno"><b>いいえ（今回だけ）</b> → 短期メモリで十分<small>例：今の質問、直前の実行結果</small></div>
+          </div>
+        </div>
+        <figcaption><span class="fign">Fig. 6</span>置き場所の決め方は「今回だけで使い捨てていいか、次回以降も再利用したいか」の一つの問いです。</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <p class="k">5 · メモリ設計の失敗</p>
+      <h3>置き場所を間違えると、2つの問題が起きる</h3>
+      <figure>
+        <div class="pair fail" role="img" aria-label="長期に残し忘れると消える、何でも長期に残すと増えすぎて埋もれる、の2つの失敗">
+          <div class="fcard"><div class="emoji">🫥</div><h4>残すべきものを短期に置いた</h4><p>セッションが終わると<b>大事な情報が消える</b>。</p><p class="ex">例：昨日伝えた好みの設定を、今日また聞かれる。</p></div>
+          <div class="fcard"><div class="emoji">🗑️</div><h4>一時的なものまで長期に置いた</h4><p>保存データが<b>どんどん膨らむ</b>。必要な情報が不要な情報に埋もれやすくなる。</p><p class="ex">例：その日限りの質問まで全部、永久に保存する。</p></div>
+        </div>
+        <figcaption><span class="fign">Fig. 7</span>「消えすぎる」と「溜めすぎる」の両方が、メモリ設計の失敗です。</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <p class="k">6 · コンテキスト圧縮</p>
+      <h3>長い作業では、会話の履歴を「縮める」必要が出てくる</h3>
+      <p>作業が長く続くと、やり取りの履歴がコンテキストウィンドウの上限に近づきます。古い履歴を全部持ち続けることはできないので、どこかで<b>要約して短くする</b>か、重要でない部分を<b>削る</b>必要があります。この縮める処理を <span class="term">コンパクション（compaction／コンテキスト圧縮）</span> と呼びます。</p>
+      <figure>
+        <div class="compact" role="img" aria-label="長い履歴のうち、ゴールに関わる決定と未解決の課題は残し、解決済みのやり取りの細部は要約して縮める">
+          <div class="chist">
+            <div class="cl">圧縮前（長い履歴）</div>
+            <div class="ci keep">🔒 決まったこと：「全件取得をやめて10件ずつ取得にする」</div>
+            <div class="ci squeeze">解決済み：エラーの原因を探した試行錯誤のやり取り</div>
+            <div class="ci keep">🔒 まだ解決していない課題：「並び順が不安定」</div>
+            <div class="ci squeeze">解決済み：ファイル名を直したときのやり取り</div>
+            <div class="ci squeeze">解決済み：確認の返事、あいさつ</div>
+          </div>
+          <div class="carw"><b>→</b>圧縮</div>
+          <div class="chist after">
+            <div class="cl">圧縮後（短い要約）</div>
+            <div class="ci keep">🔒 決定：10件ずつ取得にする（理由つき）</div>
+            <div class="ci keep">🔒 未解決：並び順が不安定</div>
+            <div class="ci sum">📦 解決済みの細部は「直した」の一行だけに</div>
+          </div>
+        </div>
+        <div class="legend2"><span class="lk">🔒 残す：ゴールに直接関わる決定事項、まだ解決していない課題</span><span class="ls">縮めてよい：解決済みで、結果だけ分かればいいやり取りの細部</span></div>
+        <figcaption><span class="fign">Fig. 8</span>要約するときは「ゴールに関わること」と「まだ終わっていないこと」を優先して残し、片づいたことの細部を縮めます。</figcaption>
+      </figure>
+
+      <h4>縮めすぎると、「なぜそう決めたか」が消える</h4>
+      <p>圧縮しすぎると、結論だけが残って<b>理由</b>が消えます。理由を知らないエージェントは、あとで同じ問題に出会ったときに、前に退けた案を選び直してしまい、<b>前の判断と矛盾した行動</b>を取りかねません。</p>
+      <figure>
+        <div class="pair over" role="img" aria-label="理由まで残した要約では矛盾が起きず、結論だけの要約では、後でエージェントが前に退けた案を選び直してしまう">
+          <div class="ocard good"><b class="tg">ちょうどよい圧縮</b>
+            <div class="bub s">要約：「10件ずつ取得にする。<u>全件取得は表示が遅くなるため</u>」</div>
+            <div class="bub a">あとで：「全件取得は遅くなるので、10件ずつのままにします」</div>
+            <p class="res-t">→ 判断が一貫している ✅</p></div>
+          <div class="ocard bad"><b class="tg">縮めすぎた圧縮</b>
+            <div class="bub s">要約：「10件ずつ取得にする」<small>（理由が消えた）</small></div>
+            <div class="bub a">あとで：「全件取得のほうが簡単そうなので、そう直します」</div>
+            <p class="res-t">→ 前の判断と矛盾 ⚠️</p></div>
+        </div>
+        <figcaption><span class="fign">Fig. 9</span>圧縮の細かさ（どこまで縮めるか）は、理由と未解決の課題が残るように見極める必要があります。</figcaption>
+      </figure>
+      <p>まとめると、圧縮は「入りきらないから必要」ですが、「縮めれば縮めるほどよい」わけではありません。残す情報の選び方が、そのままエージェントの賢さになります。</p>
+    </section>
+
+    <section>
+      <p class="k">7 · 用語</p>
+      <h3>今日出てきた言葉</h3>
+      <table class="tbl">
+        <thead><tr><th>言葉</th><th>ひとことで言うと</th></tr></thead>
+        <tbody>
+          <tr><td><b>LLM</b><small>Large Language Model</small></td><td>文章を読んで、続きの文章を作る AI。ChatGPT などの中身です。</td></tr>
+          <tr><td><b>トークン</b></td><td>文章を細かく区切ったかけら。AI が読む量や料金を数える単位です。</td></tr>
+          <tr><td><b>コンテキストウィンドウ</b></td><td>AI が一度に読める量の上限。トークンの数で決まります。</td></tr>
+          <tr><td><b>エージェント</b></td><td>目標に向かって、自分で手順を考えて作業を進める AI です。</td></tr>
+          <tr><td><b>短期メモリ</b></td><td>作業しているあいだだけ持つ、一時的な状態。</td></tr>
+          <tr><td><b>長期メモリ</b></td><td>次回以降も使うために、データベースなどに残した情報。</td></tr>
+          <tr><td><b>コンパクション</b><small>コンテキスト圧縮</small></td><td>長くなった会話の履歴を、要約や削除で短くすること。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+
+  </div>
+</details>
+
+<!-- [必須5] セルフチェック：対応した全項目の確認問題と、折りたたみの模範解答 -->
+<section class="check" id="selfcheck">
+  <h2>✅ セルフチェック</h2>
+  <p class="lead">ロードマップの3項目それぞれの確認問題です。まず自分で答えてから、「答えを見る」を開いて確かめましょう。答えはすべて、このページの中にあります。</p>
+  
+    <div class="ck-group">
+      <h3><span class="rid">s02-4</span>LLM ＞ トークンとコンテキスト</h3>
+      <details class="ans"><summary><span class="qn">Q1</span>トークンとは何ですか。なぜ「単語1つ＝1トークン」にならないのですか。</summary><p>トークンは、文章を細かく区切ったかけらで、AI が読む量を数える単位です。AI は単語そのものではなく、それより細かい単位で区切って読みます。そのため、長い英単語が2つ以上に分かれたり、短い言葉がまとまって1つになったりして、単語の数とトークンの数は一致しません。</p></details>
+      <details class="ans"><summary><span class="qn">Q2</span>コンテキストウィンドウを超えると、何が起きますか。</summary><p>古い部分が切り捨てられたり要約されたりして、AI に渡らなくなります。モデルによっては、エラーで受け付けないこともあります。どちらも、それまでの流れを踏まえた答えができなくなります。</p></details>
+      <details class="ans"><summary><span class="qn">Q3</span>トークン数は、API の利用料金にどう影響しますか。</summary><p>料金は多くの場合「トークン数 × 単価」で決まるので、渡す文章や返ってくる文章が長いほど高くなります。何をどれだけ渡すか（コンテキスト設計）は、正確さだけでなくコストにも関わります。</p></details>
+    </div>
+
+    <div class="ck-group">
+      <h3><span class="rid">s16-1</span>メモリ ＞ 短期/長期メモリ</h3>
+      <details class="ans"><summary><span class="qn">Q1</span>短期メモリと長期メモリは、どう違いますか。</summary><p>短期メモリは、作業しているあいだだけ持つ一時的な状態（進み具合、直前の実行結果など）です。長期メモリは、次回以降も再利用するために、データベースなどに残しておく情報です。</p></details>
+      <details class="ans"><summary><span class="qn">Q2</span>何を短期メモリに、何を長期メモリに置くか、どう判断しますか。</summary><p>「今回だけで使い捨ててよいか、次回以降も再利用したいか」で決めます。今回の質問のような一時的なものは短期、過去のやり取りの要約や好みの設定のように繰り返し使うものは長期に置きます。</p></details>
+      <details class="ans"><summary><span class="qn">Q3</span>メモリ設計が不適切だと、どんな問題が起きますか。</summary><p>2つあります。残すべき大事な情報が、セッションが終わると消えてしまうこと。反対に、一時的な情報まで残して保存データが膨らみ、必要な情報が埋もれることです。</p></details>
+    </div>
+
+    <div class="ck-group">
+      <h3><span class="rid">s16-2</span>メモリ ＞ コンテキスト圧縮</h3>
+      <details class="ans"><summary><span class="qn">Q1</span>コンテキスト圧縮は、なぜ必要ですか。</summary><p>作業が長く続くと、履歴がコンテキストウィンドウの上限に近づくからです。古い履歴を全部持ち続けられないので、要約したり重要でない部分を削ったりして縮める必要があります。この処理をコンパクションと呼びます。</p></details>
+      <details class="ans"><summary><span class="qn">Q2</span>履歴を要約するとき、どんな情報を優先して残しますか。</summary><p>ゴールに直接関わる決定事項と、まだ解決していない課題を残します。すでに解決済みで、結果だけ分かればよいやり取りの細部は、要約して縮められます。</p></details>
+      <details class="ans"><summary><span class="qn">Q3</span>圧縮しすぎると、どんなリスクがありますか。</summary><p>「なぜそう判断したか」という理由が消えてしまいます。すると、あとでエージェントが前に退けた案を選び直すなど、前の判断と矛盾した行動を取るおそれがあります。</p></details>
+    </div>
+</section>
+
+<!-- [必須6] 今日の問い（sdpf-spec で試す 1問） -->
+<section class="try" id="try">
+  <h2>🙋 今日の問い：sdpf-spec で試してみよう</h2>
+  <ol>
+    <li>sdpf-spec の質問の仕組みで、ひとつの仕様について、やり取りを何往復か続けます。その途中で「この点は、こう決める」と方針を1つ決めます。</li>
+    <li>さらに何回かやり取りしたあとで、<b>「最初に決めた方針は何で、なぜそう決めたのか」</b>と聞いてみます。</li>
+    <li>方針だけでなく、<b>理由まで</b>答えられるかを見ます。</li>
+  </ol>
+  <div class="res">
+    <div class="ok"><b>理由まで答えられる</b><p>履歴が縮められても、決定とその理由が残っている（または長期メモリから取り出せている）可能性があります。</p></div>
+    <div class="ng"><b>方針しか答えられない</b><p>圧縮で理由が落ちたか、古いやり取りが窓から外れている可能性があります。大事な決定は理由つきで書き残す、が対策です。</p></div>
+  </div>
+  <p class="hint">※ 1回の結果だけでは決まりません。見当をつけるための実験です。</p>
+</section>
+
+<!-- [必須7] フッター：一覧・ロードマップへのリンクと次回予告 -->
+<div class="next">
+  <div class="nt"><b>次回</b>　サブエージェント（s17）＞ サブエージェント構造・コンテキストの分離<small>「長い仕事を子エージェントに分けると、なぜ安定するのか」</small></div>
+</div>
+<nav class="fnav" aria-label="フッター">
+  <a href="index.html">📚 レッスン一覧</a>
+  <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">🗺️ ロードマップ</a>
+</nav>
+
+</main>
+<script>
+(function(){
+  var fig=document.getElementById('steps');
+  var range=fig.querySelector('input[type=range]');
+  var play=fig.querySelector('[data-play]');
+  var timer=null;
+  function set(n){n=Math.max(1,Math.min(3,n));fig.dataset.step=String(n);range.value=String(n);}
+  function stop(){if(timer){clearInterval(timer);timer=null;play.textContent='再生';}}
+  fig.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){stop();set(+fig.dataset.step + +b.dataset.go);});});
+  range.addEventListener('input',function(){stop();set(+range.value);});
+  play.addEventListener('click',function(){
+    if(timer){stop();return;}
+    if(+fig.dataset.step===3)set(1);
+    play.textContent='停止';
+    timer=setInterval(function(){var n=+fig.dataset.step;if(n>=3){stop();}else{set(n+1);}},1600);
+  });
+  // 印刷時は開く
+  window.addEventListener('beforeprint',function(){document.getElementById('more').open=true;});
+})();
+</script>
+</body>
+</html>
