@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>複数の AI を同時に動かすとき、どう分けて、どうぶつからないようにするか（2026-12-17・3日目）</title>
+<style>
+:root{
+  --bg:#fbf7ee; --paper:#fffdf8; --ink:#2b2b2b; --dim:#6b6b6b; --line:#d9d2c3;
+  --blue:#2f6fd6; --blue-bg:#e6effc; --orange:#f2b13c; --green:#5fb45a; --green-bg:#eef8ec; --red:#c4472f; --red-bg:#fbeae5;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans CJK JP","Noto Sans JP","Meiryo",sans-serif;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --mono:"Noto Sans Mono CJK JP","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:17px}
+main{max-width:1120px;margin:0 auto;padding:36px 28px 64px}
+img,svg{max-width:100%}
+.eyebrow{margin:0;color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.04em}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.3;margin:6px 0 8px}
+.sub{margin:0 0 24px;font-size:clamp(17px,2vw,21px);color:#4a4a4a}
+
+/* 3行まとめ */
+.concl{background:var(--paper);border:3px solid var(--blue);border-radius:20px;padding:18px 24px 18px 20px;margin:0 0 36px}
+.concl h2{margin:0 0 8px;font-size:18px;color:var(--blue)}
+.concl ol{margin:0;padding-left:1.6em}
+.concl li{font-size:clamp(17px,2vw,21px);font-weight:700;margin:4px 0}
+
+/* eli5 ブロック */
+.block{margin:0 0 28px}
+.block h2{font-size:clamp(21px,2.6vw,28px);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.block h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--orange);color:#fff;font-size:.8em;flex:none}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
+.card{background:#fff;border:4px solid #ffd27a;border-radius:22px;padding:18px 10px;text-align:center;min-width:0}
+.emoji{font-size:clamp(48px,6vw,72px);line-height:1.1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",var(--font)}
+.card p{font-size:clamp(16px,1.8vw,21px);font-weight:700;margin:8px 0 0;line-height:1.45}
+.arw{align-self:center;font-size:28px;color:#c79a3a;font-weight:700}
+.note{margin:12px 0 0;font-size:clamp(16px,1.8vw,19px)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#fff;border:4px solid #9ad0ff;border-radius:22px;padding:20px 18px;text-align:center}
+.panel.green{border-color:#a8e6a3}
+.panel .emoji{font-size:clamp(44px,5vw,60px)}
+.panel .t{font-size:clamp(18px,2.2vw,24px);font-weight:700;margin:6px 0 12px}
+.panel p{font-size:clamp(16px,1.8vw,19px);margin:10px 0 0}
+
+.desk{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center}
+.paper{background:#fff;border:2px solid #bbb;border-radius:8px;padding:8px 10px;font-size:clamp(14px,1.6vw,19px);white-space:nowrap}
+.paper.old{opacity:.45;text-decoration:line-through;border-style:dashed}
+.win{border:4px solid var(--blue);border-radius:14px;padding:6px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;position:relative}
+.win::before{content:"窓（一度に読める範囲）";position:absolute;top:-.85em;left:12px;background:#fff;padding:0 6px;color:var(--blue);font-size:13px;font-weight:700;line-height:1.2}
+.win{margin-top:.6em}
+.lbl-row{display:flex;justify-content:center;gap:16px;font-size:14px;color:var(--dim);margin-top:6px}
+
+.toks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.toks span{font-family:var(--mono);font-size:clamp(15px,1.8vw,19px);padding:4px 10px;border:2px solid #9ad0ff;border-radius:8px;background:var(--blue-bg)}
+.count{font-weight:700;color:var(--blue)}
+
+.memo{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;max-width:640px;margin:6px auto 0}
+.mbox{border:3px solid #8f8f8f;border-radius:14px;padding:12px 8px;background:#fff;font-weight:700;font-size:clamp(15px,1.8vw,19px)}
+.mbox.db{border-radius:14px/22px;border-color:var(--green);background:var(--green-bg)}
+.marw{font-size:clamp(14px,1.6vw,17px);color:#3d7a3a;font-weight:700;line-height:1.4}
+.marw b{display:block;font-size:26px;line-height:1}
+
+/* もう一歩くわしく */
+details.more{margin:40px 0 36px;border:2px solid var(--line);border-radius:16px;background:var(--paper)}
+details.more>summary{cursor:pointer;list-style:none;padding:18px 22px;font-size:clamp(20px,2.4vw,26px);font-weight:700;display:flex;align-items:center;gap:12px;border-radius:14px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▶";font-size:.7em;color:var(--blue);transition:transform .2s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more>summary small{font-weight:400;font-size:.6em;color:var(--dim);margin-left:auto}
+.deep{padding:4px 26px 28px;border-top:1px solid var(--line)}
+.deep section{margin-top:32px}
+.deep .k{margin:0;color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.06em}
+.deep h3{font-family:var(--serif);font-size:clamp(20px,2.3vw,26px);margin:2px 0 12px;line-height:1.4}
+.deep h4{font-size:18px;margin:24px 0 8px}
+.deep p{margin:10px 0;max-width:46em}
+.deep figure{margin:14px 0;background:
+  radial-gradient(circle, #e3ddcf 1px, transparent 1px) 0 0/18px 18px, #f7f3ea;
+  border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
+.deep figcaption{font-size:15px;color:#444;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.fign{font-weight:700;margin-right:.6em;color:var(--dim)}
+term,.term{border-bottom:1px dotted var(--blue);color:inherit}
+.hint{font-size:14px;color:var(--dim)}
+
+/* 図：共通 */
+.dg{width:100%}
+.dg text{font-family:var(--font);fill:var(--ink)}
+.m-only{display:none}
+
+/* Fig1 読み直し */
+.flow1{display:grid;grid-template-columns:minmax(0,1.1fr) auto minmax(0,1.1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.stack{display:grid;gap:10px}
+.node{background:#fff;border:1.5px solid #b9b2a3;border-radius:7px;padding:12px 10px;text-align:center;font-weight:700;box-shadow:0 4px 10px rgba(0,0,0,.05)}
+.node small{display:block;font-weight:500;color:var(--dim);font-size:.85em}
+.node.key{border:2px solid var(--blue);background:var(--blue-bg)}
+.fan{display:grid;gap:10px}
+.fan span{color:var(--dim);font-size:14px;text-align:right;white-space:nowrap}
+.fan span::after{content:" →";color:var(--blue)}
+.fan span.hot{color:var(--blue);font-weight:700}
+.out-arw{color:var(--dim);font-size:14px;text-align:center;white-space:nowrap}
+.out-arw::after{content:" →";display:block;font-size:22px;line-height:1;color:#555}
+
+/* 枠（窓）図 */
+.winrow{display:grid;gap:6px}
+.slot{border:1.5px solid #b9b2a3;border-radius:4px;background:#fff;padding:14px 4px;text-align:center;font-weight:600;min-width:0}
+.slot.on{background:var(--blue-bg);border:2px solid var(--blue)}
+.slot.gone{border-style:dashed;color:#555;text-decoration:line-through}
+.slot .g{color:var(--dim);font-weight:400}
+.frame-b{border:1.5px dashed #9a9284;border-radius:6px;padding:8px}
+.cap-b{font-size:14px;color:var(--dim);font-weight:700;margin-top:4px}
+.dimline{display:flex;align-items:center;gap:8px;color:var(--blue);font-weight:700;font-size:14px;margin-top:6px}
+.dimline::before,.dimline::after{content:"";flex:1;border-top:2px solid var(--blue)}
+.axis{font-size:14px;color:var(--dim);margin-bottom:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pair h4{margin-top:8px}
+
+/* ステップ再生 */
+.player-fig{--s:1}
+.st-track{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:6px;align-items:stretch}
+.st-track .out{position:relative}
+.st-track .win4{grid-column:2/6;border:1.5px dashed #9a9284;border-radius:6px;padding:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.st-track .slot{transition:opacity .25s}
+.only1,.only3{display:none}
+.st-track .v{display:none}
+.player-fig[data-step="1"] .v1,.player-fig[data-step="2"] .v2,.player-fig[data-step="3"] .v3{display:inline}
+.st-track .slot,.winrow .slot{white-space:nowrap}
+.player-fig[data-step="1"] .s-b,.player-fig[data-step="1"] .s-c{visibility:hidden}
+.player-fig:not([data-step="3"]) .out .slot,.player-fig:not([data-step="3"]) .risk-note{visibility:hidden}
+.player{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.player ol{flex:1 1 100%;margin:0;padding:0;list-style:none}
+.player li{display:none}
+.player-fig[data-step="1"] .player li:nth-child(1),.player-fig[data-step="2"] .player li:nth-child(2),.player-fig[data-step="3"] .player li:nth-child(3){display:block}
+.player li::before{content:attr(data-n) "　";font-weight:700;color:var(--blue)}
+.player button{font:inherit;font-size:15px;padding:4px 12px;border:1px solid #b9b2a3;border-radius:6px;background:#fff;cursor:pointer}
+.player button:hover{background:var(--blue-bg)}
+.player input{flex:1;min-width:80px}
+
+.mid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mid3 .tag{text-align:center;font-size:15px;color:var(--dim);font-weight:700;margin-top:4px}
+.mid3 .tag.risk{color:var(--red)}
+.mid3 .slot.mid{border-style:dashed}
+
+/* Fig5 */
+.flow5{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.2fr);gap:12px;align-items:stretch;max-width:820px;margin:0 auto}
+.flow5{grid-template-areas:"ag links mem" "ag down conv";row-gap:28px}
+.flow5 .f5-ag{grid-area:ag;align-self:center}
+.flow5 .f5-links{grid-area:links;align-self:center;display:grid;gap:6px;font-size:15px;text-align:center}
+.flow5 .f5-mem{grid-area:mem}
+.flow5 .f5-down{grid-area:down;align-self:center;font-size:15px;text-align:center}
+.flow5 .f5-conv{grid-area:conv}
+.m-only-i{display:none}
+.flow5 .ln{font-weight:700}
+.flow5 .ln.hot{color:var(--blue)}
+.flow5 .db{position:relative;padding-left:44px}
+.cyl{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:22px;height:28px;border:2px solid #6aae64;border-radius:50%/22%;background:#fff}
+.cyl::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:9px;border:2px solid #6aae64;border-radius:50%;background:#eef8ec}
+.legend{display:none}
+
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;background:#fff}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+.tbl th{background:#f1ece0}
+.tbl small{display:block;color:var(--dim)}
+
+/* 今日の問い */
+.try{background:#fff;border:4px solid var(--orange);border-radius:22px;padding:22px 24px;margin-top:8px}
+.try h2{margin:0 0 10px;font-size:clamp(21px,2.6vw,28px)}
+.try ol{margin:0 0 12px;padding-left:1.5em;font-size:clamp(16px,1.9vw,19px)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res div{border-radius:12px;padding:12px 14px;background:var(--bg)}
+.res b{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.res .ok b{background:var(--green)}
+.res .ng b{background:#d98a1f}
+.res p{margin:4px 0 0}
+.next{margin-top:28px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.next b{color:var(--blue)}
+
+@media (max-width:760px){
+  main{padding:22px 14px 48px}
+  .concl{padding:14px 14px 14px 12px}
+  .steps{grid-template-columns:1fr 1fr;gap:12px}
+  .steps .arw{display:none}
+  .two,.pair,.res{grid-template-columns:1fr}
+  .deep{padding:4px 12px 20px}
+  .deep figure{padding:12px 10px 8px}
+  details.more>summary{padding:14px}
+  details.more>summary small{display:none}
+  .flow1{grid-template-columns:1fr;gap:6px}
+  .fan{grid-template-columns:repeat(3,1fr);gap:4px}
+  .fan span{text-align:center;font-size:13px}
+  .fan span::after{content:"";display:block;color:var(--blue);font-size:20px;line-height:1}
+  .fan span::after{content:"↓"}
+  .out-arw::after{content:"↓"}
+  .flow1 .stack{grid-template-columns:repeat(3,1fr);gap:6px}
+  .flow1 .node{padding:10px 4px;font-size:14px}
+  .memo{grid-template-columns:1fr;max-width:320px}
+  .marw b{font-size:22px}
+  .st-track{grid-template-columns:1fr;gap:8px}
+  .st-track .win4{grid-column:1;grid-template-columns:repeat(2,1fr)}
+  .player-fig:not([data-step="3"]) .out .slot{display:none}
+  .flow5{grid-template-columns:1fr;max-width:340px;gap:6px}
+  .flow5{grid-template-areas:"ag" "links" "mem" "down" "conv";row-gap:8px}
+  .m-only-i{display:inline}
+  .d-only{display:none}
+  .winrow .slot,.st-track .slot{padding:10px 2px;font-size:14px}
+  .mid3 .tag{font-size:12px;white-space:nowrap}
+  .tbl td:first-child,.tbl th:first-child{white-space:nowrap}
+  .paper{padding:6px 7px}
+  .mid3 .slot{font-size:14px;padding:10px 2px}
+  .mid3 .tag{font-size:13px}
+  .try{padding:16px 14px}
+}
+@media print{details.more{border:none}details.more>*{display:block}}
+
+/* ===== ロードマップ表示 ===== */
+.rm{background:var(--blue-bg);border:2px solid #b7cdf2;border-radius:14px;padding:12px 16px;margin:0 0 22px;font-size:16px}
+.rm .rm-h{font-weight:700;color:var(--blue);margin:0 0 4px;font-size:15px}
+.rm a{color:var(--blue);font-weight:700;word-break:break-all}
+.rm ul{margin:6px 0 0;padding-left:1.3em}
+.rm li{margin:2px 0}
+.rm .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:6px}
+.rm small{display:block;color:var(--dim);margin-top:6px;font-size:13px}
+.topnav{font-size:14px;margin:0 0 10px}
+.topnav a{color:var(--blue)}
+
+/* 追加 eli5 */
+.panel ul,.mcard ul{text-align:left;margin:8px auto 0;padding-left:1.3em;display:inline-block}
+.keepdrop{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;text-align:left}
+.kd{border-radius:14px;padding:12px 14px;font-size:clamp(15px,1.7vw,18px)}
+.kd.k{background:var(--blue-bg);border:3px solid #9ad0ff}
+.kd.s{background:#f4f1ea;border:3px dashed #bdb5a4}
+.kd b{display:block;margin-bottom:2px}
+.kd.warn{grid-column:1/-1;background:var(--red-bg);border:3px solid #eab3a6}
+.pair.mem2{margin:14px 0}
+.mcard{background:#fff;border:3px solid var(--line);border-radius:16px;padding:14px 16px;text-align:center}
+.mcard.sh{border-color:#ffd27a}.mcard.lg{border-color:#a8e6a3}
+.mcard h4{margin:4px 0 6px;font-size:20px}
+.mcard .emoji{font-size:44px}
+.mcard .em{font-weight:700;color:var(--dim);font-size:15px}
+.mcard p{margin:6px 0}
+.mcard ul{font-size:16px}
+
+/* 追加 図 */
+.costcalc{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.cc-box{background:#fff;border:1.5px solid #b9b2a3;border-radius:8px;padding:10px 14px;text-align:center;font-weight:700}
+.cc-box small{display:block;font-weight:400;color:var(--dim)}
+.cc-box.key{border:2px solid var(--blue);background:var(--blue-bg)}
+.cc-op{font-size:26px;font-weight:700;color:var(--dim)}
+.decide{max-width:760px;margin:0 auto}
+.dq{background:#fff;border:2px solid var(--blue);border-radius:10px;padding:12px;text-align:center;font-size:18px}
+.dbr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.dyes,.dno{border-radius:10px;padding:12px 14px;border:2px solid}
+.dyes{background:var(--green-bg);border-color:#a8e6a3}
+.dno{background:#fff7e6;border-color:#ffd27a}
+.dyes small,.dno small{display:block;color:var(--dim);margin-top:4px}
+.fail .fcard{background:#fff;border:2px solid #eab3a6;border-radius:12px;padding:14px;text-align:center}
+.fail .fcard h4{margin:4px 0 6px}
+.fail .emoji{font-size:40px}
+.fail .ex{font-size:15px;color:var(--dim)}
+.compact{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.chist{display:grid;gap:8px}
+.cl{font-weight:700;color:var(--dim);font-size:14px}
+.ci{background:#fff;border:1.5px solid #b9b2a3;border-radius:7px;padding:8px 10px;font-size:15px}
+.ci.keep{border:2px solid var(--blue);background:var(--blue-bg);font-weight:700}
+.ci.squeeze{border-style:dashed;color:#555}
+.ci.sum{background:#f4f1ea;border-style:dashed}
+.carw{text-align:center;font-size:13px;color:var(--dim);font-weight:700}
+.carw b{display:block;font-size:26px;color:#555}
+.legend2{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.lk{color:var(--blue);font-weight:700}.ls{color:var(--dim)}
+.over .ocard{background:#fff;border-radius:12px;padding:12px 14px;border:2px solid}
+.over .good{border-color:#a8e6a3}.over .bad{border-color:#eab3a6}
+.over .tg{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font-size:14px;margin-bottom:8px}
+.over .good .tg{background:var(--green)}.over .bad .tg{background:var(--red)}
+.bub{border-radius:10px;padding:8px 12px;margin:6px 0;font-size:15px}
+.bub.s{background:#f4f1ea}.bub.a{background:var(--blue-bg)}
+.bub small{display:block;color:var(--red);font-weight:700}
+.bub u{text-decoration:none;background:#fff3b0}
+.res-t{margin:8px 0 0;font-weight:700}
+
+/* セルフチェック */
+.check{background:#fff;border:4px solid var(--blue);border-radius:22px;padding:20px 24px;margin:0 0 28px}
+.check>h2{margin:0 0 4px;font-size:clamp(21px,2.6vw,28px)}
+.check>.lead{margin:0 0 12px;color:var(--dim);font-size:15px}
+.ck-group h3{font-size:18px;margin:18px 0 6px;color:var(--blue)}
+.ck-group .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-right:8px;font-weight:400}
+details.ans{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--paper)}
+details.ans>summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::after{content:"答えを見る ▾";margin-left:auto;flex:none;font-weight:400;font-size:13px;color:var(--blue)}
+details.ans[open]>summary::after{content:"閉じる ▴"}
+details.ans .qn{color:var(--blue);flex:none}
+details.ans p{margin:0;padding:2px 14px 12px;background:var(--green-bg);border-radius:0 0 10px 10px;padding-top:10px}
+
+/* フッター */
+.fnav{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+.fnav a{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--blue);font-weight:700;text-decoration:none}
+.fnav a:hover{background:var(--blue-bg)}
+.next .nt{flex:1 1 100%}
+.next .nt small{display:block;color:var(--dim)}
+
+@media (max-width:760px){
+  .keepdrop,.dbr{grid-template-columns:1fr}
+  .compact{grid-template-columns:1fr}
+  .carw b{transform:rotate(90deg);display:inline-block}
+  .tbl td:first-child,.tbl th:first-child{white-space:normal;width:38%;font-size:14px;word-break:break-all}
+  .tbl th,.tbl td{padding:8px 8px}
+  .check{padding:14px 12px}
+  details.ans>summary{flex-wrap:wrap}
+  details.ans>summary::after{margin-left:0;flex:1 1 100%}
+}
+
+/* 2日目 追加 */
+.orch{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.4fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.kids{display:grid;gap:8px}
+.oarw{color:var(--dim);font-size:14px;text-align:center;font-weight:700;white-space:nowrap}
+.oarw b{display:block;font-size:24px;line-height:1;color:#555}
+.ctxcmp .winrow .slot{font-size:14px;padding:10px 2px}
+.slot.full{background:var(--red-bg);border:2px solid #eab3a6}
+.slot.sum{background:var(--green-bg);border:2px solid #a8e6a3}
+.srcs{margin:8px 0 0;padding-left:1.3em;font-size:15px}
+.srcs li{margin:4px 0;word-break:break-all}
+@media (max-width:760px){
+  .orch{grid-template-columns:1fr}
+  .oarw b{transform:rotate(90deg);display:inline-block}
+  .kids{grid-template-columns:repeat(3,1fr);gap:6px}
+  .kids .node{padding:10px 4px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<main>
+
+<!-- [必須1] ヘッダー -->
+<header>
+  <p class="topnav"><a href="index.html">← レッスン一覧</a></p>
+  <p class="eyebrow">2026-12-17（木）· 10分レッスン · 今週のテーマ「エージェントのメモリとサブエージェント」· 3日目</p>
+  <h1>複数の AI を同時に動かすとき、<br class="m-only-i">どう分けて、どうぶつからないようにするか</h1>
+  <p class="sub">AI の知識がなくても読めます · 上の部分だけで約5分、くわしい部分まで読むと約11分</p>
+  <div class="rm" id="roadmap">
+    <p class="rm-h">📍 対応するロードマップ</p>
+    <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai</a>
+    <ul>
+      <li>サブエージェント ＞ オーケストレーション設計<span class="rid">s17-3</span></li>
+      <li>サブエージェント ＞ 並列実行時の作業分離<span class="rid">s17-4</span></li>
+    </ul>
+    <small>ロードマップのページは Google ログインが必要です。この2項目の内容を、このページだけで読み切れるようにまとめています。</small>
+  </div>
+</header>
+
+<!-- [必須2] 3行まとめ -->
+<section class="concl" aria-labelledby="concl-h">
+  <h2 id="concl-h">3行でいうと</h2>
+  <ol>
+    <li>司令塔（親）の仕事は4つ：仕事を分けて割り当てる・同時か順番かを決める・結果を1つにまとめる・食い違いをさばく。</li>
+    <li>おたがいに依存しない仕事は同時に（並列）、前の結果を使う仕事は順番に（直列）。設計があいまいだと、重複や矛盾が起きる。</li>
+    <li>同時に動く AI が同じファイルを触ると、変更が消えることがある。git worktree で机（作業フォルダ）とブランチを分け、担当範囲も分けておく。</li>
+  </ol>
+</section>
+
+<!-- [必須3] eli5 パート -->
+<section class="block">
+  <h2><span class="n">1</span>司令塔の4つの仕事</h2>
+  <div class="steps">
+    <div class="card"><div class="emoji">✂️</div><p>① 分けて<br>割り当てる</p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">🚦</div><p>② 同時か<br>順番かを決める</p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">🧩</div><p>③ 結果を<br>1つにまとめる</p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">⚖️</div><p>④ 食い違いを<br>さばく</p></div>
+  </div>
+  <p class="note">引っ越しの段取りと同じです。「台所はAさん、本棚はBさん」と分け、箱詰めは同時に、でもトラックへの積み込みは箱詰めが終わってから。最後に荷物リストを1つに合わせ、数が合わなければだれかが確かめます。</p>
+</section>
+
+<div class="two">
+  <section class="block panel">
+    <div class="emoji">🏃‍♀️🏃</div>
+    <p class="t">2　同時？ それとも順番？</p>
+    <p>おたがいの結果を<b>待たなくていい</b> → 同時に 🚀<br>前の結果を<b>使う</b> → 順番に 🪜</p>
+  </section>
+
+  <section class="block panel green">
+    <div class="emoji">🪑🪑</div>
+    <p class="t">3　机を分ける（git worktree）</p>
+    <div class="desk">
+      <span class="paper">AI-1 の机</span><span class="paper">AI-2 の机</span><span class="paper">AI-3 の机</span>
+    </div>
+    <p>同じ書類を同時に書き換えると、<br>片方の書き込みが消える 💥 だから机を分ける。</p>
+  </section>
+</div>
+
+<section class="block">
+  <h2><span class="n">4</span>ぶつからないための工夫</h2>
+  <div class="keepdrop">
+    <div class="kd k"><b>🗺️ 担当範囲を先に分ける</b>「このフォルダはAだけ」「このファイルはBだけ」と、触ってよい場所を決めて渡す。</div>
+    <div class="kd k"><b>🔒 共有のものは1人ずつ</b>設定ファイル・データベース・共通の部品など、みんなが使うものを同時に変えさせない。</div>
+    <div class="kd warn"><b>⚠️ 設計が足りないと</b>同じ仕事を2回やる、結果が矛盾してどれを使うか困る、片方の変更が消える、が起きやすい。</div>
+  </div>
+</section>
+
+<!-- [必須4] もう一歩くわしく -->
+<details class="more" id="more">
+  <summary>もう一歩くわしく<small>図3＋判断のしかた＋用語＋出典</small></summary>
+  <div class="deep">
+
+    <section>
+      <p class="k">1 · 分解と割り当て</p>
+      <h3>どう分けて、だれに渡すか</h3>
+      <figure>
+        <div class="orch" role="img" aria-label="司令塔が仕事を分け、担当範囲・返す形・終わりの条件を書いた依頼を子A・子B・子Cに渡し、返ってきた結果を統合する">
+          <div class="node key">司令塔<small>分ける・割り当てる</small></div>
+          <div class="oarw">依頼書を渡す<b>→</b></div>
+          <div class="kids">
+            <div class="node">子 A<small>範囲：画面</small></div>
+            <div class="node">子 B<small>範囲：API</small></div>
+            <div class="node">子 C<small>範囲：データ</small></div>
+          </div>
+          <div class="oarw">同じ形で返す<b>→</b></div>
+          <div class="node key">統合・競合の解消<small>1つの成果物へ</small></div>
+        </div>
+        <figcaption><span class="fign">Fig. 1</span>司令塔（<span class="term">オーケストレーター</span>）は、分ける・割り当てる・まとめる・食い違いをさばく、の全部に責任をもちます。</figcaption>
+      </figure>
+      <p>Anthropic は「Orchestrator-workers」という形を、中心の AI が仕事をその場で分け、担当の AI に任せ、結果をまとめる流れとして説明しています。前もって必要な作業が読めない複雑な仕事（たとえば、どのファイルをいくつ直すかが中身しだいのコード変更）に向く、としています。</p>
+      <p>分けて割り当てるときに考えることは、おもに次のとおりです。</p>
+      <ul>
+        <li><b>重ならない・漏れない</b>：担当の範囲をはっきり分け、全部合わせると元の仕事になるようにする。</li>
+        <li><b>依頼書をくわしく</b>：目的、返す形、使ってよい道具や情報源、担当の範囲、どこまでやれば終わりか、を渡す。Anthropic の調べ物システムでは、依頼が短くあいまいだと、子どうしが同じことを調べたり、穴ができたりしました。</li>
+        <li><b>大きさに見合った人数</b>：同じ記事では、簡単な事実確認なら1人、比べる調べ物なら2〜4人、複雑な調べ物なら10人以上、という目安を AI への指示に入れていました。小さな仕事を細かく分けすぎると、まとめる手間のほうが大きくなります。</li>
+      </ul>
+    </section>
+
+    <section>
+      <p class="k">2 · 並列と直列</p>
+      <h3>判断のものさしは「依存関係」</h3>
+      <figure>
+        <div class="decide">
+          <div class="dq">この仕事は、ほかの仕事の結果がないと始められない？</div>
+          <div class="dbr">
+            <div class="dno"><b>はい → 順番に（直列）</b><small>例：仕様を調べる → その結果で設計を決める → 設計どおりに実装する</small></div>
+            <div class="dyes"><b>いいえ → 同時に（並列）</b><small>例：画面・API・データの3つの観点をそれぞれ別々に調べる</small></div>
+          </div>
+        </div>
+        <figcaption><span class="fign">Fig. 2</span>ある仕事が別の仕事の結果を使うことを<span class="term">依存関係</span>といいます。依存がなければ並列、あれば直列です。</figcaption>
+      </figure>
+      <p>Anthropic は並列化（<span class="term">Parallelization</span>）に2つの使い方があると書いています。1つは、独立した小さな仕事に分けて同時に進める「分担（Sectioning）」。もう1つは、同じ仕事を何回か別々にやらせて答えを比べる「多数決（Voting）」です。速さがほしいとき、または複数の見方で確からしさを上げたいときに効きます。</p>
+      <p>ただし並列にも弱点があります。同じ調べ物システムの記事では、司令塔が子の組が全部終わるのを待ってから次に進むやり方は、まとめ役としては単純でよい一方、1人の子が遅いと全体が止まる「詰まり」になる、と書いています。</p>
+    </section>
+
+    <section>
+      <p class="k">3 · 統合と競合の解消</p>
+      <h3>結果が食い違ったら</h3>
+      <p>子から返ってきた結果が合わないことを<span class="term">競合</span>といいます。解消のしかたは、任せる前に決めておきます。例：</p>
+      <ul>
+        <li><b>根拠で決める</b>：それぞれの根拠（出典・コード・テスト結果）を見比べ、確かなほうを採る。</li>
+        <li><b>多数決</b>：同じ問いを複数の子に解かせ、多い答えを採る（上の Voting）。</li>
+        <li><b>確かめ役を立てる</b>：司令塔や別の子が、食い違った点だけを調べ直す。</li>
+        <li><b>人に上げる</b>：決め手がないときは「未確定」として、判断を人に渡す。</li>
+      </ul>
+      <p>結果の形がそろっていると（例：結論・根拠・未確認のこと）、食い違いに気づきやすくなります。</p>
+    </section>
+
+    <section>
+      <p class="k">4 · 並列実行時の作業分離</p>
+      <h3>git worktree で、机とブランチを分ける</h3>
+      <figure class="ctxcmp">
+        <div class="pair">
+          <div>
+            <h4>分けない場合（1つのフォルダ）</h4>
+            <div class="frame-b"><div class="winrow" style="grid-template-columns:repeat(2,1fr)" role="img" aria-label="AI-1とAI-2が同じフォルダの同じファイルを編集し、片方の変更が消える">
+              <div class="slot full">AI-1 が編集</div><div class="slot full">AI-2 が編集</div>
+              <div class="slot gone">AI-1 の変更</div><div class="slot full">同じファイル</div>
+            </div></div>
+            <div class="cap-b">あとから書いたほうに上書きされ、片方の変更が消える</div>
+          </div>
+          <div>
+            <h4>分けた場合（worktree）</h4>
+            <div class="frame-b"><div class="winrow" style="grid-template-columns:repeat(2,1fr)" role="img" aria-label="AI-1とAI-2がそれぞれ別のフォルダと別のブランチで作業し、履歴は1つのリポジトリで共有する">
+              <div class="slot on">AI-1 の机<br>ブランチ a</div><div class="slot on">AI-2 の机<br>ブランチ b</div>
+              <div class="slot sum">履歴は共有</div><div class="slot sum">履歴は共有</div>
+            </div></div>
+            <div class="cap-b">机は別々、履歴（リポジトリ）は1つ</div>
+          </div>
+        </div>
+        <figcaption><span class="fign">Fig. 3</span>worktree は「同じリポジトリの、別の作業フォルダ」。終わったらブランチどうしを、ふつうのマージで合わせます。</figcaption>
+      </figure>
+      <p>複数の AI を同時に動かすと、それぞれが同じコードの別の場所を直すことがよくあります。1つのフォルダで同時に作業すると、2つの AI が同じファイルを同時に書き換えて片方の変更が失われる、テストの途中で別の AI がファイルを変えて結果があてにならなくなる、といったことが起きます。だから作業する場所そのもの（物理的な場所）を分けます。</p>
+      <p><span class="term">git worktree</span> は、1つのリポジトリに対して作業フォルダ（作業ツリー）を複数もてる Git の機能です。<code>git worktree add &lt;フォルダ&gt; -b &lt;新しいブランチ&gt;</code> のように使います。コミットの履歴は共有し、どのブランチを開いているかや作業中のファイルはフォルダごとに別々です。Git は標準では、すでに別の worktree で開いているブランチを、もう1つの worktree で開くことを断ります。そのため「1つの AI ＝ 1つのフォルダ ＝ 1つのブランチ」にそろえやすくなります。</p>
+      <p>Claude Code の公式ドキュメントも、同時の編集がぶつからないように worktree で並列のセッションを動かす使い方を紹介しています（<code>claude --worktree &lt;名前&gt;</code>）。</p>
+      <p>worktree のほかの工夫：担当するファイルやフォルダを先に分ける／設定ファイルやデータベースなど共有のものを同時に変えさせない／それぞれの AI に小さくこまめにコミットさせ、合わせる順番を司令塔が決める。worktree で机を分けても、同じ行を2つのブランチが直せば合わせるときに衝突（コンフリクト）するので、範囲を分けることは引き続き大切です。</p>
+    </section>
+
+    <section>
+      <p class="k">5 · 用語</p>
+      <h3>今日の言葉</h3>
+      <table class="tbl">
+        <thead><tr><th>言葉</th><th>ひとことで言うと</th></tr></thead>
+        <tbody>
+          <tr><td><b>オーケストレーション</b></td><td>複数の AI の分担・順番・まとめを指揮すること。</td></tr>
+          <tr><td><b>依存関係</b></td><td>ある仕事が、別の仕事の結果を使うこと。</td></tr>
+          <tr><td><b>並列 / 直列</b></td><td>同時に進める / 順番に進める。</td></tr>
+          <tr><td><b>統合</b></td><td>子の結果を1つの成果物にまとめること。</td></tr>
+          <tr><td><b>競合の解消</b></td><td>結果が食い違ったときに、どれを採るか決めること。</td></tr>
+          <tr><td><b>ブランチ</b></td><td>Git で、本流から枝分かれさせた作業の流れ。</td></tr>
+          <tr><td><b>git worktree</b></td><td>1つのリポジトリで、作業フォルダを複数もつ Git の機能。</td></tr>
+          <tr><td><b>コンフリクト</b></td><td>2つの変更を合わせるとき、同じ場所がちがう内容で直されていてぶつかること。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <p class="k">6 · 出典</p>
+      <h3>このページのもとにした資料</h3>
+      <ul class="srcs">
+        <li><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic「Building effective agents」</a>（Orchestrator-workers、Parallelization の Sectioning と Voting）</li>
+        <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener">Anthropic「How we built our multi-agent research system」</a>（依頼書に入れること、仕事の大きさと人数の目安、同期実行の詰まり）</li>
+        <li><a href="https://git-scm.com/docs/git-worktree" target="_blank" rel="noopener">Git 公式ドキュメント「git-worktree」</a>（複数の作業ツリー、開いているブランチの重複を断る仕組み）</li>
+        <li><a href="https://docs.anthropic.com/en/docs/claude-code/common-workflows" target="_blank" rel="noopener">Claude Code ドキュメント「Common workflows」</a>（worktree で並列セッションを動かし、同時の編集がぶつからないようにする）</li>
+      </ul>
+    </section>
+
+  </div>
+</details>
+
+<!-- [必須5] セルフチェック -->
+<section class="check" id="selfcheck">
+  <h2>✅ セルフチェック</h2>
+  <p class="lead">ロードマップの2項目それぞれの確認問題です。まず自分で答えてから、「答えを見る」を開いて確かめましょう。答えはすべて、このページの中にあります。</p>
+
+    <div class="ck-group">
+      <h3><span class="rid">s17-3</span>サブエージェント ＞ オーケストレーション設計</h3>
+      <details class="ans"><summary><span class="qn">Q1</span>仕事を分けて複数の AI に割り当てるとき、何に気をつけますか。</summary><p>担当の範囲が重ならず漏れないように分けること、各担当に目的・返す形・使ってよい道具や情報源・範囲・終わりの条件を書いた依頼を渡すこと、仕事の大きさに見合った人数にすること（細かく分けすぎない）。あいまいだと、同じ仕事の重複や調べ漏れが起きます。</p></details>
+      <details class="ans"><summary><span class="qn">Q2</span>並列で動かすか直列で動かすかは、どう決めますか。</summary><p>依存関係で決めます。ほかの仕事の結果を待たなくてよい（独立している）なら並列、前の仕事の結果を使うなら直列です。並列は速くなりますが、1人の遅れで全体が待たされる詰まりも起こりえます。</p></details>
+      <details class="ans"><summary><span class="qn">Q3</span>複数の AI の結果が食い違ったら、どう解消しますか。</summary><p>任せる前に決めておきます。根拠（出典・コード・テスト結果）を見比べて確かなほうを採る、同じ問いを複数に解かせて多数決にする、司令塔や別の AI が食い違った点だけを確かめ直す、決め手がなければ「未確定」として人に判断を上げる、などです。返す形をそろえておくと食い違いに気づきやすくなります。</p></details>
+    </div>
+
+    <div class="ck-group">
+      <h3><span class="rid">s17-4</span>サブエージェント ＞ 並列実行時の作業分離</h3>
+      <details class="ans"><summary><span class="qn">Q1</span>同時に動かすとき、作業の場所を物理的に分けるのはなぜですか。</summary><p>複数の AI が同じコードベースを同時に書き換えるからです。1つのフォルダのままだと、2つの AI が同じファイルを同時に編集して片方の変更が消える、途中で別の AI がファイルを変えてテスト結果があてにならなくなる、といった干渉が起きます。</p></details>
+      <details class="ans"><summary><span class="qn">Q2</span>git worktree は、どんな仕組みで作業を分けられるのですか。</summary><p>1つのリポジトリに対して作業フォルダを複数作れる Git の機能です。コミットの履歴は共有しつつ、開いているブランチと作業中のファイルはフォルダごとに別々になります。AI ごとに別のフォルダ・別のブランチを割り当てれば、変更がおたがいに干渉しません。Git は同じブランチを2つの worktree で開くことを標準では断るので、1 AI＝1フォルダ＝1ブランチにそろえやすくなります。</p></details>
+      <details class="ans"><summary><span class="qn">Q3</span>worktree のほかに、作業がぶつからないための工夫を挙げてください。</summary><p>担当するファイルやフォルダの範囲を先に分けておく、設定ファイルやデータベースなど共有のものを同時に変えさせない（1人ずつにする）、小さくこまめにコミットさせて合わせる順番を司令塔が決める、などです。</p></details>
+    </div>
+</section>
+
+<!-- [必須6] 今日の問い -->
+<section class="try" id="try">
+  <h2>🙋 今日の問い：sdpf-spec で試してみよう</h2>
+  <ol>
+    <li>sdpf-spec の質問の仕組みで、気になっている機能を1つ選びます。</li>
+    <li><b>「この機能の仕様を理解するために調べることを小さな問いに分けて。それぞれの問いを、ほかの問いの答えがなくても調べられる（並列でよい）ものと、ほかの答えを使う（順番が必要な）ものに分け、理由も書いて」</b>と聞いてみます。</li>
+    <li>問いどうしが重なっていないか、順番が必要とされた問いに「何の答えを使うか」が書かれているかを見ます。</li>
+  </ol>
+  <div class="res">
+    <div class="ok"><b>分け方と依存がはっきりしている</b><p>司令塔の考え方で仕様を分解できています。並列にできる問いは、別々の AI に任せて調べる候補になります。</p></div>
+    <div class="ng"><b>問いが重なる・依存の理由がない</b><p>範囲の分け方があいまいだったのかもしれません。「画面・API・データ」など観点を先に決めて渡し、もう一度試してみましょう。</p></div>
+  </div>
+  <p class="hint">※ 1回の結果だけでは決まりません。仕組みの見当をつけるための実験です。</p>
+</section>
+
+<!-- [必須7] フッター -->
+<div class="next">
+  <div class="nt"><b>次回</b>　テスト（s18）＞ LLM評価（Evals）・プロンプト回帰テスト<small>「毎回少しずつ答えが変わる AI の品質を、どう測って、どう守るか」</small></div>
+</div>
+<nav class="fnav" aria-label="フッター">
+  <a href="index.html">📚 レッスン一覧</a>
+  <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">🗺️ ロードマップ</a>
+</nav>
+
+</main>
+</body>
+</html>
