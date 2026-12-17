@@ -1,19 +1,303 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI基礎レッスン一覧</title>
-<style>:root{--bg:#fbf7ee;--card:#fffdf8;--ink:#2b2b2b;--sub:#6b6b6b;--line:#d9d2c3;--accent:#2f6fd6}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP","Noto Sans JP",sans-serif;line-height:1.7}
-.wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}h1{font-size:26px;margin:0 0 4px}p{color:var(--sub);margin:0 0 18px}
-ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
-li a{display:block;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink);text-decoration:none}
-li a:hover{border-color:var(--accent)}li b{color:var(--accent)}li .t{display:block;font-weight:700;font-size:18px;margin:2px 0}
-li .r{display:block;color:var(--sub);font-size:14px}.links{margin-top:22px;font-size:15px}.links a{color:var(--accent)}</style></head>
-<body><div class="wrap"><h1>AI基礎レッスン</h1>
-<p>平日の朝に1回、約10分。AI の知識がなくても読めるように作っています。新しい順です。</p>
-<ul id="list">
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI基礎レッスン一覧（ロードマップ対応表）</title>
+<style>:root{--bg:#fbf7ee;--card:#fffdf8;--ink:#2b2b2b;--sub:#6b6b6b;--line:#d9d2c3;--accent:#2f6fd6;--ok:#2e8b57;--okbg:#e6f4ea;--part:#b26a00;--partbg:#fff1d6;--nx:#b03a6a;--nxbg:#fdeaf1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP","Noto Sans JP",sans-serif;line-height:1.7;overflow-wrap:anywhere}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:28px 0 8px;padding-left:10px;border-left:5px solid var(--accent)}
+.lead{color:var(--sub);margin:0 0 18px;font-size:15px}.note{color:var(--sub);font-size:14px;margin:0 0 12px}
+a{color:var(--accent)}
+.prog{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 16px}
+.prog b{color:var(--accent)}
+.bar{height:10px;background:#eee6d6;border-radius:6px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ok)}
+ol.topics{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.tp details{background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.tp details[open]{border-color:#b9c9e8}
+summary{display:flex;align-items:center;gap:8px;padding:11px 14px;cursor:pointer;list-style:none;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--sub);font-size:14px;flex:none;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+.tn{color:var(--accent);min-width:2.2em;flex:none}.tt{flex:1;min-width:0;font-size:17px}
+.bd{flex:none;font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px;white-space:nowrap}
+.bd.todo{background:#f0ece2;color:var(--sub)}.bd.part{background:var(--partbg);color:var(--part)}.bd.all{background:var(--okbg);color:var(--ok)}
+ol.subs{list-style:none;margin:0;padding:4px 10px 10px 10px;display:grid;gap:4px;border-top:1px dashed var(--line)}
+.sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border-radius:8px;color:var(--ink);text-decoration:none}
+a.sub{background:#f3f7ff;border:1px solid #c9d8f2}a.sub:hover{border-color:var(--accent)}
+.sub.next{background:var(--nxbg)}
+.sn{color:var(--sub);font-size:13px;min-width:1.6em}.st{flex:1;min-width:0}
+a.sub .st{color:var(--accent);font-weight:700;text-decoration:underline}
+.sb{flex:none;font-size:12px;border-radius:999px;padding:0 8px;white-space:nowrap}
+.sb.ok{background:var(--okbg);color:var(--ok);font-weight:700}.sb.nx{background:#fff;color:var(--nx);border:1px solid var(--nx);font-weight:700}.sb.no{color:#9a948a}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--sub);margin:0 0 10px}
+ul.list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+ul.list li a{display:block;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink);text-decoration:none}
+ul.list li a:hover{border-color:var(--accent)}ul.list li b{color:var(--accent)}ul.list li .t{display:block;font-weight:700;font-size:18px;margin:2px 0}
+ul.list li .r{display:block;color:var(--sub);font-size:14px}
+.links{margin-top:22px;font-size:15px}
+@media (max-width:420px){h1{font-size:23px}.wrap{padding:22px 12px 48px}summary{padding:10px 10px}.tn{min-width:1.9em}}
+</style></head>
+<body><div class="wrap">
+<h1>AI基礎レッスン</h1>
+<p class="lead">平日の朝に1回、約10分。AI の知識がなくても読めるように作っています。<a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">Kokosyna AI ロードマップ</a>の順番（1. 前提 から 21. 発展 まで）に、サブトピックずつ進みます。</p>
+
+<h2 id="map">ロードマップ順（1〜21トピック）</h2>
+<p class="note">トピック名を押すと、そのサブトピックが開きます。青くなっているサブトピックを押すと、そのレッスンが開きます。各サブトピックには、ロードマップ上でセルフチェックが3問ずつあります。</p>
+<div class="prog">レッスン済みのサブトピック：<b>7</b> / 95
+  <div class="bar" aria-hidden="true"><i style="width:7.4%"></i></div>
+</div>
+<div class="legend"><span><span class="bd all">済 n/n</span> 全部レッスン済み</span><span><span class="bd part">一部 k/n</span> 一部だけ済み</span><span><span class="bd todo">未着手</span> まだなし</span></div>
+  <ol class="topics">
+<!--TOPIC: 各サブトピックは SUB:sNN-n と /SUB:sNN-n のコメントで囲まれている。レッスンを公開したら、対応する SUB の中身をリンクに差し替える-->
+    <li class="tp" id="s01">
+      <details open>
+        <summary><span class="tn">1.</span><span class="tt">前提</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s01-1--><li><span class="sub next"><span class="sn">1.</span><span class="st">エンジニアの役割の変化</span><span class="sb nx">次はここ</span></span></li><!--/SUB:s01-1-->
+        <!--SUB:s01-2--><li><span class="sub"><span class="sn">2.</span><span class="st">仕組み理解の必要性</span><span class="sb no">未着手</span></span></li><!--/SUB:s01-2-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s02">
+      <details open>
+        <summary><span class="tn">2.</span><span class="tt">LLM</span><span class="bd part">一部 1/8</span></summary>
+        <ol class="subs">
+        <!--SUB:s02-1--><li><span class="sub"><span class="sn">1.</span><span class="st">LLMの定義</span><span class="sb no">未着手</span></span></li><!--/SUB:s02-1-->
+        <!--SUB:s02-2--><li><span class="sub"><span class="sn">2.</span><span class="st">主要なLLMの例</span><span class="sb no">未着手</span></span></li><!--/SUB:s02-2-->
+        <!--SUB:s02-3--><li><span class="sub"><span class="sn">3.</span><span class="st">開発での使われ方</span><span class="sb no">未着手</span></span></li><!--/SUB:s02-3-->
+        <!--SUB:s02-4--><li><a class="sub done" href="2026-12-15.html"><span class="sn">4.</span><span class="st">トークンとコンテキスト</span><span class="sb ok">✓ 12/15 のレッスン</span></a></li><!--/SUB:s02-4-->
+        <!--SUB:s02-5--><li><span class="sub"><span class="sn">5.</span><span class="st">出力の確率的性質</span><span class="sb no">未着手</span></span></li><!--/SUB:s02-5-->
+        <!--SUB:s02-6--><li><span class="sub"><span class="sn">6.</span><span class="st">学習と推論の分離</span><span class="sb no">未着手</span></span></li><!--/SUB:s02-6-->
+        <!--SUB:s02-7--><li><span class="sub"><span class="sn">7.</span><span class="st">推論モデルと標準モデル</span><span class="sb no">未着手</span></span></li><!--/SUB:s02-7-->
+        <!--SUB:s02-8--><li><span class="sub"><span class="sn">8.</span><span class="st">モデル調整と入力調整</span><span class="sb no">未着手</span></span></li><!--/SUB:s02-8-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s03">
+      <details>
+        <summary><span class="tn">3.</span><span class="tt">プロンプト</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s03-1--><li><span class="sub"><span class="sn">1.</span><span class="st">システムプロンプトと指示</span><span class="sb no">未着手</span></span></li><!--/SUB:s03-1-->
+        <!--SUB:s03-2--><li><span class="sub"><span class="sn">2.</span><span class="st">コンテキストの一般原則</span><span class="sb no">未着手</span></span></li><!--/SUB:s03-2-->
+        <!--SUB:s03-3--><li><span class="sub"><span class="sn">3.</span><span class="st">構造化出力</span><span class="sb no">未着手</span></span></li><!--/SUB:s03-3-->
+        <!--SUB:s03-4--><li><span class="sub"><span class="sn">4.</span><span class="st">構造化出力の検証</span><span class="sb no">未着手</span></span></li><!--/SUB:s03-4-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s04">
+      <details>
+        <summary><span class="tn">4.</span><span class="tt">AI連携</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s04-1--><li><span class="sub"><span class="sn">1.</span><span class="st">呼び出し方式の選択</span><span class="sb no">未着手</span></span></li><!--/SUB:s04-1-->
+        <!--SUB:s04-2--><li><span class="sub"><span class="sn">2.</span><span class="st">同期とストリーミング</span><span class="sb no">未着手</span></span></li><!--/SUB:s04-2-->
+        <!--SUB:s04-3--><li><span class="sub"><span class="sn">3.</span><span class="st">レートリミット対応</span><span class="sb no">未着手</span></span></li><!--/SUB:s04-3-->
+        <!--SUB:s04-4--><li><span class="sub"><span class="sn">4.</span><span class="st">従量課金の仕組み</span><span class="sb no">未着手</span></span></li><!--/SUB:s04-4-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s05">
+      <details>
+        <summary><span class="tn">5.</span><span class="tt">AIDD</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s05-1--><li><span class="sub"><span class="sn">1.</span><span class="st">AI駆動開発の全体像</span><span class="sb no">未着手</span></span></li><!--/SUB:s05-1-->
+        <!--SUB:s05-2--><li><span class="sub"><span class="sn">2.</span><span class="st">開発アプローチの分類</span><span class="sb no">未着手</span></span></li><!--/SUB:s05-2-->
+        <!--SUB:s05-3--><li><span class="sub"><span class="sn">3.</span><span class="st">人間とAIの役割分担</span><span class="sb no">未着手</span></span></li><!--/SUB:s05-3-->
+        <!--SUB:s05-4--><li><span class="sub"><span class="sn">4.</span><span class="st">Agentic SDLC</span><span class="sb no">未着手</span></span></li><!--/SUB:s05-4-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s06">
+      <details>
+        <summary><span class="tn">6.</span><span class="tt">実践手順</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s06-1--><li><span class="sub"><span class="sn">1.</span><span class="st">初期タスクの選び方</span><span class="sb no">未着手</span></span></li><!--/SUB:s06-1-->
+        <!--SUB:s06-2--><li><span class="sub"><span class="sn">2.</span><span class="st">ツール導入と初期設定</span><span class="sb no">未着手</span></span></li><!--/SUB:s06-2-->
+        <!--SUB:s06-3--><li><span class="sub"><span class="sn">3.</span><span class="st">委譲範囲の見極め</span><span class="sb no">未着手</span></span></li><!--/SUB:s06-3-->
+        <!--SUB:s06-4--><li><span class="sub"><span class="sn">4.</span><span class="st">チームへの展開</span><span class="sb no">未着手</span></span></li><!--/SUB:s06-4-->
+        <!--SUB:s06-5--><li><span class="sub"><span class="sn">5.</span><span class="st">効果測定と工程改善</span><span class="sb no">未着手</span></span></li><!--/SUB:s06-5-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s07">
+      <details>
+        <summary><span class="tn">7.</span><span class="tt">手法</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s07-1--><li><span class="sub"><span class="sn">1.</span><span class="st">プロンプト技術の汎用性</span><span class="sb no">未着手</span></span></li><!--/SUB:s07-1-->
+        <!--SUB:s07-2--><li><span class="sub"><span class="sn">2.</span><span class="st">プロンプトエンジニアリング</span><span class="sb no">未着手</span></span></li><!--/SUB:s07-2-->
+        <!--SUB:s07-3--><li><span class="sub"><span class="sn">3.</span><span class="st">コンテキストエンジニアリング</span><span class="sb no">未着手</span></span></li><!--/SUB:s07-3-->
+        <!--SUB:s07-4--><li><span class="sub"><span class="sn">4.</span><span class="st">ハーネスエンジニアリング</span><span class="sb no">未着手</span></span></li><!--/SUB:s07-4-->
+        <!--SUB:s07-5--><li><span class="sub"><span class="sn">5.</span><span class="st">ループエンジニアリング</span><span class="sb no">未着手</span></span></li><!--/SUB:s07-5-->
+        <!--SUB:s07-6--><li><span class="sub"><span class="sn">6.</span><span class="st">グラフエンジニアリング</span><span class="sb no">未着手</span></span></li><!--/SUB:s07-6-->
+        <!--SUB:s07-7--><li><span class="sub"><span class="sn">7.</span><span class="st">手法の入れ子構造</span><span class="sb no">未着手</span></span></li><!--/SUB:s07-7-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s08">
+      <details>
+        <summary><span class="tn">8.</span><span class="tt">指示設計</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s08-1--><li><span class="sub"><span class="sn">1.</span><span class="st">タスク単位の指示設計</span><span class="sb no">未着手</span></span></li><!--/SUB:s08-1-->
+        <!--SUB:s08-2--><li><span class="sub"><span class="sn">2.</span><span class="st">コードベースの伝達</span><span class="sb no">未着手</span></span></li><!--/SUB:s08-2-->
+        <!--SUB:s08-3--><li><span class="sub"><span class="sn">3.</span><span class="st">プロジェクト規約の提供</span><span class="sb no">未着手</span></span></li><!--/SUB:s08-3-->
+        <!--SUB:s08-4--><li><span class="sub"><span class="sn">4.</span><span class="st">ルールの継続更新</span><span class="sb no">未着手</span></span></li><!--/SUB:s08-4-->
+        <!--SUB:s08-5--><li><span class="sub"><span class="sn">5.</span><span class="st">コード情報の取捨選択</span><span class="sb no">未着手</span></span></li><!--/SUB:s08-5-->
+        <!--SUB:s08-6--><li><span class="sub"><span class="sn">6.</span><span class="st">仕様の明文化（SDD）</span><span class="sb no">未着手</span></span></li><!--/SUB:s08-6-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s09">
+      <details>
+        <summary><span class="tn">9.</span><span class="tt">開発サイクル</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s09-1--><li><span class="sub"><span class="sn">1.</span><span class="st">生成とレビューの反復</span><span class="sb no">未着手</span></span></li><!--/SUB:s09-1-->
+        <!--SUB:s09-2--><li><span class="sub"><span class="sn">2.</span><span class="st">AI出力の検証</span><span class="sb no">未着手</span></span></li><!--/SUB:s09-2-->
+        <!--SUB:s09-3--><li><span class="sub"><span class="sn">3.</span><span class="st">レビュー観点の設計</span><span class="sb no">未着手</span></span></li><!--/SUB:s09-3-->
+        <!--SUB:s09-4--><li><span class="sub"><span class="sn">4.</span><span class="st">テストによる検証</span><span class="sb no">未着手</span></span></li><!--/SUB:s09-4-->
+        <!--SUB:s09-5--><li><span class="sub"><span class="sn">5.</span><span class="st">CI/CDへのAI統合</span><span class="sb no">未着手</span></span></li><!--/SUB:s09-5-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s10">
+      <details>
+        <summary><span class="tn">10.</span><span class="tt">コードベース</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s10-1--><li><span class="sub"><span class="sn">1.</span><span class="st">型とスキーマの整備</span><span class="sb no">未着手</span></span></li><!--/SUB:s10-1-->
+        <!--SUB:s10-2--><li><span class="sub"><span class="sn">2.</span><span class="st">テストの充実</span><span class="sb no">未着手</span></span></li><!--/SUB:s10-2-->
+        <!--SUB:s10-3--><li><span class="sub"><span class="sn">3.</span><span class="st">モジュール境界の明確化</span><span class="sb no">未着手</span></span></li><!--/SUB:s10-3-->
+        <!--SUB:s10-4--><li><span class="sub"><span class="sn">4.</span><span class="st">READMEとADRの設計</span><span class="sb no">未着手</span></span></li><!--/SUB:s10-4-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s11">
+      <details>
+        <summary><span class="tn">11.</span><span class="tt">スキル</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s11-1--><li><span class="sub"><span class="sn">1.</span><span class="st">呼び出し判断の委譲</span><span class="sb no">未着手</span></span></li><!--/SUB:s11-1-->
+        <!--SUB:s11-2--><li><span class="sub"><span class="sn">2.</span><span class="st">ツール説明文の設計</span><span class="sb no">未着手</span></span></li><!--/SUB:s11-2-->
+        <!--SUB:s11-3--><li><span class="sub"><span class="sn">3.</span><span class="st">戻り値の整形</span><span class="sb no">未着手</span></span></li><!--/SUB:s11-3-->
+        <!--SUB:s11-4--><li><span class="sub"><span class="sn">4.</span><span class="st">ツール一覧の提示</span><span class="sb no">未着手</span></span></li><!--/SUB:s11-4-->
+        <!--SUB:s11-5--><li><span class="sub"><span class="sn">5.</span><span class="st">Tool Useの実装</span><span class="sb no">未着手</span></span></li><!--/SUB:s11-5-->
+        <!--SUB:s11-6--><li><span class="sub"><span class="sn">6.</span><span class="st">パラメータの標準化</span><span class="sb no">未着手</span></span></li><!--/SUB:s11-6-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s12">
+      <details>
+        <summary><span class="tn">12.</span><span class="tt">ループ</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s12-1--><li><span class="sub"><span class="sn">1.</span><span class="st">AIエージェントの定義</span><span class="sb no">未着手</span></span></li><!--/SUB:s12-1-->
+        <!--SUB:s12-2--><li><span class="sub"><span class="sn">2.</span><span class="st">ループの基本構造</span><span class="sb no">未着手</span></span></li><!--/SUB:s12-2-->
+        <!--SUB:s12-3--><li><span class="sub"><span class="sn">3.</span><span class="st">ループの終了条件</span><span class="sb no">未着手</span></span></li><!--/SUB:s12-3-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s13">
+      <details>
+        <summary><span class="tn">13.</span><span class="tt">ハーネス</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s13-1--><li><span class="sub"><span class="sn">1.</span><span class="st">ハーネスの役割</span><span class="sb no">未着手</span></span></li><!--/SUB:s13-1-->
+        <!--SUB:s13-2--><li><span class="sub"><span class="sn">2.</span><span class="st">実行順序と並列制御</span><span class="sb no">未着手</span></span></li><!--/SUB:s13-2-->
+        <!--SUB:s13-3--><li><span class="sub"><span class="sn">3.</span><span class="st">タイムアウトとリトライ</span><span class="sb no">未着手</span></span></li><!--/SUB:s13-3-->
+        <!--SUB:s13-4--><li><span class="sub"><span class="sn">4.</span><span class="st">エラーハンドリング</span><span class="sb no">未着手</span></span></li><!--/SUB:s13-4-->
+        <!--SUB:s13-5--><li><span class="sub"><span class="sn">5.</span><span class="st">Human-in-the-Loop</span><span class="sb no">未着手</span></span></li><!--/SUB:s13-5-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s14">
+      <details>
+        <summary><span class="tn">14.</span><span class="tt">グラフ</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s14-1--><li><span class="sub"><span class="sn">1.</span><span class="st">実行グラフの構成要素</span><span class="sb no">未着手</span></span></li><!--/SUB:s14-1-->
+        <!--SUB:s14-2--><li><span class="sub"><span class="sn">2.</span><span class="st">型付きstateと合流</span><span class="sb no">未着手</span></span></li><!--/SUB:s14-2-->
+        <!--SUB:s14-3--><li><span class="sub"><span class="sn">3.</span><span class="st">edgeの契約</span><span class="sb no">未着手</span></span></li><!--/SUB:s14-3-->
+        <!--SUB:s14-4--><li><span class="sub"><span class="sn">4.</span><span class="st">チェックポイントと再開</span><span class="sb no">未着手</span></span></li><!--/SUB:s14-4-->
+        <!--SUB:s14-5--><li><span class="sub"><span class="sn">5.</span><span class="st">グラフの採用判断</span><span class="sb no">未着手</span></span></li><!--/SUB:s14-5-->
+        <!--SUB:s14-6--><li><span class="sub"><span class="sn">6.</span><span class="st">既存技術との関係</span><span class="sb no">未着手</span></span></li><!--/SUB:s14-6-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s15">
+      <details>
+        <summary><span class="tn">15.</span><span class="tt">MCP</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s15-1--><li><span class="sub"><span class="sn">1.</span><span class="st">MCPの構造</span><span class="sb no">未着手</span></span></li><!--/SUB:s15-1-->
+        <!--SUB:s15-2--><li><span class="sub"><span class="sn">2.</span><span class="st">MCPの価値</span><span class="sb no">未着手</span></span></li><!--/SUB:s15-2-->
+        <!--SUB:s15-3--><li><span class="sub"><span class="sn">3.</span><span class="st">MCP実装</span><span class="sb no">未着手</span></span></li><!--/SUB:s15-3-->
+        <!--SUB:s15-4--><li><span class="sub"><span class="sn">4.</span><span class="st">MCPサーバーの自作</span><span class="sb no">未着手</span></span></li><!--/SUB:s15-4-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s16">
+      <details open>
+        <summary><span class="tn">16.</span><span class="tt">メモリ</span><span class="bd all">済 2/2</span></summary>
+        <ol class="subs">
+        <!--SUB:s16-1--><li><a class="sub done" href="2026-12-15.html"><span class="sn">1.</span><span class="st">短期/長期メモリ</span><span class="sb ok">✓ 12/15 のレッスン</span></a></li><!--/SUB:s16-1-->
+        <!--SUB:s16-2--><li><a class="sub done" href="2026-12-15.html"><span class="sn">2.</span><span class="st">コンテキスト圧縮</span><span class="sb ok">✓ 12/15 のレッスン</span></a></li><!--/SUB:s16-2-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s17">
+      <details open>
+        <summary><span class="tn">17.</span><span class="tt">サブエージェント</span><span class="bd all">済 4/4</span></summary>
+        <ol class="subs">
+        <!--SUB:s17-1--><li><a class="sub done" href="2026-12-16.html"><span class="sn">1.</span><span class="st">サブエージェント構造</span><span class="sb ok">✓ 12/16 のレッスン</span></a></li><!--/SUB:s17-1-->
+        <!--SUB:s17-2--><li><a class="sub done" href="2026-12-16.html"><span class="sn">2.</span><span class="st">コンテキストの分離</span><span class="sb ok">✓ 12/16 のレッスン</span></a></li><!--/SUB:s17-2-->
+        <!--SUB:s17-3--><li><a class="sub done" href="2026-12-17.html"><span class="sn">3.</span><span class="st">オーケストレーション設計</span><span class="sb ok">✓ 12/17 のレッスン</span></a></li><!--/SUB:s17-3-->
+        <!--SUB:s17-4--><li><a class="sub done" href="2026-12-17.html"><span class="sn">4.</span><span class="st">並列実行時の作業分離</span><span class="sb ok">✓ 12/17 のレッスン</span></a></li><!--/SUB:s17-4-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s18">
+      <details>
+        <summary><span class="tn">18.</span><span class="tt">テスト</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s18-1--><li><span class="sub"><span class="sn">1.</span><span class="st">LLM評価（Evals）</span><span class="sb no">未着手</span></span></li><!--/SUB:s18-1-->
+        <!--SUB:s18-2--><li><span class="sub"><span class="sn">2.</span><span class="st">プロンプト回帰テスト</span><span class="sb no">未着手</span></span></li><!--/SUB:s18-2-->
+        <!--SUB:s18-3--><li><span class="sub"><span class="sn">3.</span><span class="st">トレーシングツール</span><span class="sb no">未着手</span></span></li><!--/SUB:s18-3-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s19">
+      <details>
+        <summary><span class="tn">19.</span><span class="tt">コスト</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s19-1--><li><span class="sub"><span class="sn">1.</span><span class="st">トークン使用量の監視</span><span class="sb no">未着手</span></span></li><!--/SUB:s19-1-->
+        <!--SUB:s19-2--><li><span class="sub"><span class="sn">2.</span><span class="st">コスト最適化</span><span class="sb no">未着手</span></span></li><!--/SUB:s19-2-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s20">
+      <details>
+        <summary><span class="tn">20.</span><span class="tt">セキュリティ</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s20-1--><li><span class="sub"><span class="sn">1.</span><span class="st">AI起因の事故事例</span><span class="sb no">未着手</span></span></li><!--/SUB:s20-1-->
+        <!--SUB:s20-2--><li><span class="sub"><span class="sn">2.</span><span class="st">プロンプトインジェクション</span><span class="sb no">未着手</span></span></li><!--/SUB:s20-2-->
+        <!--SUB:s20-3--><li><span class="sub"><span class="sn">3.</span><span class="st">多層防御の設計</span><span class="sb no">未着手</span></span></li><!--/SUB:s20-3-->
+        <!--SUB:s20-4--><li><span class="sub"><span class="sn">4.</span><span class="st">シークレット管理</span><span class="sb no">未着手</span></span></li><!--/SUB:s20-4-->
+        <!--SUB:s20-5--><li><span class="sub"><span class="sn">5.</span><span class="st">AI生成コードの検証</span><span class="sb no">未着手</span></span></li><!--/SUB:s20-5-->
+        <!--SUB:s20-6--><li><span class="sub"><span class="sn">6.</span><span class="st">プロンプトのバージョン管理</span><span class="sb no">未着手</span></span></li><!--/SUB:s20-6-->
+        <!--SUB:s20-7--><li><span class="sub"><span class="sn">7.</span><span class="st">AIガバナンス</span><span class="sb no">未着手</span></span></li><!--/SUB:s20-7-->
+        </ol>
+      </details>
+    </li>
+    <li class="tp" id="s21">
+      <details>
+        <summary><span class="tn">21.</span><span class="tt">発展</span><span class="bd todo">未着手</span></summary>
+        <ol class="subs">
+        <!--SUB:s21-1--><li><span class="sub"><span class="sn">1.</span><span class="st">RAG</span><span class="sb no">未着手</span></span></li><!--/SUB:s21-1-->
+        <!--SUB:s21-2--><li><span class="sub"><span class="sn">2.</span><span class="st">埋め込みとベクターDB</span><span class="sb no">未着手</span></span></li><!--/SUB:s21-2-->
+        <!--SUB:s21-3--><li><span class="sub"><span class="sn">3.</span><span class="st">対等型エージェント協調</span><span class="sb no">未着手</span></span></li><!--/SUB:s21-3-->
+        <!--SUB:s21-4--><li><span class="sub"><span class="sn">4.</span><span class="st">統合プラットフォーム</span><span class="sb no">未着手</span></span></li><!--/SUB:s21-4-->
+        </ol>
+      </details>
+    </li>
+  </ol>
+
+<h2 id="recent">最近のレッスン（新しい順）</h2>
+<ul class="list" id="list">
 <!--LIST: 新しい順。先頭に1行追加する-->
-<li><a href="2026-12-17.html"><b>2026-12-17（木）</b><span class="t">複数の AI を同時に動かすとき、どう分けて、どうぶつからないようにするか</span><span class="r">ロードマップ：サブエージェント ＞ オーケストレーション設計・並列実行時の作業分離</span></a></li>
-<li><a href="2026-12-16.html"><b>2026-12-16（水）</b><span class="t">仕事を「子エージェント」に分けると、なぜ大きな仕事を扱えるのか</span><span class="r">ロードマップ：サブエージェント ＞ サブエージェント構造・コンテキストの分離</span></a></li>
-<li><a href="2026-12-15.html"><b>2026-12-15（火）</b><span class="t">AI はなぜ「忘れる」のか——そして、どう覚えさせるのか</span><span class="r">ロードマップ：LLM ＞ トークンとコンテキスト／メモリ ＞ 短期/長期メモリ・コンテキスト圧縮</span></a></li>
+<li><a href="2026-12-17.html"><b>2026-12-17（木）</b><span class="t">複数の AI を同時に動かすとき、どう分けて、どうぶつからないようにするか</span><span class="r">ロードマップ：17. サブエージェント ＞ オーケストレーション設計・並列実行時の作業分離</span></a></li>
+<li><a href="2026-12-16.html"><b>2026-12-16（水）</b><span class="t">仕事を「子エージェント」に分けると、なぜ大きな仕事を扱えるのか</span><span class="r">ロードマップ：17. サブエージェント ＞ サブエージェント構造・コンテキストの分離</span></a></li>
+<li><a href="2026-12-15.html"><b>2026-12-15（火）</b><span class="t">AI はなぜ「忘れる」のか——そして、どう覚えさせるのか</span><span class="r">ロードマップ：2. LLM ＞ トークンとコンテキスト／16. メモリ ＞ 短期/長期メモリ・コンテキスト圧縮</span></a></li>
 </ul>
 <p class="links">🗺️ <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">ロードマップ（Google ログインが必要）</a>　／　📰 <a href="../">AIニュース朝刊</a></p>
 </div></body></html>
