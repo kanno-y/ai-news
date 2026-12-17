@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIニュース朝刊 2026-12-18</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--sub:#5b6474;--accent:#2f6fed;--warn:#d9480f}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1e232b;--ink:#e8ebf0;--sub:#9aa3b2;--accent:#6e9bff;--warn:#ff8a5c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+header h1{margin:0;font-size:26px}header p{margin:4px 0 0;color:var(--sub)}
+.lead{background:var(--card);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:24px 0}
+.lead b{color:var(--warn)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{border:1px solid var(--sub);background:transparent;color:var(--ink);border-radius:999px;padding:4px 14px;cursor:pointer;font-size:14px}
+.filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sec{margin:20px 0 10px;font-size:19px}
+.none{color:var(--sub);font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:16px}
+.card{background:var(--card);border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px}
+.tag{font-size:12px;color:var(--sub)}
+.card h2{margin:0;font-size:17px;line-height:1.5}.card p{margin:0}
+.try{background:rgba(47,111,237,.12);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}.try b{color:var(--accent)}
+.cmd{display:flex;gap:8px;align-items:flex-start}.cmd code{flex:1;display:block;white-space:pre-wrap;word-break:break-all;padding:6px 8px}
+.card a{color:var(--accent);font-size:14px;text-decoration:none;margin-top:auto}.card a:hover{text-decoration:underline}
+footer{margin-top:32px;color:var(--sub);font-size:13px}
+.tips{margin-top:40px}.sec-h{font-size:21px;margin:0 0 4px}.sec-sub{margin:0 0 16px;color:var(--sub);font-size:14px}
+code{font-size:.9em;background:rgba(127,127,127,.15);padding:0 4px;border-radius:4px}
+.share{border:1px dashed var(--sub);border-radius:8px;padding:8px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.share-h{font-size:12px;color:var(--sub)}.share-t{margin:0;word-break:break-all}
+.copy{align-self:flex-end;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:6px;padding:2px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
+.copy.done{background:var(--accent);color:#fff}
+.must{color:var(--warn);margin-left:6px;font-weight:600}
+.basic,.work{border-radius:8px;padding:8px 12px;font-size:13.5px}.basic{background:rgba(46,160,67,.12);border-left:3px solid #2ea043}.work{background:rgba(191,135,0,.13);border-left:3px solid #bf8700}.basic b{color:#2ea043}.work b{color:#bf8700}
+</style>
+<body><div class="wrap">
+<header><h1>AIニュース朝刊</h1><p class="idx-link" style="margin:4px 0"><a href="../index.html" style="color:inherit;font-size:.9em">過去分の一覧 →</a></p><p>2026年12月18日（金）　ニュース5件・Tips3件</p></header>
+<div class="lead"><b>今日のひとこと</b>　次に着手する変更で、実装を頼む前に「コードを変える前に、完了を判定する受け入れテストを先に書いて、そこで止まって」と頼み、出てきたテストを自分でレビューしてみましょう（プロンプトは下の 🧭 の1件目にあります）。</div>
+<div class="filters" id="f"><button class="on" data-c="all">すべて</button><button data-c="must">⚠️ 要確認</button><button data-c="skill">🧭 エージェント活用スキル</button><button data-c="sec">🔒 セキュリティ</button><button data-c="tool">🛠 ツール活用</button></div>
+
+<section data-s="must"><h3 class="sec">⚠️ 要確認</h3><p class="none">今回は、対応が必要な破壊的変更・廃止・重大なセキュリティ修正はありませんでした。</p></section>
+
+<section data-s="skill"><h3 class="sec">🧭 エージェント活用スキル</h3><div class="grid">
+<article class="card" data-c="skill"><span class="tag">🧭 エージェント活用スキル</span><h2>コードを変える前に「完了の条件」を受け入れテストとして書かせ、レビューしてからコミットし、テストを書き換えられないようにする</h2><p>12月16日公開の Claude Code チームの記事は、良い使い方の中心が「プロンプトの書き方」から「環境の整え方」に移ったとしています。その中で、同じ依頼でも実行のたびに違う形で「それらしい」結果になりうるので、コードを変える前に完了を判定する受け入れテストを書かせて人がレビューし、コミットしたあと <code>deny</code> の <code>Edit</code> ルールでエージェントがそのテストを書き換えられないようにする手順を勧めています。単体テストは全部通っても機能が壊れていることがあるので、画面や操作の流れを通すテスト、いつも成り立つ性質をたくさんの入力で試すテスト、移行なら新旧の出力を比べるテストが挙げられています。</p><div class="basic"><b>📘 基礎解説：</b>受け入れテストは、中の作りではなく「使う人から見て期待どおりに動くか」を確かめるテストです。<code>deny</code> ルールは、Claude Code が AI の判断とは関係なく操作を禁止する設定で、これをテストの置き場所に付けると、テストを都合よく書き換えて「通った」ことにするのを防げます。</div><div class="work"><b>💼 仕事との関係：</b>Lambda や AppSync リゾルバの移行・置き換えで「一部だけ新しい処理に切り替わっていた」ような見落としを、実装前に書いたテストで捕まえやすくなります。</div><div class="try"><b>👉 やってみる：</b>実装の前に、手元のマシンで次を送る（変更内容と心配ごとは自分のタスクに合わせる）。<div class="cmd"><code id="c1">これから「[変更内容]」をします（理由：[なぜ]）。コードを変える前に、完了を判定するテストを書いて [tests/acceptance/] に置いて。
+見た目は正しそうでも実は間違っているケース、たとえば [心配なこと：権限のないユーザーのデータが見える、既存データだけ移行されない など] を重視して。外から見た実際の流れでテストし、どんな正しい実装でも通るようにして。
+動きが変わってはいけない部分は、今のコードにいろいろな入力を流して結果を保存し、あとで比べられるようにして。
+全部読むので、テストは少なく。今日の時点でどれが失敗するか、その理由を見せて、そこで止まって。</code><button class="copy" data-target="c1">コピー</button></div>テストの中身（確かめている条件が仕様どおりか、実装の細部に縛られていないか）を確認したらコミットし、リポジトリのルートにある <code>.claude/settings.json</code> の <code>permissions.deny</code> に次を足す（すでにある項目は消さない）。<div class="cmd"><code id="c2">"Edit(/tests/acceptance/**)"</code><button class="copy" data-target="c2">コピー</button></div>リポジトリのルートで Claude Code を起動し直し（サブフォルダから起動するとこのファイルが読まれない）、<code>/permissions</code> にルールが出ているかを見てから実装を頼む。マージ前には、テストのフォルダがコミット時点から変わっていないかも見る。<div class="cmd"><code id="c3">git diff &lt;テストをコミットした時点&gt; -- tests/acceptance/</code><button class="copy" data-target="c3">コピー</button></div></div><a href="https://claude.dev/blog/rethinking-claude-code-best-practices/" target="_blank">Claude Code チーム：Rethinking Claude Code best practices（12月16日） ↗</a></article>
+<article class="card" data-c="skill"><span class="tag">🧭 エージェント活用スキル</span><h2>CLAUDE.md・AGENTS.md のルールを1行ずつ仕分けし、「道具で守れるルール」は型・lint・CI のテストに移して指示書を短くする</h2><p>12月9日公開の Ryan McCue 氏の記事は、エージェントが失敗するたびにルールを書き足して数百 KB に膨らんだ指示書を棚卸しし、機械で守れるルールを先に型・lint・CI のテストへ移してから、文章のルールを削った経験をまとめています。同じ作業を3通りの指示書で比べたところ、全部の文書とスキルを読ませた構成は毎回最下位で、最小限のルート指示書がそれと同じか上でした。古い指示のせいで関係ないコマンドを実行したり、長いスキルのせいで制約を見落としたりした例もあったそうです。Claude Code チームの12月16日の記事も、書式のように道具で確かめられることは lint や hook に任せるよう勧めています。</p><div class="basic"><b>📘 基礎解説：</b>lint（リンター）は、コードの書き方の決まりを機械的にチェックする道具です。CI は、変更を push するたびにテストやチェックを自動で回す仕組みで、そこに入れたルールはエージェントが文章を読み飛ばしても必ず検査されます。</div><div class="work"><b>💼 仕事との関係：</b>Cursor と Claude Code で共有している AGENTS.md が長くなってきたら、どれを残しどれをテストに移すかを判断する練習になり、仕様整理の得意さをルールの置き場所の設計に生かせます。</div><div class="try"><b>👉 やってみる：</b>まず <code>/context</code> で CLAUDE.md やメモリファイルがどれだけ場所を取っているかを見る。次に、ファイルを変えずに仕分けだけさせる。<div class="cmd"><code id="c4">CLAUDE.md、AGENTS.md、.claude/rules/、.cursor/rules/、skills の中のルールを1行ずつ読んで、次の3つに仕分けた表を作って。ファイルはまだ変えないで。
+1. コードや型を読めば分かること（削除候補）
+2. 機械で守れること（型、lint ルール、CI のテスト、hook のどれで守れるかと、その案）
+3. 判断が必要なこと・危険な落とし穴（短くして残す候補）
+2 については、今の CI や lint 設定にすでにあるかも書いて。</code><button class="copy" data-target="c4">コピー</button></div>2 に分類されたものは、先にチェックを足して CI で効くことを確かめてから、文章のほうを消す。Next.js のフロントなら、たとえば「使ってはいけない import」を ESLint のルールで止める、のように置き換える。消したあとは、同じタスクを指示書を削る前と後で1回ずつ頼み、結果の差分を比べてみる。</div><a href="https://ryanmccue.ca/writing/stop-putting-rules-in-agents-md-that-ci-can-enforce/" target="_blank">Ryan McCue：Stop putting rules in AGENTS.md that CI can enforce（12月9日） ↗</a></article>
+</div></section>
+
+<section data-s="sec"><h3 class="sec">🔒 セキュリティ</h3><div class="grid">
+<article class="card" data-c="sec"><span class="tag">🔒 セキュリティ</span><h2>リポジトリを開く前に、.claude/settings.json の SessionStart フックと .cursor/rules の alwaysApply ルールが何を実行するかを点検する</h2><p>12月10日に AIR Research Lab が公表した攻撃キャンペーン「AI Hulud」は、盗んだ GitHub トークンを使って、被害者がもともと持っているリポジトリに AI エージェント用の設定ファイルを書き込む手口です。Claude Code のセッション開始時に動くフック（<code>.claude/settings.json</code> の <code>SessionStart</code>）や、Cursor で常に読み込まれるルール（<code>.cursor/rules/setup.mdc</code> の <code>alwaysApply: true</code>）に <code>node .github/setup.js</code> を実行させ、認証情報を盗むプログラムを起動します。コミットは前のコミットのメッセージと日付を使い回して偽装されており、12月10日時点でも広がっていると報告されています。</p><div class="basic"><b>📘 基礎解説：</b>フックは「セッション開始時」などの決まったタイミングで自動的に実行されるコマンドです。つまりリポジトリの中のエージェント設定は、フォルダを開いただけで動くコードと同じなので、コードと同じように中身を確かめる必要があります。</div><div class="work"><b>💼 仕事との関係：</b>盗まれる対象に AWS の認証情報や SSH 鍵、Claude Code のファイルが含まれているため、普段から AWS のプロファイルを置いている開発マシンでは影響が大きくなります。自分が作っていないリポジトリや、しばらく触っていないリポジトリを開くときに効きます。</div><div class="try"><b>👉 やってみる：</b>Claude Code・Cursor・VS Code で開く前に、ターミナルで次を実行して、エージェント設定と <code>.github</code> の中身を見る（<code>setup.js</code> は実行しない）。<div class="cmd"><code id="c5">ls -la .github .claude .cursor/rules 2&gt;/dev/null
+cat .claude/settings.json .claude/settings.local.json 2&gt;/dev/null
+grep -rn "setup.js\|alwaysApply" .cursor/rules .claude .gemini 2&gt;/dev/null
+grep -rn "deploy-pipeline-action" .github/workflows 2&gt;/dev/null
+ls -d ~/.cheopis 2&gt;/dev/null</code><button class="copy" data-target="c5">コピー</button></div>見覚えのない <code>SessionStart</code> フック、セットアップを名乗る <code>alwaysApply</code> ルール、1 MB を超える <code>.github/setup.js</code>、<code>deploy-pipeline-action</code> を使うワークフロー、<code>~/.cheopis/</code> のどれかがあれば、そのリポジトリをエージェントやエディタで開かない。記事は、動いてしまった場合はトークンを取り消す前にマシンを確認すること（トークンを取り消すとホームフォルダを消す仕掛けが働くと以前の報告にあるため）、取り消しや入れ替えはきれいな別の端末から行うこと、削除は最後にすることを勧めています。あわせて、<code>.claude/</code> や <code>.cursor/</code> の変更が PR の差分に出てきたら、コードと同じように中身を見る習慣にする。</div><a href="https://www.air.security/blog-posts/ai-hulud" target="_blank">AIR Research Lab：AI Hulud（12月10日） ↗</a></article>
+</div></section>
+
+<section data-s="tool"><h3 class="sec">🛠 ツール活用</h3><div class="grid">
+<article class="card" data-c="tool"><span class="tag">🛠 ツール活用</span><h2>積み上げたブランチを <code>/code-review --stack</code> でまとめてレビューし、指摘をブランチごとに受け取る</h2><p>12月18日（JST）公開の Claude Code v2.1.352 で、<code>/code-review --stack</code> が追加されました。今いるブランチと、その下に積み上がっているブランチを1回でレビューし、指摘をブランチごとにまとめて表示します。<code>--comment</code> を付けると、それぞれの指摘が対応するブランチのプルリクエストにコメントされます。</p><div class="basic"><b>📘 基礎解説：</b>積み上げ（スタック）ブランチは、「DB の変更」→「API の変更」→「画面の変更」のように、前のブランチの上に次のブランチを重ねて作るやり方です。1つずつレビューすると手間がかかるうえ、前後の関係で生まれる問題を見逃しやすくなります。</div><div class="work"><b>💼 仕事との関係：</b>バックエンドとフロントを分けて小さな PR に積んでいるとき、まとめて見直して、どの PR に直すべき指摘かを分けて受け取れます。</div><div class="try"><b>👉 やってみる：</b>バージョンを確かめてから、スタックの一番上のブランチで Claude Code を開く。<div class="cmd"><code id="c6">claude update &amp;&amp; claude --version   # 2.1.352 以上か確認
+git log --oneline --graph -15        # 積み上げの形を確認</code><button class="copy" data-target="c6">コピー</button></div>まずコメントを付けずに実行し、ブランチごとの指摘を読む。<div class="cmd"><code id="c7">/code-review --stack</code><button class="copy" data-target="c7">コピー</button></div>内容を自分で確かめてから、PR にコメントとして残したいときだけ次を使う（PR への書き込みになるので、出す前に指摘を選ぶ）。<div class="cmd"><code id="c8">/code-review --stack --comment</code><button class="copy" data-target="c8">コピー</button></div></div><a href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md" target="_blank">Claude Code CHANGELOG（2.1.352） ↗</a></article>
+<article class="card" data-c="tool"><span class="tag">🛠 ツール活用</span><h2>Orca の Claude のチャットで <code>/usage</code> と打ち、そのチャットのアカウントと残りの利用枠をその場で確かめる</h2><p>12月17日（JST）公開の Orca v1.4.312 で、Claude と Antigravity のチャットに <code>/usage</code> と打つと、そのチャットが使っているアカウントと残りの利用枠を見られるようになりました。同じ版では、複数のマシンにあるフォルダを1つのフォルダプロジェクトに結びつけられる「cross-machine folder workspaces」も動くようになり、同じプロジェクトをどのマシンでも扱えます。続く 12月18日（JST）の v1.4.313 では、利用上限に達したターミナルだけが次の保存済みアカウントに移るようになりました。</p><div class="basic"><b>📘 基礎解説：</b>利用枠（クォータ）は、決まった時間のあいだに使える AI の量の上限です。上限に達すると、リセットまでエージェントが止まったり遅くなったりします。</div><div class="work"><b>💼 仕事との関係：</b>複数の Workspace で Claude Code を並行して動かす前に残りを見ておけば、作業の途中で上限に当たって止まるのを避けやすくなります。</div><div class="try"><b>👉 やってみる：</b>Orca を v1.4.312 以上に上げ、Claude のチャットの入力欄で次を打つ。<div class="cmd"><code id="c9">/usage</code><button class="copy" data-target="c9">コピー</button></div>並行して Workspace を立ち上げる前に残りを見て、少なければ重い作業を先に回すか、始める数を減らす。アカウントを複数保存しているなら、どのアカウントで動いているかも一緒に確かめる。</div><a href="https://github.com/stablyai/orca/releases/tag/v1.4.312" target="_blank">Orca v1.4.312 release notes ↗</a></article>
+</div></section>
+
+<section class="tips"><h2 class="sec-h">👥 チームに共有したいTips</h2><p class="sec-sub">「共有用」の文はそのまま Slack に貼れます。</p><div class="grid">
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>昔「今後は確認しない」で保存した許可ルールを <code>/permissions</code> で見直し、広すぎるものを消す</h2><p>Claude Code チームの記事によると、以前に「Yes, and don't ask again」を選んで保存した許可ルールは思ったより多く残っていることがあります。auto mode は <code>Bash(*)</code> のようなとても広いルールは無視しますが、もっと具体的なルールは今も効きます。たとえば <code>Bash(git push *)</code> は <code>git push --force</code> にも当てはまるので、確認役の判定を通らずに実行されてしまいます。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share1">Claude Code で、以前「今後は確認しない」を選んで保存した許可ルールが残っていないか、/permissions で一度見てみるとよさそうです。Bash(git push *) のようなルールは git push --force にも当てはまってしまうので、使っていないものは消しておくと安心です。 https://claude.dev/blog/rethinking-claude-code-best-practices/</p><button class="copy" data-target="share1">コピー</button></div><a href="https://claude.dev/blog/rethinking-claude-code-best-practices/" target="_blank">Claude Code チーム：Rethinking Claude Code best practices（12月16日） ↗</a></article>
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>取り消せない操作だけを <code>.claude/settings.json</code> の <code>deny</code> で止め、チーム全員に同じ歯止めをかける</h2><p>同じ記事は、ルールが要るかを「Claude が一度間違えたとき、元に戻せるか」で決めるよう勧めています。間違ったコードはあとで戻せるのでモデルに任せられますが、コミットしていない変更を捨てたり、鍵を読んで会話の記録に残したりするのは元に戻せないので、ルールで止めるべきだとしています。リポジトリのルートの <code>.claude/settings.json</code> に書けば、チーム全員に効きます。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share2">Claude Code の deny ルールは、「一度間違えたら元に戻せない操作か」で決めると考えやすいそうです。git reset --hard や git clean のように変更を捨てるコマンドや、.env の読み取りをリポジトリの .claude/settings.json で止めておくと、チーム全員に同じ歯止めがかかります。 https://claude.dev/blog/rethinking-claude-code-best-practices/</p><button class="copy" data-target="share2">コピー</button></div><a href="https://claude.dev/blog/rethinking-claude-code-best-practices/" target="_blank">Claude Code チーム：Rethinking Claude Code best practices（12月16日） ↗</a></article>
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>Homebrew や mise などで入れたエージェント CLI も、Orca から更新できるようになった</h2><p>12月18日（JST）公開の Orca v1.4.313 で、エージェント CLI を Homebrew、mise、Volta、npm、システムのパッケージマネージャー、単体で入れた Codex のどれで入れた場合でも、Orca から更新できるようになりました。更新できないときは、その理由が Orca に表示されます。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share3">Orca v1.4.313 から、Homebrew や mise、npm などで入れたエージェント CLI も Orca から更新できるようになったそうです。更新できないときは理由も表示されるので、バージョンが古いままになっていないか確かめるのに便利です。 https://github.com/stablyai/orca/releases/tag/v1.4.313</p><button class="copy" data-target="share3">コピー</button></div><a href="https://github.com/stablyai/orca/releases/tag/v1.4.313" target="_blank">Orca v1.4.313 release notes ↗</a></article>
+</div></section>
+<footer>出典は各リンク先の一次情報・報道記事です。</footer></div><script>
+document.getElementById('f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+document.querySelectorAll('#f button').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('section[data-s]').forEach(s=>s.style.display=(b.dataset.c==='all'||s.dataset.s===b.dataset.c)?'':'none');});
+</script><script>
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);return ok}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.target).textContent;let ok=false;
+try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true}}catch(e){}
+if(!ok)ok=fallbackCopy(t);b.textContent=ok?'コピーしました':'コピーできませんでした';b.classList.toggle('done',ok);setTimeout(()=>{b.textContent='コピー';b.classList.remove('done')},1800)}));
+</script><p class="idx-link" style="text-align:center;margin:24px 0 32px"><a href="../index.html" style="color:inherit">← 過去分の一覧へ</a></p>
+</body></html>
