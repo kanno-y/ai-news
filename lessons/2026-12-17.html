@@ -328,6 +328,16 @@ details.ans p{margin:0;padding:2px 14px 12px;background:var(--green-bg);border-r
   .kids{grid-template-columns:repeat(3,1fr);gap:6px}
   .kids .node{padding:10px 4px;font-size:14px}
 }
+
+/* 「読んだ」の記録 */
+.readbox{margin-top:28px;background:var(--paper);border:3px solid var(--blue);border-radius:18px;padding:18px 18px 14px;text-align:center}
+.readbox .rb-t{margin:0 0 10px;font-weight:700;font-size:clamp(16px,1.9vw,19px)}
+.read-toggle{display:inline-block;max-width:100%;font:inherit;font-size:clamp(16px,2vw,20px);font-weight:700;line-height:1.5;padding:12px 22px;border-radius:14px;cursor:pointer;background:var(--blue);border:3px solid var(--blue);color:#fff}
+.read-toggle:hover{filter:brightness(1.06)}
+.read-toggle[aria-pressed="true"]{background:var(--green-bg);border-color:#9fd39a;color:#2e7d32}
+.read-toggle:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.readbox .rb-n{margin:10px 0 0;color:var(--dim);font-size:13px}
+.readbox .rb-back{display:inline-block;margin-top:6px;color:var(--blue);font-weight:700}
 </style>
 </head>
 <body>
@@ -559,6 +569,14 @@ details.ans p{margin:0;padding:2px 14px 12px;background:var(--green-bg);border-r
   <p class="hint">※ 1回の結果だけでは決まりません。仕組みの見当をつけるための実験です。</p>
 </section>
 
+<!-- [必須] 「読んだ」の記録（フッターの前。data-lesson-id はこのレッスンの日付） -->
+<section class="readbox" id="readbox" aria-label="読んだ記録">
+  <p class="rb-t">このレッスンを読み終えたら</p>
+  <button type="button" class="read-toggle" data-lesson-id="2026-12-17" aria-pressed="false">☐ このレッスンを読んだことにする</button>
+  <p class="rb-n">※「読んだ」の記録はこのブラウザに保存されます（PCとスマホでは別になります）。一覧にも反映されます。</p>
+  <a class="rb-back" href="index.html">📚 レッスン一覧へ戻る</a>
+</section>
+
 <!-- [必須7] フッター -->
 <div class="next">
   <div class="nt"><b>次回</b>　テスト（s18）＞ LLM評価（Evals）・プロンプト回帰テスト<small>「毎回少しずつ答えが変わる AI の品質を、どう測って、どう守るか」</small></div>
@@ -569,5 +587,29 @@ details.ans p{margin:0;padding:2px 14px 12px;background:var(--green-bg);border-r
 </nav>
 
 </main>
+<script>
+/* 「読んだ」の記録（lessons/index.html と同じ localStorage キー） */
+(function(){
+  var KEY='ai_lessons_read_v1';
+  var btn=document.querySelector('.read-toggle[data-lesson-id]');
+  if(!btn)return;
+  var id=btn.getAttribute('data-lesson-id');
+  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'{}');return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}catch(e){return {};}}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  function render(){
+    var r=load()[id]===true;
+    btn.setAttribute('aria-pressed',r?'true':'false');
+    btn.textContent=r?'✓ 読んだ（クリックで未読に戻す）':'☐ このレッスンを読んだことにする';
+  }
+  btn.addEventListener('click',function(){
+    var st=load();
+    if(st[id]===true){delete st[id];}else{st[id]=true;}
+    save(st);render();
+  });
+  window.addEventListener('pageshow',render);
+  window.addEventListener('storage',function(e){if(!e.key||e.key===KEY)render();});
+  render();
+})();
+</script>
 </body>
 </html>
