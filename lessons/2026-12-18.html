@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI と一緒に開発するとき、エンジニアの役割はどう変わり、なぜ仕組みを知るのか（2026-12-18）</title>
+<style>
+:root{
+  --bg:#fbf7ee; --paper:#fffdf8; --ink:#2b2b2b; --dim:#6b6b6b; --line:#d9d2c3;
+  --blue:#2f6fd6; --blue-bg:#e6effc; --orange:#f2b13c; --green:#5fb45a; --green-bg:#eef8ec; --red:#c4472f; --red-bg:#fbeae5;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans CJK JP","Noto Sans JP","Meiryo",sans-serif;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --mono:"Noto Sans Mono CJK JP","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:17px}
+main{max-width:1120px;margin:0 auto;padding:36px 28px 64px}
+img,svg{max-width:100%}
+.eyebrow{margin:0;color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.04em}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.3;margin:6px 0 8px}
+.sub{margin:0 0 24px;font-size:clamp(17px,2vw,21px);color:#4a4a4a}
+
+/* 3行まとめ */
+.concl{background:var(--paper);border:3px solid var(--blue);border-radius:20px;padding:18px 24px 18px 20px;margin:0 0 36px}
+.concl h2{margin:0 0 8px;font-size:18px;color:var(--blue)}
+.concl ol{margin:0;padding-left:1.6em}
+.concl li{font-size:clamp(17px,2vw,21px);font-weight:700;margin:4px 0}
+
+/* eli5 ブロック */
+.block{margin:0 0 28px}
+.block h2{font-size:clamp(21px,2.6vw,28px);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.block h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--orange);color:#fff;font-size:.8em;flex:none}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
+.card{background:#fff;border:4px solid #ffd27a;border-radius:22px;padding:18px 10px;text-align:center;min-width:0}
+.emoji{font-size:clamp(48px,6vw,72px);line-height:1.1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",var(--font)}
+.card p{font-size:clamp(16px,1.8vw,21px);font-weight:700;margin:8px 0 0;line-height:1.45}
+.arw{align-self:center;font-size:28px;color:#c79a3a;font-weight:700}
+.note{margin:12px 0 0;font-size:clamp(16px,1.8vw,19px)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#fff;border:4px solid #9ad0ff;border-radius:22px;padding:20px 18px;text-align:center}
+.panel.green{border-color:#a8e6a3}
+.panel .emoji{font-size:clamp(44px,5vw,60px)}
+.panel .t{font-size:clamp(18px,2.2vw,24px);font-weight:700;margin:6px 0 12px}
+.panel p{font-size:clamp(16px,1.8vw,19px);margin:10px 0 0}
+
+.desk{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center}
+.paper{background:#fff;border:2px solid #bbb;border-radius:8px;padding:8px 10px;font-size:clamp(14px,1.6vw,19px);white-space:nowrap}
+.paper.old{opacity:.45;text-decoration:line-through;border-style:dashed}
+.win{border:4px solid var(--blue);border-radius:14px;padding:6px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;position:relative}
+.win::before{content:"窓（一度に読める範囲）";position:absolute;top:-.85em;left:12px;background:#fff;padding:0 6px;color:var(--blue);font-size:13px;font-weight:700;line-height:1.2}
+.win{margin-top:.6em}
+.lbl-row{display:flex;justify-content:center;gap:16px;font-size:14px;color:var(--dim);margin-top:6px}
+
+.toks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.toks span{font-family:var(--mono);font-size:clamp(15px,1.8vw,19px);padding:4px 10px;border:2px solid #9ad0ff;border-radius:8px;background:var(--blue-bg)}
+.count{font-weight:700;color:var(--blue)}
+
+.memo{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;max-width:640px;margin:6px auto 0}
+.mbox{border:3px solid #8f8f8f;border-radius:14px;padding:12px 8px;background:#fff;font-weight:700;font-size:clamp(15px,1.8vw,19px)}
+.mbox.db{border-radius:14px/22px;border-color:var(--green);background:var(--green-bg)}
+.marw{font-size:clamp(14px,1.6vw,17px);color:#3d7a3a;font-weight:700;line-height:1.4}
+.marw b{display:block;font-size:26px;line-height:1}
+
+/* もう一歩くわしく */
+details.more{margin:40px 0 36px;border:2px solid var(--line);border-radius:16px;background:var(--paper)}
+details.more>summary{cursor:pointer;list-style:none;padding:18px 22px;font-size:clamp(20px,2.4vw,26px);font-weight:700;display:flex;align-items:center;gap:12px;border-radius:14px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▶";font-size:.7em;color:var(--blue);transition:transform .2s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more>summary small{font-weight:400;font-size:.6em;color:var(--dim);margin-left:auto}
+.deep{padding:4px 26px 28px;border-top:1px solid var(--line)}
+.deep section{margin-top:32px}
+.deep .k{margin:0;color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.06em}
+.deep h3{font-family:var(--serif);font-size:clamp(20px,2.3vw,26px);margin:2px 0 12px;line-height:1.4}
+.deep h4{font-size:18px;margin:24px 0 8px}
+.deep p{margin:10px 0;max-width:46em}
+.deep figure{margin:14px 0;background:
+  radial-gradient(circle, #e3ddcf 1px, transparent 1px) 0 0/18px 18px, #f7f3ea;
+  border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
+.deep figcaption{font-size:15px;color:#444;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.fign{font-weight:700;margin-right:.6em;color:var(--dim)}
+term,.term{border-bottom:1px dotted var(--blue);color:inherit}
+.hint{font-size:14px;color:var(--dim)}
+
+/* 図：共通 */
+.dg{width:100%}
+.dg text{font-family:var(--font);fill:var(--ink)}
+.m-only{display:none}
+
+/* Fig1 読み直し */
+.flow1{display:grid;grid-template-columns:minmax(0,1.1fr) auto minmax(0,1.1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.stack{display:grid;gap:10px}
+.node{background:#fff;border:1.5px solid #b9b2a3;border-radius:7px;padding:12px 10px;text-align:center;font-weight:700;box-shadow:0 4px 10px rgba(0,0,0,.05)}
+.node small{display:block;font-weight:500;color:var(--dim);font-size:.85em}
+.node.key{border:2px solid var(--blue);background:var(--blue-bg)}
+.fan{display:grid;gap:10px}
+.fan span{color:var(--dim);font-size:14px;text-align:right;white-space:nowrap}
+.fan span::after{content:" →";color:var(--blue)}
+.fan span.hot{color:var(--blue);font-weight:700}
+.out-arw{color:var(--dim);font-size:14px;text-align:center;white-space:nowrap}
+.out-arw::after{content:" →";display:block;font-size:22px;line-height:1;color:#555}
+
+/* 枠（窓）図 */
+.winrow{display:grid;gap:6px}
+.slot{border:1.5px solid #b9b2a3;border-radius:4px;background:#fff;padding:14px 4px;text-align:center;font-weight:600;min-width:0}
+.slot.on{background:var(--blue-bg);border:2px solid var(--blue)}
+.slot.gone{border-style:dashed;color:#555;text-decoration:line-through}
+.slot .g{color:var(--dim);font-weight:400}
+.frame-b{border:1.5px dashed #9a9284;border-radius:6px;padding:8px}
+.cap-b{font-size:14px;color:var(--dim);font-weight:700;margin-top:4px}
+.dimline{display:flex;align-items:center;gap:8px;color:var(--blue);font-weight:700;font-size:14px;margin-top:6px}
+.dimline::before,.dimline::after{content:"";flex:1;border-top:2px solid var(--blue)}
+.axis{font-size:14px;color:var(--dim);margin-bottom:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pair h4{margin-top:8px}
+
+/* ステップ再生 */
+.player-fig{--s:1}
+.st-track{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:6px;align-items:stretch}
+.st-track .out{position:relative}
+.st-track .win4{grid-column:2/6;border:1.5px dashed #9a9284;border-radius:6px;padding:6px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.st-track .slot{transition:opacity .25s}
+.only1,.only3{display:none}
+.st-track .v{display:none}
+.player-fig[data-step="1"] .v1,.player-fig[data-step="2"] .v2,.player-fig[data-step="3"] .v3{display:inline}
+.st-track .slot,.winrow .slot{white-space:nowrap}
+.player-fig[data-step="1"] .s-b,.player-fig[data-step="1"] .s-c{visibility:hidden}
+.player-fig:not([data-step="3"]) .out .slot,.player-fig:not([data-step="3"]) .risk-note{visibility:hidden}
+.player{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.player ol{flex:1 1 100%;margin:0;padding:0;list-style:none}
+.player li{display:none}
+.player-fig[data-step="1"] .player li:nth-child(1),.player-fig[data-step="2"] .player li:nth-child(2),.player-fig[data-step="3"] .player li:nth-child(3){display:block}
+.player li::before{content:attr(data-n) "　";font-weight:700;color:var(--blue)}
+.player button{font:inherit;font-size:15px;padding:4px 12px;border:1px solid #b9b2a3;border-radius:6px;background:#fff;cursor:pointer}
+.player button:hover{background:var(--blue-bg)}
+.player input{flex:1;min-width:80px}
+
+.mid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mid3 .tag{text-align:center;font-size:15px;color:var(--dim);font-weight:700;margin-top:4px}
+.mid3 .tag.risk{color:var(--red)}
+.mid3 .slot.mid{border-style:dashed}
+
+/* Fig5 */
+.flow5{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.2fr);gap:12px;align-items:stretch;max-width:820px;margin:0 auto}
+.flow5{grid-template-areas:"ag links mem" "ag down conv";row-gap:28px}
+.flow5 .f5-ag{grid-area:ag;align-self:center}
+.flow5 .f5-links{grid-area:links;align-self:center;display:grid;gap:6px;font-size:15px;text-align:center}
+.flow5 .f5-mem{grid-area:mem}
+.flow5 .f5-down{grid-area:down;align-self:center;font-size:15px;text-align:center}
+.flow5 .f5-conv{grid-area:conv}
+.m-only-i{display:none}
+.flow5 .ln{font-weight:700}
+.flow5 .ln.hot{color:var(--blue)}
+.flow5 .db{position:relative;padding-left:44px}
+.cyl{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:22px;height:28px;border:2px solid #6aae64;border-radius:50%/22%;background:#fff}
+.cyl::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:9px;border:2px solid #6aae64;border-radius:50%;background:#eef8ec}
+.legend{display:none}
+
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;background:#fff}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+.tbl th{background:#f1ece0}
+.tbl small{display:block;color:var(--dim)}
+
+/* 今日の問い */
+.try{background:#fff;border:4px solid var(--orange);border-radius:22px;padding:22px 24px;margin-top:8px}
+.try h2{margin:0 0 10px;font-size:clamp(21px,2.6vw,28px)}
+.try ol{margin:0 0 12px;padding-left:1.5em;font-size:clamp(16px,1.9vw,19px)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res div{border-radius:12px;padding:12px 14px;background:var(--bg)}
+.res b{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.res .ok b{background:var(--green)}
+.res .ng b{background:#d98a1f}
+.res p{margin:4px 0 0}
+.next{margin-top:28px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.next b{color:var(--blue)}
+
+@media (max-width:760px){
+  main{padding:22px 14px 48px}
+  .concl{padding:14px 14px 14px 12px}
+  .steps{grid-template-columns:1fr 1fr;gap:12px}
+  .steps .arw{display:none}
+  .two,.pair,.res{grid-template-columns:1fr}
+  .deep{padding:4px 12px 20px}
+  .deep figure{padding:12px 10px 8px}
+  details.more>summary{padding:14px}
+  details.more>summary small{display:none}
+  .flow1{grid-template-columns:1fr;gap:6px}
+  .fan{grid-template-columns:repeat(3,1fr);gap:4px}
+  .fan span{text-align:center;font-size:13px}
+  .fan span::after{content:"";display:block;color:var(--blue);font-size:20px;line-height:1}
+  .fan span::after{content:"↓"}
+  .out-arw::after{content:"↓"}
+  .flow1 .stack{grid-template-columns:repeat(3,1fr);gap:6px}
+  .flow1 .node{padding:10px 4px;font-size:14px}
+  .memo{grid-template-columns:1fr;max-width:320px}
+  .marw b{font-size:22px}
+  .st-track{grid-template-columns:1fr;gap:8px}
+  .st-track .win4{grid-column:1;grid-template-columns:repeat(2,1fr)}
+  .player-fig:not([data-step="3"]) .out .slot{display:none}
+  .flow5{grid-template-columns:1fr;max-width:340px;gap:6px}
+  .flow5{grid-template-areas:"ag" "links" "mem" "down" "conv";row-gap:8px}
+  .m-only-i{display:inline}
+  .d-only{display:none}
+  .winrow .slot,.st-track .slot{padding:10px 2px;font-size:14px}
+  .mid3 .tag{font-size:12px;white-space:nowrap}
+  .tbl td:first-child,.tbl th:first-child{white-space:nowrap}
+  .paper{padding:6px 7px}
+  .mid3 .slot{font-size:14px;padding:10px 2px}
+  .mid3 .tag{font-size:13px}
+  .try{padding:16px 14px}
+}
+@media print{details.more{border:none}details.more>*{display:block}}
+
+/* ===== ロードマップ表示 ===== */
+.rm{background:var(--blue-bg);border:2px solid #b7cdf2;border-radius:14px;padding:12px 16px;margin:0 0 22px;font-size:16px}
+.rm .rm-h{font-weight:700;color:var(--blue);margin:0 0 4px;font-size:15px}
+.rm a{color:var(--blue);font-weight:700;word-break:break-all}
+.rm ul{margin:6px 0 0;padding-left:1.3em}
+.rm li{margin:2px 0}
+.rm .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:6px}
+.rm small{display:block;color:var(--dim);margin-top:6px;font-size:13px}
+.topnav{font-size:14px;margin:0 0 10px}
+.topnav a{color:var(--blue)}
+
+/* 追加 eli5 */
+.panel ul,.mcard ul{text-align:left;margin:8px auto 0;padding-left:1.3em;display:inline-block}
+.keepdrop{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;text-align:left}
+.kd{border-radius:14px;padding:12px 14px;font-size:clamp(15px,1.7vw,18px)}
+.kd.k{background:var(--blue-bg);border:3px solid #9ad0ff}
+.kd.s{background:#f4f1ea;border:3px dashed #bdb5a4}
+.kd b{display:block;margin-bottom:2px}
+.kd.warn{grid-column:1/-1;background:var(--red-bg);border:3px solid #eab3a6}
+.pair.mem2{margin:14px 0}
+.mcard{background:#fff;border:3px solid var(--line);border-radius:16px;padding:14px 16px;text-align:center}
+.mcard.sh{border-color:#ffd27a}.mcard.lg{border-color:#a8e6a3}
+.mcard h4{margin:4px 0 6px;font-size:20px}
+.mcard .emoji{font-size:44px}
+.mcard .em{font-weight:700;color:var(--dim);font-size:15px}
+.mcard p{margin:6px 0}
+.mcard ul{font-size:16px}
+
+/* 追加 図 */
+.costcalc{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.cc-box{background:#fff;border:1.5px solid #b9b2a3;border-radius:8px;padding:10px 14px;text-align:center;font-weight:700}
+.cc-box small{display:block;font-weight:400;color:var(--dim)}
+.cc-box.key{border:2px solid var(--blue);background:var(--blue-bg)}
+.cc-op{font-size:26px;font-weight:700;color:var(--dim)}
+.decide{max-width:760px;margin:0 auto}
+.dq{background:#fff;border:2px solid var(--blue);border-radius:10px;padding:12px;text-align:center;font-size:18px}
+.dbr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.dyes,.dno{border-radius:10px;padding:12px 14px;border:2px solid}
+.dyes{background:var(--green-bg);border-color:#a8e6a3}
+.dno{background:#fff7e6;border-color:#ffd27a}
+.dyes small,.dno small{display:block;color:var(--dim);margin-top:4px}
+.fail .fcard{background:#fff;border:2px solid #eab3a6;border-radius:12px;padding:14px;text-align:center}
+.fail .fcard h4{margin:4px 0 6px}
+.fail .emoji{font-size:40px}
+.fail .ex{font-size:15px;color:var(--dim)}
+.compact{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.chist{display:grid;gap:8px}
+.cl{font-weight:700;color:var(--dim);font-size:14px}
+.ci{background:#fff;border:1.5px solid #b9b2a3;border-radius:7px;padding:8px 10px;font-size:15px}
+.ci.keep{border:2px solid var(--blue);background:var(--blue-bg);font-weight:700}
+.ci.squeeze{border-style:dashed;color:#555}
+.ci.sum{background:#f4f1ea;border-style:dashed}
+.carw{text-align:center;font-size:13px;color:var(--dim);font-weight:700}
+.carw b{display:block;font-size:26px;color:#555}
+.legend2{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.lk{color:var(--blue);font-weight:700}.ls{color:var(--dim)}
+.over .ocard{background:#fff;border-radius:12px;padding:12px 14px;border:2px solid}
+.over .good{border-color:#a8e6a3}.over .bad{border-color:#eab3a6}
+.over .tg{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font-size:14px;margin-bottom:8px}
+.over .good .tg{background:var(--green)}.over .bad .tg{background:var(--red)}
+.bub{border-radius:10px;padding:8px 12px;margin:6px 0;font-size:15px}
+.bub.s{background:#f4f1ea}.bub.a{background:var(--blue-bg)}
+.bub small{display:block;color:var(--red);font-weight:700}
+.bub u{text-decoration:none;background:#fff3b0}
+.res-t{margin:8px 0 0;font-weight:700}
+
+/* セルフチェック */
+.check{background:#fff;border:4px solid var(--blue);border-radius:22px;padding:20px 24px;margin:0 0 28px}
+.check>h2{margin:0 0 4px;font-size:clamp(21px,2.6vw,28px)}
+.check>.lead{margin:0 0 12px;color:var(--dim);font-size:15px}
+.ck-group h3{font-size:18px;margin:18px 0 6px;color:var(--blue)}
+.ck-group .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-right:8px;font-weight:400}
+details.ans{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--paper)}
+details.ans>summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::after{content:"答えを見る ▾";margin-left:auto;flex:none;font-weight:400;font-size:13px;color:var(--blue)}
+details.ans[open]>summary::after{content:"閉じる ▴"}
+details.ans .qn{color:var(--blue);flex:none}
+details.ans p{margin:0;padding:2px 14px 12px;background:var(--green-bg);border-radius:0 0 10px 10px;padding-top:10px}
+
+/* フッター */
+.fnav{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+.fnav a{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--blue);font-weight:700;text-decoration:none}
+.fnav a:hover{background:var(--blue-bg)}
+.next .nt{flex:1 1 100%}
+.next .nt small{display:block;color:var(--dim)}
+
+@media (max-width:760px){
+  .keepdrop,.dbr{grid-template-columns:1fr}
+  .compact{grid-template-columns:1fr}
+  .carw b{transform:rotate(90deg);display:inline-block}
+  .tbl td:first-child,.tbl th:first-child{white-space:normal;width:38%;font-size:14px;word-break:break-all}
+  .tbl th,.tbl td{padding:8px 8px}
+  .check{padding:14px 12px}
+  details.ans>summary{flex-wrap:wrap}
+  details.ans>summary::after{margin-left:0;flex:1 1 100%}
+}
+
+/* 2日目 追加 */
+.orch{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.4fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.kids{display:grid;gap:8px}
+.oarw{color:var(--dim);font-size:14px;text-align:center;font-weight:700;white-space:nowrap}
+.oarw b{display:block;font-size:24px;line-height:1;color:#555}
+.ctxcmp .winrow .slot{font-size:14px;padding:10px 2px}
+.slot.full{background:var(--red-bg);border:2px solid #eab3a6}
+.slot.sum{background:var(--green-bg);border:2px solid #a8e6a3}
+.srcs{margin:8px 0 0;padding-left:1.3em;font-size:15px}
+.srcs li{margin:4px 0;word-break:break-all}
+@media (max-width:760px){
+  .orch{grid-template-columns:1fr}
+  .oarw b{transform:rotate(90deg);display:inline-block}
+  .kids{grid-template-columns:repeat(3,1fr);gap:6px}
+  .kids .node{padding:10px 4px;font-size:14px}
+}
+
+/* 「読んだ」の記録 */
+.readbox{margin-top:28px;background:var(--paper);border:3px solid var(--blue);border-radius:18px;padding:18px 18px 14px;text-align:center}
+.readbox .rb-t{margin:0 0 10px;font-weight:700;font-size:clamp(16px,1.9vw,19px)}
+.read-toggle{display:inline-block;max-width:100%;font:inherit;font-size:clamp(16px,2vw,20px);font-weight:700;line-height:1.5;padding:12px 22px;border-radius:14px;cursor:pointer;background:var(--blue);border:3px solid var(--blue);color:#fff}
+.read-toggle:hover{filter:brightness(1.06)}
+.read-toggle[aria-pressed="true"]{background:var(--green-bg);border-color:#9fd39a;color:#2e7d32}
+.read-toggle:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.readbox .rb-n{margin:10px 0 0;color:var(--dim);font-size:13px}
+.readbox .rb-back{display:inline-block;margin-top:6px;color:var(--blue);font-weight:700}
+
+/* サブトピック見出しタグ */
+.subtag{display:inline-block;margin:0 0 8px;padding:3px 11px;border-radius:999px;background:var(--blue-bg);color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.02em}
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cmpbox{background:#fff;border:1.5px solid #b9b2a3;border-radius:10px;padding:14px 14px;text-align:left}
+.cmpbox.bad{border-color:#eab3a6;background:#fff8f6}
+.cmpbox.good{border-color:#9fd39a;background:#f6fbf5}
+.cmpbox h4{margin:0 0 6px;font-size:16px}
+.cmpbox ul{margin:0;padding-left:1.3em;font-size:15px}
+.cmpbox li{margin:4px 0}
+@media (max-width:760px){.cmp2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- [必須1] ヘッダー -->
+<header>
+  <p class="topnav"><a href="index.html">← レッスン一覧</a></p>
+  <p class="eyebrow">2026-12-18（金）· 10分レッスン · 1 / 21 トピック「前提」</p>
+  <h1>AI と一緒に開発するとき、<br class="m-only-i">エンジニアの役割はどう変わり、なぜ仕組みを知るのか</h1>
+  <p class="sub">AI の知識がなくても読めます · 上の部分だけで約5分、くわしい部分まで読むと約10分</p>
+  <div class="rm" id="roadmap">
+    <p class="rm-h">📍 対応するロードマップ</p>
+    <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai</a>
+    <ul>
+      <li>1 / 21　トピック：前提 ＞ エンジニアの役割の変化<span class="rid">s01-1</span></li>
+      <li>1 / 21　トピック：前提 ＞ 仕組み理解の必要性<span class="rid">s01-2</span></li>
+    </ul>
+    <small>ロードマップのページは Google ログインが必要です。この2つのサブトピックを、このページだけで読み切れるようにまとめています。</small>
+  </div>
+</header>
+
+<!-- [必須2] 3行まとめ -->
+<section class="concl" aria-labelledby="concl-h">
+  <h2 id="concl-h">3行でいうと</h2>
+  <ol>
+    <li>AI を使った開発では、エンジニアの重心は「自分で書く人」から「AI に何を任せ、どこを確かめるかを決める設計者・レビュアー」へ移る。</li>
+    <li>速く書く力以上に、仕事を小さく分ける力、AI の答えを正しく評価して次の指示へ直す力、そして最終品質への責任が問われる。</li>
+    <li>AI を中身不明の「魔法の箱」のまま使うと危ない。仕組みを知ることで「任せてよい所・必ず確かめる所」の判断軸が生まれ、この先の学びの土台になる。</li>
+  </ol>
+</section>
+
+<!-- [必須3] 前提知識なしで読める全体像（eli5 パート） -->
+<section class="block">
+  <p class="subtag">1. 前提 ＞ エンジニアの役割の変化</p>
+  <h2><span class="n">1</span>エンジニアの立ち位置が「書く人」から「監督する人」へ</h2>
+  <div class="steps">
+    <div class="card"><div class="emoji">🧩</div><p>① 仕事を<br>小さく分ける</p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">🤖</div><p>② AI に<br>下書きを任せる</p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">🔍</div><p>③ 人の目で<br>確かめる</p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">🔁</div><p>④ 次の指示に<br>反映する</p></div>
+  </div>
+  <p class="note">料理にたとえると、1人で全部の具材を刻んで焼く「料理人」から、段取りを組んで味見をし、出し方を決める「料理長」に近づきます。手を動かす速さより、<b>段取り・味見・最後の責任</b>が仕事の真ん中になります。</p>
+</section>
+
+<div class="two">
+  <section class="block panel">
+    <p class="subtag">1. 前提 ＞ エンジニアの役割の変化</p>
+    <div class="emoji">⚖️</div>
+    <p class="t">2　「書く速さ」より問われる3つの力</p>
+    <p>① AI が扱いやすい大きさに<b>仕事を分ける力</b><br>② 出てきたコードを<b>そのまま使ってよいか見極める目</b><br>③ 評価を<b>次の指示に反映し、最終品質に責任を持つ姿勢</b></p>
+  </section>
+
+  <section class="block panel green">
+    <p class="subtag">1. 前提 ＞ 仕組み理解の必要性</p>
+    <div class="emoji">📦</div>
+    <p class="t">3　「魔法の箱」のまま使う危うさ</p>
+    <p>中身を知らずに使うと、<br><b>どこまで信じてよいか・どこで間違えやすいか</b>が<br>自分で判断できず、危ない誤りを見逃しやすい 💥</p>
+  </section>
+</div>
+
+<section class="block">
+  <p class="subtag">1. 前提 ＞ 仕組み理解の必要性</p>
+  <h2><span class="n">4</span>仕組みを知ると「判断軸」ができ、この先の学びが活きる</h2>
+  <div class="keepdrop">
+    <div class="kd k"><b>🧠 仕組みを知る</b>AI（LLM）は「次に来そうな言葉」を確率でつないで文章を作る。だから、事実と違うのにそれらしい文章（ハルシネーション）が出ることがある。</div>
+    <div class="kd k"><b>🧭 判断軸ができる</b>原理が分かれば、「ここは AI に任せてよい」「ここは必ず自分の目や公式情報・テストで確かめる」と線引きできる。</div>
+    <div class="kd k"><b>🗺️ 今後の学びの土台に</b>これから学ぶプロンプト設計・メモリ・テストなどの工夫も、丸暗記ではなく「なぜ必要か」が分かったうえで実務で使い分けられる。</div>
+  </div>
+</section>
+
+<!-- [必須4] もう一歩くわしく -->
+<details class="more" id="more">
+  <summary>もう一歩くわしく（図と用語表）<small>開いて読む · 約5分</small></summary>
+  <div class="deep">
+
+    <section>
+      <p class="k">1 · 1. 前提 ＞ エンジニアの役割の変化</p>
+      <h3>「実装者」から「設計者・レビュアー」への重心移動</h3>
+      <p>これまでエンジニアの仕事の大きな割合を占めていたのは、仕様をもとに自分でコードを書き上げる「実装」でした。AI を使って開発を進める <span class="term">AI駆動開発（AIDD）</span> では、コードの下書きや調査を AI がとても速くこなせるため、人間の役割の重心が<b>「何を作るか設計し、AI にどう任せ、出てきたものをどう検証するか」</b>へ移っていきます。</p>
+      <p>ここで大切になるのは、コードを書くスピードそのものよりも、次の3つです。</p>
+      <ul>
+        <li><b>タスクを適切な単位に分ける力</b>：大きくてあいまいな依頼をそのまま渡すと AI の出力はぶれやすくなります。AI が迷わず取り組める小さな単位に分け、前提やゴールを言語化します。</li>
+        <li><b>出力を見極めて次の指示に反映する力</b>：AI が生成したコードは一見きれいに見えても、仕様の抜けや思い込みが混ざることがあります。「どこが合っていて、どこが足りないか」を正しく評価し、次の指示にフィードバックして精度を上げていきます。</li>
+        <li><b>最終的な品質への責任を持つ姿勢</b>：AI は責任を取ってくれません。本番に出すコードや設計が安全で正しいかを最後に判断し、責任を持つのはエンジニア自身です。</li>
+      </ul>
+
+      <figure>
+        <div class="orch">
+          <div class="node key">エンジニア<small>設計・タスク分解</small></div>
+          <div class="oarw"><b>→</b>任せる</div>
+          <div class="kids">
+            <div class="node">AI の下書き<small>コード・調査・案</small></div>
+          </div>
+          <div class="oarw"><b>→</b>検証・評価</div>
+          <div class="node key">エンジニア<small>採用判断・次の指示・責任</small></div>
+        </div>
+        <figcaption><span class="fign">Fig. 1</span>AI駆動開発での仕事の流れ。AI に丸投げするのではなく、人が「分ける → 任せる → 確かめる → 次の指示に活かす」の輪を回し、最終品質に責任を持つ。</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <p class="k">2 · 1. 前提 ＞ 仕組み理解の必要性</p>
+      <h3>ブラックボックスのまま使う問題点と、仕組みから生まれる判断軸</h3>
+      <p>AI の中身をまったく知らずに「質問すれば答えが出る魔法の箱（<span class="term">ブラックボックス</span>）」として使い続けると、2つの問題が起きます。1つは、<b>出力がどこまで信頼できるか自分で判断できないこと</b>。もう1つは、<b>どんな条件で間違えやすいか見当がつかず、対策を立てられないこと</b>です。</p>
+      <p>現代の生成 AI の中心である <span class="term">LLM（大規模言語モデル）</span> は、辞書やデータベースを検索して「唯一の正解」を引っ張ってくる仕組みではなく、大量の文章から学んだパターンをもとに<b>「次に来そうな言葉」を確率でつないで文章を作る</b>仕組みです。そのため、知らないことや曖昧な前提に対して、事実とは違うのにいかにも正しそうな文章を作ってしまう <span class="term">ハルシネーション</span> が起こりえます。</p>
+      <p>こうした仕組みを知っておくと、実務で使える<b>判断軸</b>が手に入ります。</p>
+
+      <figure>
+        <div class="cmp2">
+          <div class="cmpbox bad">
+            <h4>❌ ブラックボックスのまま使う</h4>
+            <ul>
+              <li>それらしい答えをそのまま信じてしまう</li>
+              <li>どこが間違えやすいか予想できない</li>
+              <li>外れたときに「運が悪かった」で終わり、直し方が分からない</li>
+            </ul>
+          </div>
+          <div class="cmpbox good">
+            <h4>✅ 仕組みを知って使う（判断軸あり）</h4>
+            <ul>
+              <li><b>任せてよい領域</b>：たたき台づくり、要約、候補の洗い出し</li>
+              <li><b>必ず検証する領域</b>：正確な数値・最新仕様・セキュリティや本番影響</li>
+              <li>外れたときに「前提が足りなかった」「根拠を渡そう」と打ち手を選べる</li>
+            </ul>
+          </div>
+        </div>
+        <figcaption><span class="fign">Fig. 2</span>仕組みを知る前と後の違い。仕組みの理解は「全部を疑う」ためではなく、「安心して任せられる場所」と「必ず確かめる場所」を切り分けるために使う。</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <p class="k">3 · これからの学習へのつながり</p>
+      <h3>この判断軸が、ロードマップ 2〜21 の土台になる</h3>
+      <p>このロードマップの 2 章以降では、LLM の仕組み（トピック 2）、プロンプト設計（トピック 3〜4）、コンテキストやメモリ管理（トピック 16）、テスト・評価（トピック 18）など、実務で使う具体的なテクニックを順に学んでいきます。</p>
+      <p>「仕組みを知って、信頼できる範囲と検証すべき範囲を見極める」という判断軸を最初に持っておくと、これらのテクニックを<b>「なぜこの工夫が必要なのか」</b>と結びつけて理解できます。その結果、手順を丸暗記するのではなく、自分の現場（仕様の整理、レビュー、設計検討など）に合わせて適切に使い分けられるようになります。</p>
+    </section>
+
+    <section>
+      <p class="k">4 · 用語表</p>
+      <h3>今日出てきた言葉</h3>
+      <table class="tbl">
+        <thead><tr><th>言葉</th><th>かんたんな意味</th></tr></thead>
+        <tbody>
+          <tr><td>AI駆動開発（AIDD）</td><td>AI を開発の相棒として組み込み、設計・実装・調査・レビューなどを AI と協働して進める開発スタイル。</td></tr>
+          <tr><td>タスク分解</td><td>大きな仕事を、AI が迷わず進められ、人も検証しやすい小さな単位に切り分けること。</td></tr>
+          <tr><td>ブラックボックス</td><td>中身の仕組みが分からないまま、入力と出力だけで扱う状態のこと。</td></tr>
+          <tr><td>LLM（大規模言語モデル）</td><td>大量の文章データから言葉のつながりを学び、次に来そうな言葉を選んで文章やコードを生成する AI モデル。</td></tr>
+          <tr><td>ハルシネーション</td><td>AI が事実とは異なる内容を、いかにも正しそうな表現で作ってしまう現象。</td></tr>
+          <tr><td>検証（レビュー・評価）</td><td>AI の出力が仕様や事実に合っているか、安全に使えるかを人の目・公式資料・テストなどで確かめること。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <p class="k">5 · 出典</p>
+      <h3>このページのもとにした資料</h3>
+      <ul class="srcs">
+        <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Anthropic「Building effective AI agents」</a>（タスクの分解、出力の評価とフィードバック、シンプルな構成から検証を重ねる設計指針）</li>
+        <li><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations" target="_blank" rel="noopener">Anthropic Claude Docs「Reduce hallucinations」</a>（ハルシネーションが起きる背景と、根拠の提示・検証による抑え方）</li>
+        <li><a href="https://platform.openai.com/api/docs/guides/evaluation-best-practices" target="_blank" rel="noopener">OpenAI Platform Docs「Evaluation best practices」</a>（AI の出力を感覚ではなく基準と検証で評価し、改善ループを回す考え方）</li>
+      </ul>
+    </section>
+
+  </div>
+</details>
+
+<!-- [必須5] セルフチェック -->
+<section class="check" id="selfcheck">
+  <h2>✅ セルフチェック</h2>
+  <p class="lead">ロードマップの2つのサブトピックそれぞれの確認問題です。まず頭の中で答えてから、開いて確かめましょう。答えはすべて、このページの中にあります。</p>
+
+  <div class="ck-group">
+    <h3>1. 前提 ＞ エンジニアの役割の変化<span class="rid">s01-1</span></h3>
+    <details class="ans"><summary><span class="qn">Q1</span>これまでの「実装者」としての役割と、AI駆動開発（AIDD）時代に求められる役割はどう違いますか。</summary><p>これまでは自分でコードを書き上げる「実装者」が中心でしたが、AI駆動開発では、AI に何を任せてどこを確かめるかを決める「設計者・レビュアー・監督者」へ重心が移ります。</p></details>
+    <details class="ans"><summary><span class="qn">Q2</span>「AI に何を任せ、何を検証するか」を判断する力が、なぜ大切になるのですか。</summary><p>AI はコードや文章を速く作れますが、仕様に完全に合っているかや本番で安全かまでは保証しないためです。AI が扱いやすい単位に仕事を分け、出てきた結果をそのまま使ってよいか見極め、最終的な品質に責任を持つのはエンジニアだからです。</p></details>
+    <details class="ans"><summary><span class="qn">Q3</span>コードを速く書く力以上に、これから何が問われるようになりますか。</summary><p>AI の出力を正しく評価し、足りない点や誤りを見つけて次の指示に反映する力（改善ループを回す力）です。あわせて、タスクを適切に分解する力や、最終品質に責任を持つ姿勢が問われます。</p></details>
+  </div>
+
+  <div class="ck-group">
+    <h3>1. 前提 ＞ 仕組み理解の必要性<span class="rid">s01-2</span></h3>
+    <details class="ans"><summary><span class="qn">Q1</span>AI をブラックボックス（中身が分からない箱）のまま使うと、どんな問題がありますか。</summary><p>出力がどこまで信頼できるか、どんな場面で間違えやすいかを自分で判断できません。もっともらしい誤りを見逃してそのまま使ってしまったり、うまくいかない原因が分からず改善できなかったりします。</p></details>
+    <details class="ans"><summary><span class="qn">Q2</span>AI の仕組みを理解すると、どんな判断軸が持てるようになりますか。</summary><p>LLM が言葉を確率でつないで文章を作り、ハルシネーション（事実と違うもっともらしい出力）が起きうるといった原理を知ることで、「ここは AI に任せてよい」「ここは必ず自分の目や公式情報・テストで検証すべき」という線引きの判断軸を持てるようになります。</p></details>
+    <details class="ans"><summary><span class="qn">Q3</span>その判断軸は、これからの学習にどう活きますか。</summary><p>この先で学ぶプロンプト設計・コンテキスト管理・テストや評価などの具体的な手法を、ただの暗記ではなく「AI のどの特性や弱点を補うためのものか」と結びつけて理解でき、実務の場面に合わせて使い分ける土台になります。</p></details>
+  </div>
+</section>
+
+<!-- [必須6] 今日の問い -->
+<section class="try" id="try">
+  <h2>🙋 今日の問い：sdpf-spec で試してみよう</h2>
+  <ol>
+    <li>sdpf-spec の質問の仕組みで、最近気になっている仕様を1つ選びます。</li>
+    <li><b>「この仕様について、ドキュメントに明記されている事実（該当箇所つき）と、書かれておらず推測や確認が必要な部分を分けて教えて」</b>と聞いてみます。</li>
+    <li>返ってきた答えを見て、「AI に任せてそのまま使えそうな整理」と「自分の目や関係者に確かめるべき点」の境目を眺めてみます。</li>
+  </ol>
+  <div class="res">
+    <div class="ok"><b>「事実」と「推測・未記載」がきれいに分かれた</b><p>「どこを信頼し、どこを検証するか」の線引きがうまく働いています。AI をレビュアー目線で使う感覚がつかめます。</p></div>
+    <div class="ng"><b>推測が事実のように混ざっていた</b><p>まさにハルシネーションや思い込みが起きやすい場面です。「根拠となるファイル名や見出しを必ず添えて」と条件を足して、違いを比べてみましょう。</p></div>
+  </div>
+  <p class="hint">※ 仕様理解と「任せる／確かめる」の感覚をつかむための小さな実験です。実装やチケット作業は行いません。</p>
+</section>
+
+<!-- [必須] 「読んだ」の記録（フッターの前。data-lesson-id はこのレッスンの日付） -->
+<section class="readbox" id="readbox" aria-label="読んだ記録">
+  <p class="rb-t">このレッスンを読み終えたら</p>
+  <button type="button" class="read-toggle" data-lesson-id="2026-12-18" aria-pressed="false">☐ このレッスンを読んだことにする</button>
+  <p class="rb-n">※「読んだ」の記録はこのブラウザに保存されます（PCとスマホでは別になります）。一覧にも反映されます。</p>
+  <a class="rb-back" href="index.html">📚 レッスン一覧へ戻る</a>
+</section>
+
+<!-- [必須7] フッター -->
+<div class="next">
+  <div class="nt"><b>次回</b>　2. LLM ＞ LLMの定義・主要なLLMの例<small>「LLM とはそもそも何者か、代表的なモデルをどんな軸で見比べるか」</small></div>
+</div>
+<nav class="fnav" aria-label="フッター">
+  <a href="index.html">📚 レッスン一覧</a>
+  <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">🗺️ ロードマップ</a>
+</nav>
+
+</main>
+<script>
+/* 「読んだ」の記録（lessons/index.html と同じ localStorage キー） */
+(function(){
+  var KEY='ai_lessons_read_v1';
+  var btn=document.querySelector('.read-toggle[data-lesson-id]');
+  if(!btn)return;
+  var id=btn.getAttribute('data-lesson-id');
+  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'{}');return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}catch(e){return {};}}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  function render(){
+    var r=load()[id]===true;
+    btn.setAttribute('aria-pressed',r?'true':'false');
+    btn.textContent=r?'✓ 読んだ（クリックで未読に戻す）':'☐ このレッスンを読んだことにする';
+  }
+  btn.addEventListener('click',function(){
+    var st=load();
+    if(st[id]===true){delete st[id];}else{st[id]=true;}
+    save(st);render();
+  });
+  window.addEventListener('pageshow',render);
+  window.addEventListener('storage',function(e){if(!e.key||e.key===KEY)render();});
+  render();
+})();
+</script>
+</body>
+</html>

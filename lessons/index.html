@@ -67,8 +67,8 @@ ul.list li.litem.is-read .t{color:#5d6b80}
 <h2 id="map">ロードマップ順（1〜21トピック）</h2>
 <p class="note">トピック名を押すと、そのサブトピックが開きます。青くなっているサブトピックを押すと、そのレッスンが開きます。各サブトピックには、ロードマップ上でセルフチェックが3問ずつあります。</p>
 <div class="prog">
-  <div class="prow"><span>公開済みサブトピック：<b>7</b> / 95</span><span class="pread">読んだレッスン：<b id="readCount">0</b> / <span id="lessonTotal">3</span>本</span></div>
-  <div class="bar" aria-hidden="true"><i style="width:7.4%"></i></div>
+  <div class="prow"><span>公開済みサブトピック：<b>9</b> / 95</span><span class="pread">読んだレッスン：<b id="readCount">0</b> / <span id="lessonTotal">3</span>本</span></div>
+  <div class="bar" aria-hidden="true"><i style="width:9.5%"></i></div>
   <p class="pnote">※「読んだ」の記録はこのブラウザに保存されます（PCとスマホでは別になります）</p>
 </div>
 <div class="legend"><span>バッジは「レッスンが公開されているか」を表します：</span><span><span class="bd all">公開 n/n</span> 全部公開済み</span><span><span class="bd part">一部公開 k/n</span> 一部だけ公開</span><span><span class="bd todo">未公開</span> まだなし</span></div>
@@ -77,10 +77,10 @@ ul.list li.litem.is-read .t{color:#5d6b80}
 <!--TOPIC: 各サブトピックは SUB:sNN-n と /SUB:sNN-n のコメントで囲まれている。レッスンを公開したら、対応する SUB の中身をリンクに差し替える-->
     <li class="tp" id="s01">
       <details open>
-        <summary><span class="tn">1.</span><span class="tt">前提</span><span class="bd todo">未公開</span></summary>
+        <summary><span class="tn">1.</span><span class="tt">前提</span><span class="bd all">公開 2/2</span></summary>
         <ol class="subs">
-        <!--SUB:s01-1--><li><span class="sub next"><span class="sn">1.</span><span class="st">エンジニアの役割の変化</span><span class="sb nx">次はここ</span></span></li><!--/SUB:s01-1-->
-        <!--SUB:s01-2--><li><span class="sub"><span class="sn">2.</span><span class="st">仕組み理解の必要性</span><span class="sb no">未公開</span></span></li><!--/SUB:s01-2-->
+        <!--SUB:s01-1--><li class="pubrow" data-lesson="2026-12-18"><a class="sub done" href="2026-12-18.html"><span class="sn">1.</span><span class="st">エンジニアの役割の変化</span><span class="sb ok">公開 12/18</span></a><span class="rctl"><span class="rp unread" data-read-for="2026-12-18">未読</span><button type="button" class="read-btn" data-lesson-id="2026-12-18" aria-pressed="false">☐ 読んだにする</button></span></li><!--/SUB:s01-1-->
+        <!--SUB:s01-2--><li class="pubrow" data-lesson="2026-12-18"><a class="sub done" href="2026-12-18.html"><span class="sn">2.</span><span class="st">仕組み理解の必要性</span><span class="sb ok">公開 12/18</span></a><span class="rctl"><span class="rp unread" data-read-for="2026-12-18">未読</span><button type="button" class="read-btn" data-lesson-id="2026-12-18" aria-pressed="false">☐ 読んだにする</button></span></li><!--/SUB:s01-2-->
         </ol>
       </details>
     </li>
@@ -88,7 +88,7 @@ ul.list li.litem.is-read .t{color:#5d6b80}
       <details open>
         <summary><span class="tn">2.</span><span class="tt">LLM</span><span class="bd part">一部公開 1/8</span></summary>
         <ol class="subs">
-        <!--SUB:s02-1--><li><span class="sub"><span class="sn">1.</span><span class="st">LLMの定義</span><span class="sb no">未公開</span></span></li><!--/SUB:s02-1-->
+        <!--SUB:s02-1--><li><span class="sub next"><span class="sn">1.</span><span class="st">LLMの定義</span><span class="sb nx">次はここ</span></span></li><!--/SUB:s02-1-->
         <!--SUB:s02-2--><li><span class="sub"><span class="sn">2.</span><span class="st">主要なLLMの例</span><span class="sb no">未公開</span></span></li><!--/SUB:s02-2-->
         <!--SUB:s02-3--><li><span class="sub"><span class="sn">3.</span><span class="st">開発での使われ方</span><span class="sb no">未公開</span></span></li><!--/SUB:s02-3-->
         <!--SUB:s02-4--><li class="pubrow" data-lesson="2026-12-15"><a class="sub done" href="2026-12-15.html"><span class="sn">4.</span><span class="st">トークンとコンテキスト</span><span class="sb ok">公開 12/15</span></a><span class="rctl"><span class="rp unread" data-read-for="2026-12-15">未読</span><button type="button" class="read-btn" data-lesson-id="2026-12-15" aria-pressed="false">☐ 読んだにする</button></span></li><!--/SUB:s02-4-->
@@ -322,6 +322,7 @@ ul.list li.litem.is-read .t{color:#5d6b80}
 <h2 id="recent">最近のレッスン（新しい順）</h2>
 <ul class="list" id="list">
 <!--LIST: 新しい順。先頭に1行追加する-->
+<li class="litem" data-lesson="2026-12-18"><a href="2026-12-18.html"><b>2026-12-18（金）</b><span class="t">AI と一緒に開発するとき、エンジニアの役割はどう変わり、なぜ仕組みを知るのか</span><span class="r">ロードマップ：1. 前提 ＞ エンジニアの役割の変化・仕組み理解の必要性</span></a><div class="lstat"><span class="rp unread" data-read-for="2026-12-18">未読</span><button type="button" class="read-btn" data-lesson-id="2026-12-18" aria-pressed="false">☐ 読んだにする</button></div></li>
 <li class="litem" data-lesson="2026-12-17"><a href="2026-12-17.html"><b>2026-12-17（木）</b><span class="t">複数の AI を同時に動かすとき、どう分けて、どうぶつからないようにするか</span><span class="r">ロードマップ：17. サブエージェント ＞ オーケストレーション設計・並列実行時の作業分離</span></a><div class="lstat"><span class="rp unread" data-read-for="2026-12-17">未読</span><button type="button" class="read-btn" data-lesson-id="2026-12-17" aria-pressed="false">☐ 読んだにする</button></div></li>
 <li class="litem" data-lesson="2026-12-16"><a href="2026-12-16.html"><b>2026-12-16（水）</b><span class="t">仕事を「子エージェント」に分けると、なぜ大きな仕事を扱えるのか</span><span class="r">ロードマップ：17. サブエージェント ＞ サブエージェント構造・コンテキストの分離</span></a><div class="lstat"><span class="rp unread" data-read-for="2026-12-16">未読</span><button type="button" class="read-btn" data-lesson-id="2026-12-16" aria-pressed="false">☐ 読んだにする</button></div></li>
 <li class="litem" data-lesson="2026-12-15"><a href="2026-12-15.html"><b>2026-12-15（火）</b><span class="t">AI はなぜ「忘れる」のか——そして、どう覚えさせるのか</span><span class="r">ロードマップ：2. LLM ＞ トークンとコンテキスト／16. メモリ ＞ 短期/長期メモリ・コンテキスト圧縮</span></a><div class="lstat"><span class="rp unread" data-read-for="2026-12-15">未読</span><button type="button" class="read-btn" data-lesson-id="2026-12-15" aria-pressed="false">☐ 読んだにする</button></div></li>
