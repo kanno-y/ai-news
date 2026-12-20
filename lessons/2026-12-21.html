@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM とは何者か——代表的なモデルをどんな軸で見比べるか（2026-12-21）</title>
+<style>
+:root{
+  --bg:#fbf7ee; --paper:#fffdf8; --ink:#2b2b2b; --dim:#6b6b6b; --line:#d9d2c3;
+  --blue:#2f6fd6; --blue-bg:#e6effc; --orange:#f2b13c; --green:#5fb45a; --green-bg:#eef8ec; --red:#c4472f; --red-bg:#fbeae5;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans CJK JP","Noto Sans JP","Meiryo",sans-serif;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --mono:"Noto Sans Mono CJK JP","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:17px}
+main{max-width:1120px;margin:0 auto;padding:36px 28px 64px}
+img,svg{max-width:100%}
+.eyebrow{margin:0;color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.04em}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.3;margin:6px 0 8px}
+.sub{margin:0 0 24px;font-size:clamp(17px,2vw,21px);color:#4a4a4a}
+
+/* 3行まとめ */
+.concl{background:var(--paper);border:3px solid var(--blue);border-radius:20px;padding:18px 24px 18px 20px;margin:0 0 36px}
+.concl h2{margin:0 0 8px;font-size:18px;color:var(--blue)}
+.concl ol{margin:0;padding-left:1.6em}
+.concl li{font-size:clamp(17px,2vw,21px);font-weight:700;margin:4px 0}
+
+/* eli5 ブロック */
+.block{margin:0 0 30px}
+.block h2{font-size:clamp(21px,2.6vw,28px);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.block h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--orange);color:#fff;font-size:.8em;flex:none}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
+.card{background:#fff;border:4px solid #ffd27a;border-radius:22px;padding:18px 10px;text-align:center;min-width:0}
+.emoji{font-size:clamp(44px,5.5vw,64px);line-height:1.1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",var(--font)}
+.card p{font-size:clamp(15px,1.7vw,19px);font-weight:700;margin:8px 0 0;line-height:1.45}
+.card small{display:block;font-weight:400;color:var(--dim);font-size:14px;margin-top:4px;line-height:1.4}
+.arw{align-self:center;font-size:28px;color:#c79a3a;font-weight:700}
+.note{margin:12px 0 0;font-size:clamp(16px,1.8vw,19px)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.panel{background:#fff;border:4px solid #9ad0ff;border-radius:22px;padding:20px 18px;text-align:center}
+.panel.green{border-color:#a8e6a3}
+.panel.orange{border-color:#ffd27a}
+.panel .emoji{font-size:clamp(42px,4.8vw,56px)}
+.panel .t{font-size:clamp(18px,2.1vw,23px);font-weight:700;margin:6px 0 10px}
+.panel p{font-size:clamp(15px,1.7vw,18px);margin:8px 0 0}
+.panel ul{text-align:left;margin:8px auto 0;padding-left:1.3em;display:inline-block;font-size:clamp(15px,1.7vw,18px)}
+.panel li{margin:4px 0}
+
+.mcard{background:#fff;border:3px solid var(--line);border-radius:18px;padding:16px 14px;text-align:center}
+.mcard.c1{border-color:#f2b13c}.mcard.c2{border-color:#84c59b}.mcard.c3{border-color:#9ad0ff}.mcard.c4{border-color:#c6b2e8}
+.mcard .emoji{font-size:40px}
+.mcard h3{margin:6px 0 4px;font-size:19px}
+.mcard .em{font-size:13px;color:var(--dim);font-weight:700;margin:0 0 8px}
+.mcard p{margin:0;font-size:15px;text-align:left;line-height:1.55}
+
+.axes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.ax{background:#fff;border:2px solid #b7cdf2;border-radius:14px;padding:12px 10px;text-align:center}
+.ax b{display:block;color:var(--blue);font-size:17px;margin-bottom:4px}
+.ax span{font-size:14px;color:#444;line-height:1.45;display:block}
+
+/* サブトピック見出しタグ */
+.subtag{display:inline-block;margin:0 0 8px;padding:3px 11px;border-radius:999px;background:var(--blue-bg);color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.02em}
+
+/* もう一歩くわしく */
+details.more{margin:40px 0 36px;border:2px solid var(--line);border-radius:16px;background:var(--paper)}
+details.more>summary{cursor:pointer;list-style:none;padding:18px 22px;font-size:clamp(20px,2.4vw,26px);font-weight:700;display:flex;align-items:center;gap:12px;border-radius:14px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▶";font-size:.7em;color:var(--blue);transition:transform .2s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more>summary small{font-weight:400;font-size:.6em;color:var(--dim);margin-left:auto}
+.deep{padding:4px 26px 28px;border-top:1px solid var(--line)}
+.deep section{margin-top:32px}
+.deep .k{margin:0;color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.06em}
+.deep h3{font-family:var(--serif);font-size:clamp(20px,2.3vw,26px);margin:2px 0 12px;line-height:1.4}
+.deep h4{font-size:18px;margin:20px 0 8px}
+.deep p{margin:10px 0;max-width:46em}
+.deep figure{margin:14px 0;background:
+  radial-gradient(circle, #e3ddcf 1px, transparent 1px) 0 0/18px 18px, #f7f3ea;
+  border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
+.deep figcaption{font-size:15px;color:#444;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.fign{font-weight:700;margin-right:.6em;color:var(--dim)}
+.hint{font-size:14px;color:var(--dim)}
+
+/* 図：共通 */
+.node{background:#fff;border:1.5px solid #b9b2a3;border-radius:8px;padding:12px 10px;text-align:center;font-weight:700;box-shadow:0 4px 10px rgba(0,0,0,.04)}
+.node small{display:block;font-weight:500;color:var(--dim);font-size:.85em;margin-top:2px}
+.node.key{border:2px solid var(--blue);background:var(--blue-bg)}
+.node.ok{border:2px solid #9fd39a;background:var(--green-bg)}
+.node.warn{border:2px solid #eab3a6;background:var(--red-bg)}
+
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cmpbox{background:#fff;border:1.5px solid #b9b2a3;border-radius:10px;padding:14px 14px;text-align:left}
+.cmpbox.bad{border-color:#eab3a6;background:#fff8f6}
+.cmpbox.good{border-color:#9fd39a;background:#f6fbf5}
+.cmpbox h4{margin:0 0 6px;font-size:16px}
+.cmpbox ul{margin:0;padding-left:1.3em;font-size:15px}
+.cmpbox li{margin:4px 0}
+
+.chain{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1.6fr);gap:12px;align-items:center}
+.chain-arw{text-align:center;color:var(--blue);font-weight:700;font-size:14px;white-space:nowrap}
+.chain-arw b{display:block;font-size:24px;line-height:1}
+.chain-list{display:grid;gap:8px}
+
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;background:#fff}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{background:#f1ece0}
+.tbl small{display:block;color:var(--dim)}
+
+/* ロードマップ表示 */
+.rm{background:var(--blue-bg);border:2px solid #b7cdf2;border-radius:14px;padding:12px 16px;margin:0 0 22px;font-size:16px}
+.rm .rm-h{font-weight:700;color:var(--blue);margin:0 0 4px;font-size:15px}
+.rm a{color:var(--blue);font-weight:700;word-break:break-all}
+.rm ul{margin:6px 0 0;padding-left:1.3em}
+.rm li{margin:2px 0}
+.rm .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:6px}
+.rm small{display:block;color:var(--dim);margin-top:6px;font-size:13px}
+.topnav{font-size:14px;margin:0 0 10px}
+.topnav a{color:var(--blue)}
+
+/* セルフチェック */
+.check{background:#fff;border:4px solid var(--blue);border-radius:22px;padding:20px 24px;margin:0 0 28px}
+.check>h2{margin:0 0 4px;font-size:clamp(21px,2.6vw,28px)}
+.check>.lead{margin:0 0 12px;color:var(--dim);font-size:15px}
+.ck-group h3{font-size:18px;margin:18px 0 6px;color:var(--blue)}
+.ck-group .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:8px;font-weight:400}
+details.ans{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--paper)}
+details.ans>summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::after{content:"答えを見る ▾";margin-left:auto;flex:none;font-weight:400;font-size:13px;color:var(--blue)}
+details.ans[open]>summary::after{content:"閉じる ▴"}
+details.ans .qn{color:var(--blue);flex:none}
+details.ans p{margin:0;padding:10px 14px 12px;background:var(--green-bg);border-radius:0 0 10px 10px}
+
+/* 今日の問い */
+.try{background:#fff;border:4px solid var(--orange);border-radius:22px;padding:22px 24px;margin-top:8px}
+.try h2{margin:0 0 10px;font-size:clamp(21px,2.6vw,28px)}
+.try ol{margin:0 0 12px;padding-left:1.5em;font-size:clamp(16px,1.9vw,19px)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res div{border-radius:12px;padding:12px 14px;background:var(--bg)}
+.res b{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.res .ok b{background:var(--green)}
+.res .ng b{background:#d98a1f}
+.res p{margin:4px 0 0}
+
+/* 「読んだ」の記録 */
+.readbox{margin-top:28px;background:var(--paper);border:3px solid var(--blue);border-radius:18px;padding:18px 18px 14px;text-align:center}
+.readbox .rb-t{margin:0 0 10px;font-weight:700;font-size:clamp(16px,1.9vw,19px)}
+.read-toggle{display:inline-block;max-width:100%;font:inherit;font-size:clamp(16px,2vw,20px);font-weight:700;line-height:1.5;padding:12px 22px;border-radius:14px;cursor:pointer;background:var(--blue);border:3px solid var(--blue);color:#fff}
+.read-toggle:hover{filter:brightness(1.06)}
+.read-toggle[aria-pressed="true"]{background:var(--green-bg);border-color:#9fd39a;color:#2e7d32}
+.read-toggle:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.readbox .rb-n{margin:10px 0 0;color:var(--dim);font-size:13px}
+.readbox .rb-back{display:inline-block;margin-top:6px;color:var(--blue);font-weight:700}
+
+/* フッター */
+.next{margin-top:28px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.next b{color:var(--blue)}
+.next .nt{flex:1 1 100%}
+.next .nt small{display:block;color:var(--dim)}
+.fnav{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.fnav a{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--blue);font-weight:700;text-decoration:none}
+.fnav a:hover{background:var(--blue-bg)}
+
+.srcs{margin:8px 0 0;padding-left:1.3em;font-size:15px}
+.srcs li{margin:4px 0;word-break:break-all}
+.m-only-i{display:none}
+
+@media (max-width:760px){
+  main{padding:22px 14px 48px}
+  .concl{padding:14px 14px 14px 12px}
+  .steps{grid-template-columns:1fr 1fr;gap:10px}
+  .steps .arw{display:none}
+  .two,.four,.axes,.cmp2,.res{grid-template-columns:1fr}
+  .chain{grid-template-columns:1fr}
+  .chain-arw b{transform:rotate(90deg);display:inline-block}
+  .deep{padding:4px 12px 20px}
+  .deep figure{padding:12px 10px 8px}
+  details.more>summary{padding:14px}
+  details.more>summary small{display:none}
+  .tbl td:first-child,.tbl th:first-child{white-space:normal;width:30%;font-size:14px;word-break:break-all}
+  .tbl th,.tbl td{padding:8px 8px;font-size:14px}
+  .check{padding:14px 12px}
+  .try{padding:16px 14px}
+  details.ans>summary{flex-wrap:wrap}
+  details.ans>summary::after{margin-left:0;flex:1 1 100%}
+  .m-only-i{display:inline}
+}
+@media print{details.more{border:none}details.more>*{display:block}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- [必須1] ヘッダー -->
+<header>
+  <p class="topnav"><a href="index.html">← レッスン一覧</a></p>
+  <p class="eyebrow">2026-12-21（月）· 10分レッスン · 2 / 21 トピック「LLM」</p>
+  <h1>LLM とは何者か——<br class="m-only-i">代表的なモデルをどんな軸で見比べるか</h1>
+  <p class="sub">AI の知識がなくても読めます · 上の部分だけで約5分、くわしい部分まで読むと約10分</p>
+  <div class="rm" id="roadmap">
+    <p class="rm-h">📍 対応するロードマップ</p>
+    <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai</a>
+    <ul>
+      <li>2 / 21　トピック：LLM ＞ LLMの定義<span class="rid">s02-1</span></li>
+      <li>2 / 21　トピック：LLM ＞ 主要なLLMの例<span class="rid">s02-2</span></li>
+    </ul>
+    <small>ロードマップのページは Google ログインが必要です。この2つのサブトピックを、このページだけで読み切れるようにまとめています。</small>
+  </div>
+</header>
+
+<!-- [必須2] 3行まとめ -->
+<section class="concl" aria-labelledby="concl-h">
+  <h2 id="concl-h">3行でいうと</h2>
+  <ol>
+    <li>LLM（大規模言語モデル）は、膨大な文章を学んで「文脈の続き」を作る AI。1つのモデルで翻訳・要約・コード生成までこなす汎用性が特徴。</li>
+    <li>「大量の文章から続きを予測する」という成り立ちが、この先で学ぶトークン化・確率的な生成・知識カットオフの土台になる。</li>
+    <li>Claude・GPT・Gemini・オープンウェイト系の順位はすぐ入れ替わる。優劣を覚えるより、コンテキスト長・速さ・コスト・得意分野の4軸で見比べる。</li>
+  </ol>
+</section>
+
+<!-- [必須3] 前提知識なしで読める全体像（eli5） -->
+<section class="block" aria-labelledby="b1-h">
+  <p class="subtag">2. LLM ＞ LLMの定義</p>
+  <h2 id="b1-h"><span class="n">1</span>LLM は「大量の文章から続きを作る」万能モデル</h2>
+  <div class="two">
+    <div class="panel">
+      <div class="emoji">🔧</div>
+      <div class="t">これまでの「専用モデル」</div>
+      <p>1つの仕事ごとに別のモデルを作っていた</p>
+      <ul>
+        <li>翻訳だけをするモデル</li>
+        <li>迷惑メール判定だけをするモデル</li>
+        <li>決められた用途の外は動かせない</li>
+      </ul>
+    </div>
+    <div class="panel green">
+      <div class="emoji">🧰</div>
+      <div class="t">LLM（大規模言語モデル）</div>
+      <p>膨大な文章を学び、1つで何役もこなす</p>
+      <ul>
+        <li>インターネット上の大量で多様な文章を学習</li>
+        <li>与えられた文脈に続く自然な文章を生成</li>
+        <li>翻訳・要約・コード生成・質問応答に対応</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">ChatGPT（GPT）・Claude・Gemini といった対話型 AI の心臓部が <b>LLM（Large Language Model：大規模言語モデル）</b>です。個別にプログラムされていない仕事にも対応できる<strong>汎用性</strong>を持っています。</p>
+</section>
+
+<section class="block" aria-labelledby="b2-h">
+  <p class="subtag">2. LLM ＞ LLMの定義</p>
+  <h2 id="b2-h"><span class="n">2</span>この成り立ちが、これから学ぶ性質すべてにつながる</h2>
+  <div class="steps">
+    <div class="card">
+      <div class="emoji">📚</div>
+      <p>膨大な文章を学習</p>
+      <small>学習データが集まった時点までの知識を持つ</small>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <div class="emoji">🧩</div>
+      <p>文字を細かく区切る</p>
+      <small>文章を「トークン」単位に分けて読む</small>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <div class="emoji">🎲</div>
+      <p>続きを確率で予測</p>
+      <small>文脈に合いそうな言葉を1つずつ繋ぐ</small>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <div class="emoji">💬</div>
+      <p>自然な文章を出力</p>
+      <small>便利だが間違いや知識の古さも起きる</small>
+    </div>
+  </div>
+  <p class="note">今後学ぶ<strong>トークン化・確率的な出力生成・知識カットオフ（学習後の出来事を知らない性質）</strong>は、バラバラの暗記事項ではありません。すべて「大量の文章から続きを予測する」という LLM の成り立ちから生まれています。</p>
+</section>
+
+<section class="block" aria-labelledby="b3-h">
+  <p class="subtag">2. LLM ＞ 主要なLLMの例</p>
+  <h2 id="b3-h"><span class="n">3</span>代表的な4つのグループと、見比べるための4つの軸</h2>
+  <div class="four">
+    <div class="mcard c1">
+      <div class="emoji">🧭</div>
+      <h3>Claude</h3>
+      <p class="em">Anthropic</p>
+      <p>長い文章の理解、複雑な推論、細かな指示に忠実に従うことが得意。</p>
+    </div>
+    <div class="mcard c2">
+      <div class="emoji">🌐</div>
+      <h3>GPT</h3>
+      <p class="em">OpenAI</p>
+      <p>幅広い作業をそつなくこなす汎用性と、連携ツールなどエコシステムの広さが強み。</p>
+    </div>
+    <div class="mcard c3">
+      <div class="emoji">🎬</div>
+      <h3>Gemini</h3>
+      <p class="em">Google</p>
+      <p>文字・画像・音声・動画を扱うマルチモーダル対応と、大きなコンテキストウィンドウが強み。</p>
+    </div>
+    <div class="mcard c4">
+      <div class="emoji">🏠</div>
+      <h3>オープンウェイト系</h3>
+      <p class="em">Meta の Llama など</p>
+      <p>モデルの重みを公開。API 利用料なしで自前サーバーに置けるが、運用やインフラは自前。</p>
+    </div>
+  </div>
+  <div class="axes" aria-label="モデルを比較する4つの軸">
+    <div class="ax"><b>① コンテキスト長</b><span>一度に読み書きできる文章の広さ</span></div>
+    <div class="ax"><b>② 応答の速さ</b><span>返事が返ってくるまでの待ち時間</span></div>
+    <div class="ax"><b>③ コスト</b><span>トークン単価やサーバー維持費</span></div>
+    <div class="ax"><b>④ 得意分野</b><span>コード・長文・画像など用途との相性</span></div>
+  </div>
+  <p class="note">「どのモデルが一番上か」は数か月ごとに入れ替わります。名前ごとの順位を覚えるより、上の<strong>4つの比較軸</strong>で「いまの用途に合うのはどれか」を見る方が長く役立ちます。</p>
+</section>
+
+<!-- [必須4] もう一歩くわしく -->
+<details class="more">
+  <summary>もう一歩くわしく（仕組みのつながり・オープンウェイトの注意点・用語表）<small>開くと約5分</small></summary>
+  <div class="deep">
+
+    <section>
+      <p class="k">1 · 2. LLM ＞ LLMの定義</p>
+      <h3>なぜ1つのモデルでいろいろな仕事ができるのか</h3>
+      <p>従来の機械学習モデルでは、「英語を日本語に訳す」「文章がポジティブか分類する」といった目的ごとに、専用の学習データとモデルを用意していました。そのため、用途が変わるたびに別のモデルを作り直す必要がありました。</p>
+      <p>LLM はアプローチが異なります。ウェブ上の記事・ドキュメント・プログラムなど、膨大かつ多様なテキストを大量に学習し、「与えられた文脈の次にどんな言葉が来やすいか」を高い精度で予測できるようになっています。翻訳も要約もコード生成も「入力された文脈に続く適切な文章を作る」という同じ枠組みで表現できるため、明示的に個別プログラムされていないタスクにも幅広く対応できる汎用性を獲得しました。</p>
+
+      <figure>
+        <div class="chain">
+          <div class="node key">
+            LLM の基本的な成り立ち
+            <small>大量のテキストを学習し、<br>文脈の続きを予測して生成する</small>
+          </div>
+          <div class="chain-arw">性質が生まれる<b>→</b></div>
+          <div class="chain-list">
+            <div class="node">トークン化<small>文字をそのままではなく細かい単位（トークン）に分けて処理する</small></div>
+            <div class="node">確率的な出力生成<small>正解を検索するのではなく、次に来そうな言葉を確率で選ぶ</small></div>
+            <div class="node">知識カットオフ<small>学習データが集まった時点以降の新しい出来事は知らない</small></div>
+          </div>
+        </div>
+        <figcaption><span class="fign">Fig. 1</span>この先で学ぶ LLM の特徴は、すべて「大量の文章を学び、続きを予測する」という土台からつながっています。</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <p class="k">2 · 2. LLM ＞ 主要なLLMの例</p>
+      <h3>代表的なモデルの特徴と、変化に振り回されない比較軸</h3>
+      <p>主要な商用 LLM（API やチャットで提供されるモデル）とオープンウェイト系モデルには、それぞれよく挙げられる得意領域があります。ただし各社とも頻繁に新バージョンを出すため、固定のランキングではなく「今の仕事で何を優先するか」の軸で選ぶのが実務の基本です。</p>
+
+      <figure>
+        <table class="tbl">
+          <thead>
+            <tr><th>グループ</th><th>代表的な提供元</th><th>大まかな強み</th><th>選ぶときに見る点</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Claude</b></td>
+              <td>Anthropic</td>
+              <td>長文理解、複雑な推論、細かな指示への忠実さ</td>
+              <td>長い仕様書やコードを読んで丁寧に指示どおり動くか</td>
+            </tr>
+            <tr>
+              <td><b>GPT</b></td>
+              <td>OpenAI</td>
+              <td>幅広い用途への汎用性、ツール連携などエコシステムの広さ</td>
+              <td>既存ツール・ライブラリとの連携のしやすさや汎用性</td>
+            </tr>
+            <tr>
+              <td><b>Gemini</b></td>
+              <td>Google</td>
+              <td>画像・音声・動画も扱うマルチモーダル対応、大きなコンテキスト長</td>
+              <td>資料や動画など複数メディアをまとめて渡したいか</td>
+            </tr>
+            <tr>
+              <td><b>オープンウェイト系</b></td>
+              <td>Meta（Llama 等）ほか</td>
+              <td>API 利用料がかからず、自社サーバー等でホスティング可能</td>
+              <td>GPU インフラ費用と運用の手間を自社で負担できるか</td>
+            </tr>
+          </tbody>
+        </table>
+        <figcaption><span class="fign">Fig. 2</span>代表的な LLM の4グループ。各社の新モデルで優劣はすぐ動くため、<strong>コンテキスト長・速度・コスト・得意分野</strong>の4軸で比較します。</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <p class="k">3 · 2. LLM ＞ 主要なLLMの例</p>
+      <h3>オープンウェイト系モデルのメリットとデメリット</h3>
+      <p>Meta の Llama シリーズなどのように、学習済みの重み（パラメータ）が公開されているモデルを<strong>オープンウェイト系モデル</strong>と呼びます。よく「オープンソース LLM」と略して呼ばれることもありますが、学習に使ったデータや学習コードまでは公開されていないケースが多く、厳密なオープンソースソフトウェアとは異なる点に注意が必要です。</p>
+
+      <figure>
+        <div class="cmp2">
+          <div class="cmpbox good">
+            <h4>メリット（うれしい点）</h4>
+            <ul>
+              <li>モデル自体への API 利用料（従量課金）が発生しない</li>
+              <li>自社クラウドやローカル環境で自前ホスティングできる</li>
+              <li>外部の商用 API にデータを送りにくい要件にも合わせやすい</li>
+            </ul>
+          </div>
+          <div class="cmpbox bad">
+            <h4>デメリット・注意点</h4>
+            <ul>
+              <li>学習データや学習コードは非公開なことが多く、厳密なオープンソースとは異なる</li>
+              <li>GPU サーバーの調達・監視・更新など、インフラ費と運用の手間がかかる</li>
+              <li>実務で十分な性能や応答速度が出るかは、選ぶモデルと用意するインフラ次第</li>
+            </ul>
+          </div>
+        </div>
+        <figcaption><span class="fign">Fig. 3</span>オープンウェイト系モデルは「API 利用料がゼロ」でも、サーバー費や運用コストを含めた全体で判断する必要があります。</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <p class="k">4 · 用語表</p>
+      <h3>今日出てきた言葉</h3>
+      <table class="tbl">
+        <thead><tr><th>言葉</th><th>ひとことで言うと</th></tr></thead>
+        <tbody>
+          <tr><td>LLM（大規模言語モデル）</td><td>Large Language Model の略。膨大なテキストを学習し、文脈に続く文章を生成する AI モデル。</td></tr>
+          <tr><td>汎用性</td><td>特定の1作業だけでなく、翻訳・要約・コード生成など幅広い仕事に1つのモデルで対応できる性質。</td></tr>
+          <tr><td>マルチモーダル</td><td>文章（テキスト）だけでなく、画像・音声・動画など複数種類の情報をまとめて扱えること。</td></tr>
+          <tr><td>コンテキストウィンドウ</td><td>モデルが一度に読み書きできる情報量の上限（コンテキスト長とも言う）。</td></tr>
+          <tr><td>エコシステム</td><td>モデル本体だけでなく、SDK・プラグイン・連携サービス・学習資料などが揃った周辺の仕組み全体。</td></tr>
+          <tr><td>オープンウェイト</td><td>学習済みの重み（パラメータ）が公開され、自前環境でも動かせるモデル。学習データや学習コードは非公開なことが多い。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <p class="k">5 · 出典</p>
+      <h3>このページのもとにした資料</h3>
+      <ul class="srcs">
+        <li><a href="https://aws.amazon.com/jp/what-is/large-language-model/" target="_blank" rel="noopener">AWS「大規模言語モデル (LLM) とは」</a>（LLM の定義、膨大なテキストの学習、1つのモデルで多様な自然言語処理タスクをこなす汎用性）</li>
+        <li><a href="https://developers.google.com/machine-learning/crash-course/llm?hl=ja" target="_blank" rel="noopener">Google Machine Learning Crash Course「大規模言語モデル」</a>（文脈に続くトークンを予測する仕組みと LLM の基本構造）</li>
+        <li><a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">Anthropic Claude Docs「Models overview」</a>（Claude モデル群の特徴、コンテキスト長・速度・コストによる選び方）</li>
+        <li><a href="https://developers.openai.com/api/docs/models" target="_blank" rel="noopener">OpenAI API Docs「Models」</a>（GPT モデル群の汎用性と API エコシステム）</li>
+        <li><a href="https://aistudio.google.com/docs/models" target="_blank" rel="noopener">Google AI for Developers「Gemini API Models」</a>（Gemini モデル群のマルチモーダル対応と大容量コンテキストウィンドウ）</li>
+        <li><a href="https://dev.meta.ai/" target="_blank" rel="noopener">Meta「Llama」</a>（オープンウェイト系モデルの提供と自前環境での活用）</li>
+      </ul>
+    </section>
+
+  </div>
+</details>
+
+<!-- [必須5] セルフチェック -->
+<section class="check" id="selfcheck">
+  <h2>✅ セルフチェック</h2>
+  <p class="lead">ロードマップの2つのサブトピックそれぞれの確認問題です。まず頭の中で答えてから、開いて確かめましょう。答えはすべて、このページの中にあります。</p>
+
+  <div class="ck-group">
+    <h3>2. LLM ＞ LLMの定義<span class="rid">s02-1</span></h3>
+    <details class="ans"><summary><span class="qn">Q1</span>LLM（大規模言語モデル）は、何を学習し、何をする AI モデルですか。</summary><p>インターネット上の膨大な文章データ（テキスト）を学習し、与えられた文脈に続く自然な文章を生成する AI モデルです。ChatGPT（GPT）・Claude・Gemini などの対話型 AI の中核を担っています。</p></details>
+    <details class="ans"><summary><span class="qn">Q2</span>LLM が特定の仕事専用のモデルと違い、幅広い作業をこなせる（汎用性を持つ）のはなぜですか。</summary><p>従来のモデルのように1つの用途専用に作るのではなく、大量かつ多様な文章データを幅広く学習しているためです。その結果、翻訳・要約・コード生成・質問応答のように、明示的に個別プログラムされていないタスクにも1つのモデルで対応できます。</p></details>
+    <details class="ans"><summary><span class="qn">Q3</span>LLM の基本的な成り立ちは、この先で学ぶトークン化や確率的な出力生成、知識カットオフとどうつながっていますか。</summary><p>「大量の文章を学び、文脈の続きを予測して文章を作る」という土台そのものから、文章を細かい単位で扱うトークン化、次に来そうな言葉を確率で選ぶ確率的生成、学習データの時点以降を知らない知識カットオフといった性質がすべて生まれています。</p></details>
+  </div>
+
+  <div class="ck-group">
+    <h3>2. LLM ＞ 主要なLLMの例<span class="rid">s02-2</span></h3>
+    <details class="ans"><summary><span class="qn">Q1</span>Claude・GPT・Gemini・オープンウェイト系モデルには、それぞれどんな大まかな強みがありますか。</summary><p>Claude は長文理解・複雑な推論・指示への忠実さ、GPT は幅広い汎用性とエコシステムの広さ、Gemini は画像や音声なども扱うマルチモーダル対応と大きなコンテキストウィンドウが強みです。オープンウェイト系（Llama 等）は API 利用料なしで自前ホスティングできる点が強みです。</p></details>
+    <details class="ans"><summary><span class="qn">Q2</span>モデルの優劣が短い期間で入れ替わる中、何を軸にしてモデルを比べるべきですか。</summary><p>個別のランキングを覚えるのではなく、「コンテキスト長（一度に読める量）」「応答の速さ」「コスト」「得意分野（用途との相性）」の4つの軸で比べるのが大切です。</p></details>
+    <details class="ans"><summary><span class="qn">Q3</span>オープンウェイト系モデルを使うときのメリットとデメリット（注意点）は何ですか。</summary><p>メリットは、モデルへの API 利用料がかからず自前サーバー等でホスティングできる点です。デメリットは、学習データや学習コードまでは非公開なことが多く厳密なオープンソースとは異なる点、そしてインフラ費や運用の手間がかかり、実用的な性能もモデルとインフラ次第になる点です。</p></details>
+  </div>
+</section>
+
+<!-- [必須6] 今日の問い -->
+<section class="try" id="try">
+  <h2>🙋 今日の問い：sdpf-spec で試してみよう</h2>
+  <ol>
+    <li>sdpf-spec の質問の仕組みで、少しボリュームのある仕様を1つ選びます。</li>
+    <li><b>「この仕様を初めて見る人向けに3行で要約し、あわせて重要な用語を3つ拾ってひとことで説明して」</b>と頼んでみます。</li>
+    <li>返ってきた答えを見ながら、「もしこの仕組みの裏側で使うモデルを選び直すなら、<b>コンテキスト長・速さ・コスト・得意分野</b>の4軸のうち、どれを一番重視したいか」を1つだけ決めてみます。</li>
+  </ol>
+  <div class="res">
+    <div class="ok"><b>要約と用語説明が1回でまとまった</b><p>専用ツールを分けなくても1つの LLM で複数の作業をこなせる「汎用性」を実感できます。仕様書が長いなら「コンテキスト長」、毎日何度も聞くなら「速さやコスト」と、自分の比較軸が見えてきます。</p></div>
+    <div class="ng"><b>一部が抜けたり、少し長すぎたりした</b><p>「どの軸がボトルネックになっているか」を観察するチャンスです。資料が長すぎるのか、指示への忠実さが足りないのかを切り分けると、モデル比較の4軸がぐっと身近になります。</p></div>
+  </div>
+  <p class="hint">※ 仕様理解と「モデルを見る4つの軸」の感覚をつかむための小さな実験です。実装やチケット作業は行いません。</p>
+</section>
+
+<!-- [必須] 「読んだ」の記録（フッターの前。data-lesson-id はこのレッスンの日付） -->
+<section class="readbox" id="readbox" aria-label="読んだ記録">
+  <p class="rb-t">このレッスンを読み終えたら</p>
+  <button type="button" class="read-toggle" data-lesson-id="2026-12-21" aria-pressed="false">☐ このレッスンを読んだことにする</button>
+  <p class="rb-n">※「読んだ」の記録はこのブラウザに保存されます（PCとスマホでは別になります）。一覧にも反映されます。</p>
+  <a class="rb-back" href="index.html">📚 レッスン一覧へ戻る</a>
+</section>
+
+<!-- [必須7] フッター -->
+<div class="next">
+  <div class="nt"><b>次回</b>　2. LLM ＞ 開発での使われ方・出力の確率的性質<small>「チャット利用と API 組み込みの違い、そして LLM が言葉を選ぶ確率の仕組み」（トークンとコンテキストは公開済みのため飛ばします）</small></div>
+</div>
+<nav class="fnav" aria-label="フッター">
+  <a href="index.html">📚 レッスン一覧</a>
+  <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">🗺️ ロードマップ</a>
+</nav>
+
+</main>
+<script>
+/* 「読んだ」の記録（lessons/index.html と同じ localStorage キー） */
+(function(){
+  var KEY='ai_lessons_read_v1';
+  var btn=document.querySelector('.read-toggle[data-lesson-id]');
+  if(!btn)return;
+  var id=btn.getAttribute('data-lesson-id');
+  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'{}');return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}catch(e){return {};}}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  function render(){
+    var r=load()[id]===true;
+    btn.setAttribute('aria-pressed',r?'true':'false');
+    btn.textContent=r?'✓ 読んだ（クリックで未読に戻す）':'☐ このレッスンを読んだことにする';
+  }
+  btn.addEventListener('click',function(){
+    var st=load();
+    if(st[id]===true){delete st[id];}else{st[id]=true;}
+    save(st);render();
+  });
+  window.addEventListener('pageshow',render);
+  window.addEventListener('storage',function(e){if(!e.key||e.key===KEY)render();});
+  render();
+})();
+</script>
+</body>
+</html>
