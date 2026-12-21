@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM の2つの使い方と、なぜ「もっともらしい嘘」が起きるのか（2026-12-22）</title>
+<style>
+:root{
+  --bg:#fbf7ee; --paper:#fffdf8; --ink:#2b2b2b; --dim:#6b6b6b; --line:#d9d2c3;
+  --blue:#2f6fd6; --blue-bg:#e6effc; --orange:#f2b13c; --green:#5fb45a; --green-bg:#eef8ec; --red:#c4472f; --red-bg:#fbeae5;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans CJK JP","Noto Sans JP","Meiryo",sans-serif;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --mono:"Noto Sans Mono CJK JP","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:17px}
+main{max-width:1120px;margin:0 auto;padding:36px 28px 64px}
+img,svg{max-width:100%}
+.eyebrow{margin:0;color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.04em}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.3;margin:6px 0 8px}
+.sub{margin:0 0 24px;font-size:clamp(17px,2vw,21px);color:#4a4a4a}
+
+/* 3行まとめ */
+.concl{background:var(--paper);border:3px solid var(--blue);border-radius:20px;padding:18px 24px 18px 20px;margin:0 0 36px}
+.concl h2{margin:0 0 8px;font-size:18px;color:var(--blue)}
+.concl ol{margin:0;padding-left:1.6em}
+.concl li{font-size:clamp(17px,2vw,21px);font-weight:700;margin:4px 0}
+
+/* eli5 ブロック */
+.block{margin:0 0 30px}
+.block h2{font-size:clamp(21px,2.6vw,28px);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.block h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--orange);color:#fff;font-size:.8em;flex:none}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
+.card{background:#fff;border:4px solid #ffd27a;border-radius:22px;padding:18px 10px;text-align:center;min-width:0}
+.emoji{font-size:clamp(44px,5.5vw,64px);line-height:1.1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",var(--font)}
+.card p{font-size:clamp(15px,1.7vw,19px);font-weight:700;margin:8px 0 0;line-height:1.45}
+.card small{display:block;font-weight:400;color:var(--dim);font-size:14px;margin-top:4px;line-height:1.4}
+.arw{align-self:center;font-size:28px;color:#c79a3a;font-weight:700}
+.note{margin:12px 0 0;font-size:clamp(16px,1.8vw,19px)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.panel{background:#fff;border:4px solid #9ad0ff;border-radius:22px;padding:20px 18px;text-align:center}
+.panel.green{border-color:#a8e6a3}
+.panel.orange{border-color:#ffd27a}
+.panel .emoji{font-size:clamp(42px,4.8vw,56px)}
+.panel .t{font-size:clamp(18px,2.1vw,23px);font-weight:700;margin:6px 0 10px}
+.panel p{font-size:clamp(15px,1.7vw,18px);margin:8px 0 0}
+.panel ul{text-align:left;margin:8px auto 0;padding-left:1.3em;display:inline-block;font-size:clamp(15px,1.7vw,18px)}
+.panel li{margin:4px 0}
+
+.mcard{background:#fff;border:3px solid var(--line);border-radius:18px;padding:16px 14px;text-align:center}
+.mcard.c1{border-color:#f2b13c}.mcard.c2{border-color:#84c59b}.mcard.c3{border-color:#9ad0ff}.mcard.c4{border-color:#c6b2e8}
+.mcard .emoji{font-size:40px}
+.mcard h3{margin:6px 0 4px;font-size:19px}
+.mcard .em{font-size:13px;color:var(--dim);font-weight:700;margin:0 0 8px}
+.mcard p{margin:0;font-size:15px;text-align:left;line-height:1.55}
+
+.axes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.ax{background:#fff;border:2px solid #b7cdf2;border-radius:14px;padding:12px 10px;text-align:center}
+.ax b{display:block;color:var(--blue);font-size:17px;margin-bottom:4px}
+.ax span{font-size:14px;color:#444;line-height:1.45;display:block}
+
+/* サブトピック見出しタグ */
+.subtag{display:inline-block;margin:0 0 8px;padding:3px 11px;border-radius:999px;background:var(--blue-bg);color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.02em}
+
+/* もう一歩くわしく */
+details.more{margin:40px 0 36px;border:2px solid var(--line);border-radius:16px;background:var(--paper)}
+details.more>summary{cursor:pointer;list-style:none;padding:18px 22px;font-size:clamp(20px,2.4vw,26px);font-weight:700;display:flex;align-items:center;gap:12px;border-radius:14px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▶";font-size:.7em;color:var(--blue);transition:transform .2s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more>summary small{font-weight:400;font-size:.6em;color:var(--dim);margin-left:auto}
+.deep{padding:4px 26px 28px;border-top:1px solid var(--line)}
+.deep section{margin-top:32px}
+.deep .k{margin:0;color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.06em}
+.deep h3{font-family:var(--serif);font-size:clamp(20px,2.3vw,26px);margin:2px 0 12px;line-height:1.4}
+.deep h4{font-size:18px;margin:20px 0 8px}
+.deep p{margin:10px 0;max-width:46em}
+.deep figure{margin:14px 0;background:
+  radial-gradient(circle, #e3ddcf 1px, transparent 1px) 0 0/18px 18px, #f7f3ea;
+  border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
+.deep figcaption{font-size:15px;color:#444;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.fign{font-weight:700;margin-right:.6em;color:var(--dim)}
+.hint{font-size:14px;color:var(--dim)}
+
+/* 図：共通 */
+.node{background:#fff;border:1.5px solid #b9b2a3;border-radius:8px;padding:12px 10px;text-align:center;font-weight:700;box-shadow:0 4px 10px rgba(0,0,0,.04)}
+.node small{display:block;font-weight:500;color:var(--dim);font-size:.85em;margin-top:2px}
+.node.key{border:2px solid var(--blue);background:var(--blue-bg)}
+.node.ok{border:2px solid #9fd39a;background:var(--green-bg)}
+.node.warn{border:2px solid #eab3a6;background:var(--red-bg)}
+
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cmpbox{background:#fff;border:1.5px solid #b9b2a3;border-radius:10px;padding:14px 14px;text-align:left}
+.cmpbox.bad{border-color:#eab3a6;background:#fff8f6}
+.cmpbox.good{border-color:#9fd39a;background:#f6fbf5}
+.cmpbox h4{margin:0 0 6px;font-size:16px}
+.cmpbox ul{margin:0;padding-left:1.3em;font-size:15px}
+.cmpbox li{margin:4px 0}
+
+.chain{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1.6fr);gap:12px;align-items:center}
+.chain-arw{text-align:center;color:var(--blue);font-weight:700;font-size:14px;white-space:nowrap}
+.chain-arw b{display:block;font-size:24px;line-height:1}
+.chain-list{display:grid;gap:8px}
+
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;background:#fff}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{background:#f1ece0}
+.tbl small{display:block;color:var(--dim)}
+
+/* ロードマップ表示 */
+.rm{background:var(--blue-bg);border:2px solid #b7cdf2;border-radius:14px;padding:12px 16px;margin:0 0 22px;font-size:16px}
+.rm .rm-h{font-weight:700;color:var(--blue);margin:0 0 4px;font-size:15px}
+.rm a{color:var(--blue);font-weight:700;word-break:break-all}
+.rm ul{margin:6px 0 0;padding-left:1.3em}
+.rm li{margin:2px 0}
+.rm .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:6px}
+.rm small{display:block;color:var(--dim);margin-top:6px;font-size:13px}
+.topnav{font-size:14px;margin:0 0 10px}
+.topnav a{color:var(--blue)}
+
+/* セルフチェック */
+.check{background:#fff;border:4px solid var(--blue);border-radius:22px;padding:20px 24px;margin:0 0 28px}
+.check>h2{margin:0 0 4px;font-size:clamp(21px,2.6vw,28px)}
+.check>.lead{margin:0 0 12px;color:var(--dim);font-size:15px}
+.ck-group h3{font-size:18px;margin:18px 0 6px;color:var(--blue)}
+.ck-group .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:8px;font-weight:400}
+details.ans{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--paper)}
+details.ans>summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::after{content:"答えを見る ▾";margin-left:auto;flex:none;font-weight:400;font-size:13px;color:var(--blue)}
+details.ans[open]>summary::after{content:"閉じる ▴"}
+details.ans .qn{color:var(--blue);flex:none}
+details.ans p{margin:0;padding:10px 14px 12px;background:var(--green-bg);border-radius:0 0 10px 10px}
+
+/* 今日の問い */
+.try{background:#fff;border:4px solid var(--orange);border-radius:22px;padding:22px 24px;margin-top:8px}
+.try h2{margin:0 0 10px;font-size:clamp(21px,2.6vw,28px)}
+.try ol{margin:0 0 12px;padding-left:1.5em;font-size:clamp(16px,1.9vw,19px)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res div{border-radius:12px;padding:12px 14px;background:var(--bg)}
+.res b{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.res .ok b{background:var(--green)}
+.res .ng b{background:#d98a1f}
+.res p{margin:4px 0 0}
+
+/* 「読んだ」の記録 */
+.readbox{margin-top:28px;background:var(--paper);border:3px solid var(--blue);border-radius:18px;padding:18px 18px 14px;text-align:center}
+.readbox .rb-t{margin:0 0 10px;font-weight:700;font-size:clamp(16px,1.9vw,19px)}
+.read-toggle{display:inline-block;max-width:100%;font:inherit;font-size:clamp(16px,2vw,20px);font-weight:700;line-height:1.5;padding:12px 22px;border-radius:14px;cursor:pointer;background:var(--blue);border:3px solid var(--blue);color:#fff}
+.read-toggle:hover{filter:brightness(1.06)}
+.read-toggle[aria-pressed="true"]{background:var(--green-bg);border-color:#9fd39a;color:#2e7d32}
+.read-toggle:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.readbox .rb-n{margin:10px 0 0;color:var(--dim);font-size:13px}
+.readbox .rb-back{display:inline-block;margin-top:6px;color:var(--blue);font-weight:700}
+
+/* フッター */
+.next{margin-top:28px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.next b{color:var(--blue)}
+.next .nt{flex:1 1 100%}
+.next .nt small{display:block;color:var(--dim)}
+.fnav{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.fnav a{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--blue);font-weight:700;text-decoration:none}
+.fnav a:hover{background:var(--blue-bg)}
+
+.srcs{margin:8px 0 0;padding-left:1.3em;font-size:15px}
+.srcs li{margin:4px 0;word-break:break-all}
+.m-only-i{display:none}
+
+@media (max-width:760px){
+  main{padding:22px 14px 48px}
+  .concl{padding:14px 14px 14px 12px}
+  .steps{grid-template-columns:1fr 1fr;gap:10px}
+  .steps .arw{display:none}
+  .two,.four,.axes,.cmp2,.res{grid-template-columns:1fr}
+  .chain{grid-template-columns:1fr}
+  .chain-arw b{transform:rotate(90deg);display:inline-block}
+  .deep{padding:4px 12px 20px}
+  .deep figure{padding:12px 10px 8px}
+  details.more>summary{padding:14px}
+  details.more>summary small{display:none}
+  .tbl td:first-child,.tbl th:first-child{white-space:normal;width:30%;font-size:14px;word-break:break-all}
+  .tbl th,.tbl td{padding:8px 8px;font-size:14px}
+  .check{padding:14px 12px}
+  .try{padding:16px 14px}
+  details.ans>summary{flex-wrap:wrap}
+  details.ans>summary::after{margin-left:0;flex:1 1 100%}
+  .m-only-i{display:inline}
+}
+@media print{details.more{border:none}details.more>*{display:block}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- [必須1] ヘッダー -->
+<header>
+  <p class="topnav"><a href="index.html">← レッスン一覧</a></p>
+  <p class="eyebrow">2026-12-22（火）· 10分レッスン · 2 / 21 トピック「LLM」</p>
+  <h1>LLM の2つの使い方と、<br class="m-only-i">なぜ「もっともらしい嘘」が起きるのか</h1>
+  <p class="sub">AI の知識がなくても読めます · 上の部分だけで約5分、くわしい部分まで読むと約10分</p>
+  <div class="rm" id="roadmap">
+    <p class="rm-h">📍 対応するロードマップ</p>
+    <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai</a>
+    <ul>
+      <li>2 / 21　トピック：LLM ＞ 開発での使われ方<span class="rid">s02-3</span></li>
+      <li>2 / 21　トピック：LLM ＞ 出力の確率的性質<span class="rid">s02-5</span></li>
+    </ul>
+    <small>ロードマップのページは Google ログインが必要です。間の「トークンとコンテキスト」は <a href="2026-12-15.html">12/15 のレッスン</a> で公開済みのため飛ばしています。</small>
+  </div>
+</header>
+
+<!-- [必須2] 3行まとめ -->
+<section class="concl" aria-labelledby="concl-h">
+  <h2 id="concl-h">3行でいうと</h2>
+  <ol>
+    <li>LLM の使い方は<strong>「チャットで人と対話する形」</strong>と<strong>「API でシステムに組み込む形」</strong>の2つ。探索的な作業や AIDD（AI 駆動開発）の中心は前者、同じ処理の自動化は後者が向く。</li>
+    <li>LLM は答えを検索しているのではなく、文脈から<strong>「次に来そうな言葉（トークン）を確率で1つずつ選ぶ」</strong>仕組みで文章を作る。</li>
+    <li>この仕組み上、事実と違ってもっともらしい<strong>ハルシネーション</strong>はゼロにできない。出力は必ず人間・テスト・一次情報で裏取りする前提で使う。</li>
+  </ol>
+</section>
+
+<!-- [必須3] 前提知識なしで読める全体像（eli5） -->
+<section class="block" aria-labelledby="b1-h">
+  <p class="subtag">2. LLM ＞ 開発での使われ方</p>
+  <h2 id="b1-h"><span class="n">1</span>LLM の使い方は「チャット」と「API 組み込み」の2通り</h2>
+  <div class="two">
+    <div class="panel good">
+      <div class="emoji">💬</div>
+      <div class="t">チャットとして直接使う（対話型）</div>
+      <p>ChatGPT や Claude.ai などの画面で、人間が AI と会話しながら使う形</p>
+      <ul>
+        <li>その場で方針を相談したり、試しながら探る作業に向く</li>
+        <li>1回限りの調査・要約・壁打ちがすぐ始められる</li>
+        <li><strong>AIDD（AI 駆動開発）で主に扱うのはこちら</strong></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="emoji">🔌</div>
+      <div class="t">API でシステムに組み込む</div>
+      <p>アプリの裏側からプログラム経由で LLM を呼び出し、処理の一部を任せる形</p>
+      <ul>
+        <li>問い合わせの自動分類・記事の要約・定型文生成などに向く</li>
+        <li>同じ処理を毎日・大量に自動で繰り返す仕組みに強い</li>
+        <li>プロダクトの機能や社内ワークフローの一部になる</li>
+      </ul>
+    </div>
+  </div>
+  <div class="say">
+    <span class="ic">🧭</span>
+    <div><b>使い分けのめやす：</b>人が考えながら進める探索的な開発（AIDD）は「対話型」、決まった手順を自動で何度も回したいなら「API 組み込み」。どちらも同じ LLM を使いますが、入り口と得意場面が違います。</div>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="b2-h">
+  <p class="subtag">2. LLM ＞ 出力の確率的性質</p>
+  <h2 id="b2-h"><span class="n">2</span>LLM は「次の言葉を確率で選ぶ」——だから嘘も自然に書ける</h2>
+  <div class="steps" role="list">
+    <div class="step" role="listitem"><div class="emoji">📝</div><b>文脈を読む</b><small>ここまでの文章から<br>続きの候補を並べる</small></div>
+    <div class="arw" aria-hidden="true">→</div>
+    <div class="step" role="listitem"><div class="emoji">🎲</div><b>確率で1つ選ぶ</b><small>もっともらしい候補から<br>トークンを1つ決める</small></div>
+    <div class="arw" aria-hidden="true">→</div>
+    <div class="step" role="listitem"><div class="emoji">🔁</div><b>つなげて繰り返す</b><small>選んだ言葉を足して<br>また次を予測する</small></div>
+  </div>
+  <div class="two">
+    <div class="panel bad">
+      <div class="emoji">⚠️</div>
+      <div class="t">なぜハルシネーションが起きるのか</div>
+      <p>LLM は事典やデータベースから「正解を検索」しているわけではありません</p>
+      <ul>
+        <li>統計的に「それっぽい言葉の並び」を予測しているだけ</li>
+        <li>文章としては自然でも、<strong>事実と違う内容</strong>を堂々と作ってしまう</li>
+        <li>設定（temperature 等）によって同じ質問でも選ぶ言葉が変わる</li>
+      </ul>
+    </div>
+    <div class="panel good">
+      <div class="emoji">✅</div>
+      <div class="t">実務では「必ず検証する」が前提</div>
+      <p>仕組み上ハルシネーションは完全に防げないため、裏取りを工程に組み込む</p>
+      <ul>
+        <li>人間によるレビューや自動テスト・別チェックを通してから使う</li>
+        <li>重要な数値・API の有無・ライブラリ名は<strong>一次情報で確認</strong></li>
+        <li>「AI が言ったから正しい」ではなく「AI の下書きを確かめる」</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- [必須4] もう一歩くわしく -->
+<details class="more" id="deep">
+  <summary>
+    <span>📖 もう一歩くわしく（図解と用語表）</span>
+    <small>クリックで開く · 約5分</small>
+  </summary>
+  <div class="deep">
+
+    <p class="subtag">2. LLM ＞ 開発での使われ方</p>
+    <h3>チャット利用と API 組み込みの違いを図で比べる</h3>
+    <p>同じ LLM でも、人間が直接やり取りする「対話型」と、プログラムから呼び出す「API（アプリ同士をつなぐ窓口）」では、システム全体の中での役割が変わります。</p>
+
+    <figure>
+      <svg viewBox="0 0 820 260" width="820" height="260" role="img" aria-label="対話型インターフェースと API 組み込みの比較図">
+        <defs>
+          <marker id="arw-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 1 L8 5 L0 9 Z" fill="#2f6fd6"/>
+          </marker>
+          <marker id="arw-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 1 L8 5 L0 9 Z" fill="#469641"/>
+          </marker>
+        </defs>
+
+        <!-- 上段: 対話型 -->
+        <rect x="14" y="14" width="792" height="106" rx="14" fill="#eef8ec" stroke="#9fd39a" stroke-width="2"/>
+        <text x="32" y="40" font-size="14" font-weight="700" fill="#2e7d32">① チャット（対話型インターフェース）— AIDD の中心</text>
+
+        <rect x="34" y="54" width="150" height="50" rx="10" fill="#fff" stroke="#9fd39a" stroke-width="2"/>
+        <text x="109" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2b2b">エンジニア（人）</text>
+        <text x="109" y="94" text-anchor="middle" font-size="12" fill="#6b6b6b">相談・指示・確認</text>
+
+        <line x1="188" y1="72" x2="294" y2="72" stroke="#469641" stroke-width="2.5" marker-end="url(#arw-g)"/>
+        <line x1="294" y1="88" x2="188" y2="88" stroke="#469641" stroke-width="2.5" marker-end="url(#arw-g)"/>
+        <text x="241" y="65" text-anchor="middle" font-size="11" fill="#2e7d32">往復しながら探索</text>
+
+        <rect x="300" y="54" width="170" height="50" rx="10" fill="#fff" stroke="#469641" stroke-width="2"/>
+        <text x="385" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2b2b">チャット画面 / IDE</text>
+        <text x="385" y="94" text-anchor="middle" font-size="12" fill="#6b6b6b">ChatGPT・Claude 等</text>
+
+        <line x1="474" y1="79" x2="536" y2="79" stroke="#469641" stroke-width="2.5" marker-end="url(#arw-g)" marker-start="url(#arw-g)"/>
+
+        <rect x="542" y="54" width="110" height="50" rx="10" fill="#2f6fd6"/>
+        <text x="597" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">LLM</text>
+
+        <text x="670" y="74" font-size="12" font-weight="700" fill="#2e7d32">向く場面：</text>
+        <text x="670" y="92" font-size="12" fill="#2b2b2b">仕様整理・設計相談</text>
+        <text x="670" y="108" font-size="12" fill="#2b2b2b">その場限りの調査</text>
+
+        <!-- 下段: API 組み込み -->
+        <rect x="14" y="138" width="792" height="108" rx="14" fill="#e6effc" stroke="#9ec0f2" stroke-width="2"/>
+        <text x="32" y="164" font-size="14" font-weight="700" fill="#1e53ab">② API としてシステムに組み込む — 自動化・プロダクト機能</text>
+
+        <rect x="34" y="178" width="150" height="50" rx="10" fill="#fff" stroke="#9ec0f2" stroke-width="2"/>
+        <text x="109" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2b2b">アプリ / バッチ</text>
+        <text x="109" y="218" text-anchor="middle" font-size="12" fill="#6b6b6b">入力データを送信</text>
+
+        <line x1="188" y1="203" x2="254" y2="203" stroke="#2f6fd6" stroke-width="2.5" marker-end="url(#arw-b)"/>
+
+        <rect x="260" y="178" width="140" height="50" rx="10" fill="#2f6fd6"/>
+        <text x="330" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">LLM API</text>
+        <text x="330" y="218" text-anchor="middle" font-size="11" fill="#e6effc">分類・要約・生成</text>
+
+        <line x1="404" y1="203" x2="470" y2="203" stroke="#2f6fd6" stroke-width="2.5" marker-end="url(#arw-b)"/>
+
+        <rect x="476" y="178" width="176" height="50" rx="10" fill="#fff" stroke="#9ec0f2" stroke-width="2"/>
+        <text x="564" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2b2b">後続処理（DB / UI）</text>
+        <text x="564" y="218" text-anchor="middle" font-size="12" fill="#6b6b6b">自動で次工程へ渡す</text>
+
+        <text x="670" y="198" font-size="12" font-weight="700" fill="#1e53ab">向く場面：</text>
+        <text x="670" y="216" font-size="12" fill="#2b2b2b">定型処理の自動化</text>
+        <text x="670" y="232" font-size="12" fill="#2b2b2b">大量データの反復処理</text>
+      </svg>
+      <figcaption>Fig. 1　チャット利用（上）と API 組み込み（下）。AIDD では人が AI と対話しながら進める上の形が中心になる。</figcaption>
+    </figure>
+
+    <table class="tbl">
+      <thead>
+        <tr><th>比べるところ</th><th>チャット（対話型）</th><th>API 組み込み</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>呼び出す相手</td><td>人間が画面から直接入力する</td><td>プログラムが自動でリクエストを送る</td></tr>
+        <tr><td>得意な仕事</td><td>探索的な調査・設計相談・その場限りのやり取り</td><td>分類・要約・生成など、同じ処理の自動反復</td></tr>
+        <tr><td>AIDD での位置づけ</td><td><strong>中心になる使い方</strong>（人と AI が対話しながら開発）</td><td>アプリや業務フローの機能として組み込むときに使う</td></tr>
+      </tbody>
+    </table>
+
+    <p class="subtag">2. LLM ＞ 出力の確率的性質</p>
+    <h3>次のトークンを「確率の分布」から1つずつ選ぶ仕組み</h3>
+    <p>LLM は文章を一気に思いついているのではなく、ここまでの文脈に続く候補トークン（言葉を細かく区切った単位）それぞれに確率を付け、その確率に従って1つを選びます。選んだトークンを文末に足し、また次のトークンを予測する——この繰り返しで文章が生まれます。</p>
+    <p>このとき <strong>temperature（温度パラメータ）</strong> などの設定で「どれくらい確率の低い候補も混ぜるか」を調整します。そのため、常に確率1位の言葉だけが選ばれるとは限らず、同じ質問をしても少しずつ違う表現が返ることがあります。</p>
+
+    <figure>
+      <svg viewBox="0 0 820 230" width="820" height="230" role="img" aria-label="LLM が次のトークンを確率分布から選ぶ仕組みの図">
+        <defs>
+          <marker id="arw-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 1 L8 5 L0 9 Z" fill="#d98a12"/>
+          </marker>
+        </defs>
+        <rect x="14" y="16" width="210" height="196" rx="14" fill="#fffdf8" stroke="#d9d2c3" stroke-width="2"/>
+        <text x="119" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#6b6b6b">ここまでの文脈</text>
+        <rect x="30" y="64" width="178" height="54" rx="10" fill="#e6effc" stroke="#9ec0f2"/>
+        <text x="119" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#1e53ab">「API の応答が</text>
+        <text x="119" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#1e53ab">遅いときの原因は…」</text>
+        <text x="119" y="148" text-anchor="middle" font-size="12" fill="#6b6b6b">次に来そうな言葉を</text>
+        <text x="119" y="166" text-anchor="middle" font-size="12" fill="#6b6b6b">統計的に計算する</text>
+
+        <line x1="228" y1="114" x2="274" y2="114" stroke="#d98a12" stroke-width="2.5" marker-end="url(#arw-o)"/>
+
+        <!-- 確率分布 -->
+        <rect x="280" y="16" width="300" height="196" rx="14" fill="#fffdf8" stroke="#f2b13c" stroke-width="2"/>
+        <text x="430" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#8a5a00">次のトークン候補と確率（イメージ）</text>
+
+        <text x="298" y="76" font-size="13" fill="#2b2b2b">「DB」</text>
+        <rect x="380" y="63" width="136" height="18" rx="5" fill="#2f6fd6"/>
+        <text x="524" y="77" font-size="12" font-weight="700" fill="#2f6fd6">48%</text>
+
+        <text x="298" y="106" font-size="13" fill="#2b2b2b">「通信」</text>
+        <rect x="380" y="93" width="84" height="18" rx="5" fill="#5fb45a"/>
+        <text x="472" y="107" font-size="12" font-weight="700" fill="#2e7d32">29%</text>
+
+        <text x="298" y="136" font-size="13" fill="#2b2b2b">「認証」</text>
+        <rect x="380" y="123" width="44" height="18" rx="5" fill="#f2b13c"/>
+        <text x="432" y="137" font-size="12" font-weight="700" fill="#8a5a00">15%</text>
+
+        <text x="298" y="166" font-size="13" fill="#6b6b6b">その他</text>
+        <rect x="380" y="153" width="24" height="18" rx="5" fill="#d9d2c3"/>
+        <text x="412" y="167" font-size="12" fill="#6b6b6b">8%</text>
+
+        <text x="430" y="198" text-anchor="middle" font-size="11" fill="#6b6b6b">※ temperature が高いほど、1位以外も選ばれやすくなる</text>
+
+        <line x1="584" y1="114" x2="628" y2="114" stroke="#d98a12" stroke-width="2.5" marker-end="url(#arw-o)"/>
+
+        <rect x="634" y="16" width="172" height="196" rx="14" fill="#eef8ec" stroke="#9fd39a" stroke-width="2"/>
+        <text x="720" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">1つ選んで次へ</text>
+        <rect x="652" y="66" width="136" height="44" rx="10" fill="#fff" stroke="#469641" stroke-width="2"/>
+        <text x="720" y="93" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2b2b">「DB」を採用</text>
+        <text x="720" y="138" text-anchor="middle" font-size="12" fill="#2b2b2b">文脈の末尾に足し、</text>
+        <text x="720" y="156" text-anchor="middle" font-size="12" fill="#2b2b2b">同じ計算を1語ずつ</text>
+        <text x="720" y="174" text-anchor="middle" font-size="12" fill="#2b2b2b">終わるまで繰り返す</text>
+      </svg>
+      <figcaption>Fig. 2　LLM は「正解の検索」ではなく、確率分布に沿って次のトークンを1つずつ選び続ける（数値は説明用のイメージ）。</figcaption>
+    </figure>
+
+    <h3>なぜハルシネーションが起き、実務でどう防波堤を作るか</h3>
+    <p>「それらしい言葉の並び」を予測しているだけなので、LLM が知らない社内の仕様や、実在しないライブラリ名・設定オプションであっても、文脈上もっともらしく見えるなら自然な日本語で言い切ってしまいます。これが <strong>ハルシネーション</strong> です。</p>
+    <p>これはモデルの本質的な仕組みから起きるため、プロンプトの工夫だけで完全にゼロにすることはできません。実務では次のように「検証を前提にした流れ」をワークフローに組み込みます。</p>
+
+    <figure>
+      <svg viewBox="0 0 820 140" width="820" height="140" role="img" aria-label="AIの出力を検証してから使う実務ワークフロー図">
+        <defs>
+          <marker id="arw-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 1 L8 5 L0 9 Z" fill="#2b2b2b"/>
+          </marker>
+        </defs>
+        <rect x="16" y="24" width="180" height="92" rx="12" fill="#e6effc" stroke="#9ec0f2" stroke-width="2"/>
+        <text x="106" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#1e53ab">1. AI の出力</text>
+        <text x="106" y="76" text-anchor="middle" font-size="12" fill="#2b2b2b">あくまで「下書き」</text>
+        <text x="106" y="96" text-anchor="middle" font-size="12" fill="#6b6b6b">誤りが混ざる前提</text>
+
+        <line x1="200" y1="70" x2="244" y2="70" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arw-k)"/>
+
+        <rect x="250" y="16" width="330" height="108" rx="12" fill="#fffdf8" stroke="#f2b13c" stroke-width="2.5"/>
+        <text x="415" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#8a5a00">2. 検証ゲート（ワークフローに組み込む）</text>
+        <text x="270" y="66" font-size="12" fill="#2b2b2b">・一次情報で裏取り（公式ドキュメント・仕様書・ソース）</text>
+        <text x="270" y="86" font-size="12" fill="#2b2b2b">・実在チェック（API 名・ライブラリ名・重要な数値）</text>
+        <text x="270" y="106" font-size="12" fill="#2b2b2b">・テスト実行や人のレビュー・別のチェック処理</text>
+
+        <line x1="584" y1="70" x2="628" y2="70" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arw-k)"/>
+
+        <rect x="634" y="24" width="170" height="92" rx="12" fill="#eef8ec" stroke="#9fd39a" stroke-width="2"/>
+        <text x="719" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#2e7d32">3. 採用・反映</text>
+        <text x="719" y="76" text-anchor="middle" font-size="12" fill="#2b2b2b">裏付けが取れた内容</text>
+        <text x="719" y="96" text-anchor="middle" font-size="12" fill="#6b6b6b">だけを本番や共有へ</text>
+      </svg>
+      <figcaption>Fig. 3　AI の出力をそのまま信じず、一次情報・テスト・レビューの検証ゲートを通してから使う。</figcaption>
+    </figure>
+
+    <h3>このページの用語表</h3>
+    <table class="tbl">
+      <thead>
+        <tr><th>用語</th><th>ひとことでいうと</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>対話型インターフェース</td><td>ChatGPT や Claude.ai のように、人間がチャット画面で直接 AI と会話しながら使う入り口。</td></tr>
+        <tr><td>API（エーピーアイ）</td><td>アプリやプログラムから LLM の機能を呼び出すための窓口。自動処理やシステム組み込みに使う。</td></tr>
+        <tr><td>AIDD（AI 駆動開発）</td><td>人間が AI と対話しながら設計・実装・調査を進めていく開発スタイル。</td></tr>
+        <tr><td>トークン</td><td>LLM が文章を扱うときの細かい区切り単位（単語や文字のかたまり）。</td></tr>
+        <tr><td>temperature（温度）</td><td>次のトークンを選ぶときのばらつき具合を調整する設定。低いほど定番に寄り、高いほど多様な候補が出やすい。</td></tr>
+        <tr><td>ハルシネーション</td><td>文法や口調は自然なのに、事実とは異なる内容を AI がもっともらしく生成してしまう現象。</td></tr>
+        <tr><td>一次情報</td><td>公式ドキュメント、実際のソースコード、元の仕様書など、事実を直接確認できる大元の情報。</td></tr>
+      </tbody>
+    </table>
+
+    <h3>出典・参考資料</h3>
+    <ul class="srcs">
+      <li>Google Machine Learning Crash Course「大規模言語モデル」：<a href="https://developers.google.com/machine-learning/crash-course/llm?hl=ja" target="_blank" rel="noopener">https://developers.google.com/machine-learning/crash-course/llm?hl=ja</a></li>
+      <li>AWS「大規模言語モデル (LLM) とは」：<a href="https://aws.amazon.com/jp/what-is/large-language-model/" target="_blank" rel="noopener">https://aws.amazon.com/jp/what-is/large-language-model/</a></li>
+      <li>OpenAI API Docs「Text generation」：<a href="https://developers.openai.com/api/docs/guides/text" target="_blank" rel="noopener">https://developers.openai.com/api/docs/guides/text</a></li>
+      <li>Anthropic Claude Docs「Reduce hallucinations」：<a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations" target="_blank" rel="noopener">https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations</a></li>
+      <li>Google AI for Developers「Text generation」：<a href="https://ai.google.dev/gemini-api/docs/text-generation" target="_blank" rel="noopener">https://ai.google.dev/gemini-api/docs/text-generation</a></li>
+    </ul>
+  </div>
+</details>
+
+<!-- [必須5] セルフチェック -->
+<section class="check" id="selfcheck">
+  <h2>✅ セルフチェック</h2>
+  <p class="lead">ロードマップの2つのサブトピックそれぞれの確認問題です。まず頭の中で答えてから、開いて確かめましょう。答えはすべて、このページの中にあります。</p>
+
+  <div class="ck-group">
+    <h3>2. LLM ＞ 開発での使われ方<span class="rid">s02-3</span></h3>
+    <details class="ans"><summary><span class="qn">Q1</span>チャットとして使う形と、API としてシステムに組み込む形にはどんな違いがありますか。</summary><p>チャット利用は ChatGPT や Claude.ai のような対話型インターフェースを通じて人間が直接会話しながら使う形です。一方 API 組み込みは、プログラムから LLM を呼び出してアプリケーションの処理の一部（分類・要約・生成など）を任せる形です。</p></details>
+    <details class="ans"><summary><span class="qn">Q2</span>チャット利用と API 組み込みは、それぞれどのような場面に向いていますか。</summary><p>チャット利用は探索的な作業やその場限りのやり取りに向いています。API 組み込みは、同じ処理を自動的に繰り返し実行するプロダクトの機能やワークフローに向いています。</p></details>
+    <details class="ans"><summary><span class="qn">Q3</span>AIDD（AI 駆動開発）で主に扱うのは、どちらの使われ方ですか。</summary><p>前者（チャットなどの対話型インターフェース）です。人間が AI と対話しながら探索的に開発を進めていく使い方が AIDD の中心になります。</p></details>
+  </div>
+
+  <div class="ck-group">
+    <h3>2. LLM ＞ 出力の確率的性質<span class="rid">s02-5</span></h3>
+    <details class="ans"><summary><span class="qn">Q1</span>LLM が「次のトークンを予測する」仕組みで動いているとは、どういうことですか。</summary><p>これまでの文脈をもとに次に来そうなトークン候補それぞれに確率を付け、その確率分布に従ってトークンを1つ選び、つなげていくことで文章を生成する仕組みです。temperature などの設定により、常に最高確率のトークンだけが選ばれるとは限りません。</p></details>
+    <details class="ans"><summary><span class="qn">Q2</span>ハルシネーション（事実と違うもっともらしい出力）は、なぜ起こるのですか。</summary><p>LLM は正解をデータベースから検索して答えているのではなく、統計的にもっともらしいトークン列を予測しているだけだからです。その結果、文章としては自然でも事実と異なる内容を正しいかのように生成してしまいます。</p></details>
+    <details class="ans"><summary><span class="qn">Q3</span>「AI の出力は必ず検証する」という前提を、実務ではどう適用すればよいですか。</summary><p>ハルシネーションは仕組み上完全には防げないため、AI の出力は人間・自動テスト・別のチェック処理で検証してから使う前提に立ちます。特に重要な数値や存在の有無（API の有無・ライブラリ名など）は、必ず公式ドキュメントやソースなどの一次情報にあたって裏取りする工程をワークフローに組み込みます。</p></details>
+  </div>
+</section>
+
+<!-- [必須6] 今日の問い -->
+<section class="try" id="try">
+  <h2>🙋 今日の問い：sdpf-spec で試してみよう</h2>
+  <ol>
+    <li>sdpf-spec の質問の仕組み（対話型の使い方）で、気になる機能や API を1つ選びます。</li>
+    <li><b>「この機能で使われている主要なパラメータ名や上限値（数値）を挙げて、根拠になる仕様書の見出しも教えて」</b>と聞いてみます。</li>
+    <li>返ってきた答えのうち、<b>パラメータ名や数値を1つだけ選び、元の仕様書（一次情報）を開いて実在するか・値が合っているか</b>を自分の目で確かめてみます。</li>
+  </ol>
+  <div class="res">
+    <div class="ok"><b>一次情報と一致した（または根拠箇所をすぐ確認できた）</b><p>「対話型で素早く当たりを付け、一次情報で裏取りする」という安全なワークフローをそのまま体感できます。</p></div>
+    <div class="ng"><b>仕様書にない表現や、曖昧な数値が混ざっていた</b><p>まさに「統計的にもっともらしい言葉を選ぶ」性質の現れです。どこまでを AI に任せ、どこからを一次情報で確認するかという線引きの感覚がつかめます。</p></div>
+  </div>
+  <p class="hint">※ 仕様理解と「一次情報で裏取りする」感覚をつかむための小さな実験です。実装やチケット作業は行いません。</p>
+</section>
+
+<!-- [必須] 「読んだ」の記録 -->
+<section class="readbox" id="readbox" aria-label="読んだ記録">
+  <p class="rb-t">このレッスンを読み終えたら</p>
+  <button type="button" class="read-toggle" data-lesson-id="2026-12-22" aria-pressed="false">☐ このレッスンを読んだことにする</button>
+  <p class="rb-n">※「読んだ」の記録はこのブラウザに保存されます（PCとスマホでは別になります）。一覧にも反映されます。</p>
+  <a class="rb-back" href="index.html">📚 レッスン一覧へ戻る</a>
+</section>
+
+<!-- [必須7] フッター -->
+<div class="next">
+  <div class="nt"><b>次回</b>　2. LLM ＞ 学習と推論の分離・推論モデルと標準モデル<small>「知識カットオフと最新情報を渡す仕組み（grounding）、じっくり考えるモデルと速いモデルの使い分け」</small></div>
+</div>
+<nav class="fnav" aria-label="フッター">
+  <a href="index.html">📚 レッスン一覧</a>
+  <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">🗺️ ロードマップ</a>
+</nav>
+
+</main>
+<script>
+/* 「読んだ」の記録（lessons/index.html と同じ localStorage キー） */
+(function(){
+  var KEY='ai_lessons_read_v1';
+  var btn=document.querySelector('.read-toggle[data-lesson-id]');
+  if(!btn)return;
+  var id=btn.getAttribute('data-lesson-id');
+  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'{}');return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}catch(e){return {};}}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  function render(){
+    var r=load()[id]===true;
+    btn.setAttribute('aria-pressed',r?'true':'false');
+    btn.textContent=r?'✓ 読んだ（クリックで未読に戻す）':'☐ このレッスンを読んだことにする';
+  }
+  btn.addEventListener('click',function(){
+    var st=load();
+    if(st[id]===true){delete st[id];}else{st[id]=true;}
+    save(st);render();
+  });
+  window.addEventListener('pageshow',render);
+  window.addEventListener('storage',function(e){if(!e.key||e.key===KEY)render();});
+  render();
+})();
+</script>
+</body>
+</html>
