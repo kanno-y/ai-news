@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIニュース朝刊 2026-12-23</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--sub:#5b6474;--accent:#2f6fed;--warn:#d9480f}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1e232b;--ink:#e8ebf0;--sub:#9aa3b2;--accent:#6e9bff;--warn:#ff8a5c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+header h1{margin:0;font-size:26px}header p{margin:4px 0 0;color:var(--sub)}
+.lead{background:var(--card);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:24px 0}
+.lead b{color:var(--warn)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{border:1px solid var(--sub);background:transparent;color:var(--ink);border-radius:999px;padding:4px 14px;cursor:pointer;font-size:14px}
+.filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sec{margin:20px 0 10px;font-size:19px}
+.none{color:var(--sub);font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:16px}
+.card{background:var(--card);border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px}
+.tag{font-size:12px;color:var(--sub)}
+.card h2{margin:0;font-size:17px;line-height:1.5}.card p{margin:0}
+.try{background:rgba(47,111,237,.12);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}.try b{color:var(--accent)}
+.cmd{display:flex;gap:8px;align-items:flex-start}.cmd code{flex:1;display:block;white-space:pre-wrap;word-break:break-all;padding:6px 8px}
+.card a{color:var(--accent);font-size:14px;text-decoration:none;margin-top:auto}.card a:hover{text-decoration:underline}
+footer{margin-top:32px;color:var(--sub);font-size:13px}
+.tips{margin-top:40px}.sec-h{font-size:21px;margin:0 0 4px}.sec-sub{margin:0 0 16px;color:var(--sub);font-size:14px}
+code{font-size:.9em;background:rgba(127,127,127,.15);padding:0 4px;border-radius:4px}
+.share{border:1px dashed var(--sub);border-radius:8px;padding:8px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.share-h{font-size:12px;color:var(--sub)}.share-t{margin:0;word-break:break-all}
+.copy{align-self:flex-end;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:6px;padding:2px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
+.copy.done{background:var(--accent);color:#fff}
+.must{color:var(--warn);margin-left:6px;font-weight:600}
+.basic,.work{border-radius:8px;padding:8px 12px;font-size:13.5px}.basic{background:rgba(46,160,67,.12);border-left:3px solid #2ea043}.work{background:rgba(191,135,0,.13);border-left:3px solid #bf8700}.basic b{color:#2ea043}.work b{color:#bf8700}
+</style>
+</head><body><div class="wrap">
+<header><h1>AIニュース朝刊</h1><p class="idx-link" style="margin:4px 0"><a href="../index.html" style="color:inherit;font-size:.9em">過去分の一覧 →</a></p><p>2026年12月23日（水）　ニュース5件・Tips2件</p></header>
+<div class="lead"><b>今日のひとこと</b>　まずは手元の Claude Code を最新（v2.1.354 以降）へ更新し、<code>/status</code> で <code>MEMORY.md</code> が上限（200行・25KB）を超えていないか確認してみましょう。余裕があれば、書き込み権限のある MCP サーバー設定（<code>--allow-write</code> など）もあわせて見直すと安心です。</div>
+<div class="filters" id="f"><button class="on" data-c="all">すべて</button><button data-c="must">⚠️ 要確認</button><button data-c="skill">🧭 エージェント活用スキル</button><button data-c="sec">🔒 セキュリティ</button><button data-c="tool">🛠 ツール活用</button></div>
+
+<section data-s="must"><h3 class="sec">⚠️ 要確認</h3><p class="none">今回は、手元の環境で今すぐ必須の破壊的変更・廃止・価格変更はありませんでした（AWS Serverless MCP Server のセキュリティ修正は下の 🔒 を確認してください）。</p></section>
+
+<section data-s="skill"><h3 class="sec">🧭 エージェント活用スキル</h3><div class="grid">
+<article class="card" data-c="skill"><span class="tag">🧭 エージェント活用スキル</span><h2>サブエージェント専用に MCP サーバーを閉じ込め、メイン会話のコンテキスト消費と権限を最小化する</h2><p>Claude Code のサブエージェント定義ファイル（<code>.claude/agents/*.md</code>）に <code>mcpServers</code> をインラインで書くと、そのサーバーはサブエージェントの起動中だけ接続され、メイン会話のコンテキストにツール説明が載らなくなります。さらに <code>tools</code> に必要なツールだけを列挙し <code>Bash</code> や <code>Edit</code> を外せば、ファイル変更をさせない安全な専用ワーカーを作れます。</p><div class="basic"><b>📘 基礎解説：</b>MCP（Model Context Protocol）は AI が外部ツールや API を呼ぶための共通規格で、サブエージェントはメイン会話とは別の記憶領域（コンテキスト）で動く補助 AI です。メイン側に MCP を全部つなぐとツールの説明書だけで記憶領域が圧迫されるため、必要な補助 AI だけに絞ってつなぐ設計が効きます。</div><div class="work"><b>💼 仕事との関係：</b>AWS 調査やフロントエンド検証など複数の MCP を使う開発で、メインの実装エージェントのコンテキストを軽く保ちつつ、誤ってファイルを書き換えない読み取り専用ワーカーを作るのにそのまま使えます。</div><div class="try"><b>👉 やってみる</b>プロジェクトの <code>.claude/agents/</code> に、編集権限（<code>Bash</code>・<code>Edit</code>）を外したサブエージェント定義を1つ作って動きを確かめる。<div class="cmd"><code id="cmd1">---
+name: readonly-inspector
+description: MCP 経由の調査だけを行い、ファイルは変更しない
+mcpServers:
+  - playwright:
+      type: stdio
+      command: npx
+      args: ["-y", "@playwright/mcp@latest"]
+tools:
+  - mcp__playwright__*
+  - Read
+---
+調査結果を箇条書きで要約して返してください。</code><button class="copy" data-target="cmd1">コピー</button></div></div><a href="https://nirmata.com/2026/12/21/how-to-scope-mcp-servers-to-a-claude-code-subagent/" target="_blank">Nirmata：How to scope MCP servers to a Claude Code subagent（12月21日） ↗</a></article>
+
+<article class="card" data-c="skill"><span class="tag">🧭 エージェント活用スキル</span><h2>Next.js の画面変更を Playwright MCP 付きのブラウザ確認サブエージェントに任せ、逆テストで検知力を確かめる</h2><p>メインの会話で直接ブラウザ操作をすると、画面のスナップショットやクリック履歴でコンテキストがすぐ埋まり、コード変更の文脈が薄れます。ブラウザ確認を Playwright MCP 付きのサブエージェントに分離し、導入時は「わざと間違った期待見出し」を渡して本当に不一致を報告するかを確かめる（逆テスト）ことで、「問題ありません」と雑に返される事故を防げます。</p><div class="basic"><b>📘 基礎解説：</b>Playwright はブラウザを自動操作して画面を検証するツールで、Playwright MCP はそれを AI エージェントから操作できるようにした接続口です。AI に「確認して」とだけ頼むと表面だけ見て合格と言いがちなので、わざと失敗する条件で正しくエラーを拾えるか試すのが逆テストです。</div><div class="work"><b>💼 仕事との関係：</b>Next.js 15 や Storybook の画面修正後に、開発サーバー上の表示崩れやリンク遷移をエージェントへ自動で点検させる仕組みとしてそのまま導入できます（Node.js 20 以上が必要）。</div><div class="try"><b>👉 やってみる</b>Playwright MCP 付きのサブエージェントを作ったら、まず Next.js の開発サーバーを起動し、わざと存在しない見出しを期待値にして「ちゃんと NG を返すか」を Claude Code に試させる。<div class="cmd"><code id="cmd2">browser-tester サブエージェントを使って http://localhost:3000 を開き、見出しに「存在しないテスト見出し」が表示されているか確認して。実際の見出しテキストと合否、確認した URL を報告して。</code><button class="copy" data-target="cmd2">コピー</button></div></div><a href="https://www.velza.com/blog/claude-code-playwright-browser-subagent/" target="_blank">Velza：Giving Claude Code a Playwright Browser Subagent（12月13日） ↗</a></article>
+</div></section>
+
+<section data-s="sec"><h3 class="sec">🔒 セキュリティ</h3><div class="grid">
+<article class="card" data-c="sec"><span class="tag">🔒 セキュリティ</span><h2>AWS Serverless MCP Server（0.2.5 未満）のテンプレートインジェクションを教訓に、書き込み許可付き MCP の権限を点検する（CVE-2026-155803）</h2><p>AWS は 12月21日、AWS Serverless MCP Server（0.2.5 未満）の Web アプリデプロイ機能にテンプレートインジェクションの脆弱性があると公表しました。README 推奨の <code>--allow-write</code> 付きで起動している場合、エージェントが処理した外部コンテンツ経由で、意図しない IAM ロール作成や CloudFront Function の書き換えにつながるおそれがあります。</p><div class="basic"><b>📘 基礎解説：</b>テンプレートインジェクションは、設定ひな形（ここでは CloudFormation テンプレート）へ外部から渡された文字をそのまま埋め込んだ結果、本来意図しない命令やリソース定義まで実行されてしまう弱点です。AI は外部の文書やコードを読むため、書き込み権限（<code>--allow-write</code>）があると被害がインフラ変更まで広がります。</div><div class="work"><b>💼 仕事との関係：</b>AWS の Lambda・IaC・CloudFormation 周りで MCP サーバーを使う際の直接的な注意点であり、普段から書き込み系 MCP を最小権限で運用し、デプロイ済みスタックの IAM ロールを点検する習慣につながります。</div><div class="try"><b>👉 やってみる</b>手元の設定ファイル（<code>.mcp.json</code> や <code>~/.claude.json</code> など）で AWS 系 MCP に <code>--allow-write</code> が付いていないか点検し、AWS Serverless MCP Server を使っている場合は 0.2.5 以降へ更新したうえで CloudFormation スタックの IAM ロールを確認する。<div class="cmd"><code id="cmd3">grep -rn "allow-write|aws-serverless-mcp-server" .mcp.json ~/.claude.json ~/.cursor/ 2>/dev/null</code><button class="copy" data-target="cmd3">コピー</button></div></div><a href="https://aws.amazon.com/security/security-bulletins/2026-237-aws/" target="_blank">AWS Security Bulletins：CVE-2026-155803（2026-237-AWS・12月21日） ↗</a></article>
+</div></section>
+
+<section data-s="tool"><h3 class="sec">🛠 ツール活用</h3><div class="grid">
+<article class="card" data-c="tool"><span class="tag">🛠 ツール活用</span><h2>Claude Code v2.1.354 の <code>sandbox.filesystem.ask</code> と <code>MEMORY.md</code> 上限警告を使い、機密パス保護とメモリ肥大化を防ぐ</h2><p>12月21日の v2.1.354（22日にバグ修正の v2.1.355）で、Claude Opus 5.6 / Sonnet 5.6（1M コンテキスト）が既定モデルになったほか、サンドボックス内のコマンドが指定パスを開く前に毎回確認を出せる <code>sandbox.filesystem.ask</code> と、自動メモリの <code>MEMORY.md</code> が 200行または 25KB の読み込み上限を超えたときの警告・<code>/status</code> 表示が追加されました。</p><div class="basic"><b>📘 基礎解説：</b>サンドボックスは AI が実行するコマンドの影響範囲を閉じ込める「砂場」のような保護枠です。<code>sandbox.filesystem.ask</code> を使うと「普段は自由に動かしてよいが、環境変数や認証情報など特定の場所だけは必ず人間に確認する」という細かい歯止めをかけられます。</div><div class="work"><b>💼 仕事との関係：</b>AWS 認証情報や <code>.env</code> を扱うリポジトリで Claude Code を安全に動かしつつ、自動メモリが上限を超えて指示が抜け落ちるのを <code>/status</code> で早期に気づくのに役立ちます。</div><div class="try"><b>👉 やってみる</b>Claude Code を更新して <code>/status</code> で <code>MEMORY.md</code> の状態を確認し、<code>.claude/settings.json</code> に確認を出したいパスを <code>sandbox.filesystem.ask</code> として追加する。<div class="cmd"><code id="cmd4">claude update &amp;&amp; claude --version</code><button class="copy" data-target="cmd4">コピー</button></div></div><a href="https://code.claude.com/docs/en/changelog" target="_blank">Claude Code Docs：Changelog v2.1.354 / v2.1.355（12月21〜22日） ↗</a></article>
+
+<article class="card" data-c="tool"><span class="tag">🛠 ツール活用</span><h2>Orca v1.4.319 の「エージェント CLI 自動更新」と実験機能「Threads」で、モデル更新とちょっとした相談を軽くする</h2><p>12月22日の Orca v1.4.319 で、Claude Code がアイドル状態のあいだに CLI を自動で最新化する機能（macOS / Linux のネイティブ導入が対象）がデフォルト有効になりました。あわせて、プロジェクトやボットを用意せずに左サイドバーから素早く会話を始め、全ワークスペースのエージェント会話を1か所で一覧できる実験機能「Threads」も追加されています。</p><div class="basic"><b>📘 基礎解説：</b>CLI はターミナルから操作するコマンドライン版のツールで、AI エージェントは新モデル対応やセキュリティ修正が頻繁に入るため、古い版のまま使うと最新モデルが見えないことがあります。自動更新と Threads を組み合わせると、環境メンテナンスと単発の相談の両方の手間を減らせます。</div><div class="work"><b>💼 仕事との関係：</b>普段 Orca 経由で Claude Code を使っている開発環境で、Opus 5.6 などの新モデルを追いやすくし、AWS や Next.js のちょっとした仕様確認をリポジトリに紐づけず相談するのに便利です。</div><div class="try"><b>👉 やってみる</b>Orca を v1.4.319 へ更新し、Settings で <code>Threads</code> を検索して実験機能をオンにしてみる。もし Claude Opus 5.6 が選択肢に見えない場合は、ターミナルで <code>claude update</code> を実行する。<div class="cmd"><code id="cmd5">claude update</code><button class="copy" data-target="cmd5">コピー</button></div></div><a href="https://github.com/stablyai/orca/releases/tag/v1.4.319" target="_blank">Orca Releases：v1.4.319（12月22日） ↗</a></article>
+</div></section>
+
+<section class="tips"><h2 class="sec-h">👥 チームに共有したいTips</h2><p class="sec-sub">明日から真似できる、エージェント活用とツールの使い方のコツ</p><div class="grid">
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>Claude Code の <code>/skill-doctor</code> で「一度も使っていないのに毎ターンコンテキストを使うスキル」を棚卸しする</h2><p>登録されているスキルの一覧は毎ターン少しずつコンテキストを消費します。<code>/skill-doctor</code> を実行すると、各スキルのコンテキスト消費量と使用回数が表示され（対話画面では <code>/plugin</code> の Stats タブで開き、<code>-p</code> ではテキスト出力）、一度も呼ばれていないスキルとオフにする場所を教えてくれます。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share1">Claude Code に入れているスキルが増えると、使っていないものでも毎ターン少しずつコンテキストを消費してしまいます。/skill-doctor を実行すると、各スキルのコストと使用回数、一度も呼ばれていないスキルと無効化場所を一覧で確認できるので、定期的な棚卸しに便利です。 https://code.claude.com/docs/en/skills</p><button class="copy" data-target="share1">コピー</button></div><a href="https://code.claude.com/docs/en/skills" target="_blank">Claude Code Docs：Extend Claude with skills（Find unused skills） ↗</a></article>
+
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>Claude Code の実験的 advisor 機能は 2027年1月5日に既定オフへ — セカンドオピニオンはサブエージェントで頼む</h2><p>Anthropic は 12月21日、Claude Code CLI・Claude Desktop・VS Code で提供していた実験的な advisor 機能を、2027年1月5日から既定でオフにすると発表しました（Anthropic 直接 API・アプリ利用時が対象、AWS Marketplace の Claude Enterprise は除外）。別モデルの視点が欲しいときは、強いモデルを指定したサブエージェントに相談するよう案内されています。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share2">Claude Code の実験的な advisor 機能が、2027年1月5日からデフォルトでオフになるそうです（当面は環境変数で再有効化も可能）。設計レビューなどで強いモデルのセカンドオピニオンが欲しいときは、そのモデルを指定したサブエージェントに依頼する形へ切り替えておくとスムーズです。 https://claude.com/changelog/claude-code-advisor-turns-off-by-default</p><button class="copy" data-target="share2">コピー</button></div><a href="https://claude.com/changelog/claude-code-advisor-turns-off-by-default" target="_blank">Anthropic Changelog：The experimental advisor in Claude Code turns off in January（12月21日） ↗</a></article>
+</div></section>
+<footer>出典は各リンク先の一次情報・報道記事です。</footer></div><script>
+document.getElementById('f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+document.querySelectorAll('#f button').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('section[data-s]').forEach(s=>s.style.display=(b.dataset.c==='all'||s.dataset.s===b.dataset.c)?'':'none');});
+</script><script>
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);return ok}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.target).textContent;let ok=false;
+try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true}}catch(e){}
+if(!ok)ok=fallbackCopy(t);b.textContent=ok?'コピーしました':'コピーできませんでした';b.classList.toggle('done',ok);setTimeout(()=>{b.textContent='コピー';b.classList.remove('done')},1800)}));
+</script><p class="idx-link" style="text-align:center;margin:24px 0 32px"><a href="../index.html" style="color:inherit">← 過去分の一覧へ</a></p>
+</body></html>
