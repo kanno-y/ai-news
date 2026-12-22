@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI が「昨日のニュース」を知らない理由と、じっくり考えるモデルの使い分け（2026-12-23）</title>
+<style>
+:root{
+  --bg:#fbf7ee; --paper:#fffdf8; --ink:#2b2b2b; --dim:#6b6b6b; --line:#d9d2c3;
+  --blue:#2f6fd6; --blue-bg:#e6effc; --orange:#f2b13c; --green:#5fb45a; --green-bg:#eef8ec; --red:#c4472f; --red-bg:#fbeae5;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans CJK JP","Noto Sans JP","Meiryo",sans-serif;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --mono:"Noto Sans Mono CJK JP","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:17px}
+main{max-width:1120px;margin:0 auto;padding:36px 28px 64px}
+img,svg{max-width:100%}
+.eyebrow{margin:0;color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.04em}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.3;margin:6px 0 8px}
+.sub{margin:0 0 24px;font-size:clamp(17px,2vw,21px);color:#4a4a4a}
+
+/* 3行まとめ */
+.concl{background:var(--paper);border:3px solid var(--blue);border-radius:20px;padding:18px 24px 18px 20px;margin:0 0 36px}
+.concl h2{margin:0 0 8px;font-size:18px;color:var(--blue)}
+.concl ol{margin:0;padding-left:1.6em}
+.concl li{font-size:clamp(17px,2vw,21px);font-weight:700;margin:4px 0}
+
+/* eli5 ブロック */
+.block{margin:0 0 30px}
+.block h2{font-size:clamp(21px,2.6vw,28px);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.block h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--orange);color:#fff;font-size:.8em;flex:none}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
+.card{background:#fff;border:4px solid #ffd27a;border-radius:22px;padding:18px 10px;text-align:center;min-width:0}
+.emoji{font-size:clamp(44px,5.5vw,64px);line-height:1.1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",var(--font)}
+.card p{font-size:clamp(15px,1.7vw,19px);font-weight:700;margin:8px 0 0;line-height:1.45}
+.card small{display:block;font-weight:400;color:var(--dim);font-size:14px;margin-top:4px;line-height:1.4}
+.arw{align-self:center;font-size:28px;color:#c79a3a;font-weight:700}
+.note{margin:12px 0 0;font-size:clamp(16px,1.8vw,19px)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#fff;border:4px solid #9ad0ff;border-radius:22px;padding:20px 18px;text-align:center}
+.panel.green{border-color:#a8e6a3}
+.panel.orange{border-color:#ffd27a}
+.panel .emoji{font-size:clamp(42px,4.8vw,56px)}
+.panel .t{font-size:clamp(18px,2.1vw,23px);font-weight:700;margin:6px 0 10px}
+.panel p{font-size:clamp(15px,1.7vw,18px);margin:8px 0 0}
+.panel ul{text-align:left;margin:8px auto 0;padding-left:1.3em;display:inline-block;font-size:clamp(15px,1.7vw,18px)}
+.panel li{margin:4px 0}
+
+.axes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.ax{background:#fff;border:2px solid #b7cdf2;border-radius:14px;padding:14px 12px;text-align:center}
+.ax b{display:block;color:var(--blue);font-size:17px;margin-bottom:4px}
+.ax span{font-size:14px;color:#444;line-height:1.5;display:block}
+
+/* サブトピック見出しタグ */
+.subtag{display:inline-block;margin:0 0 8px;padding:3px 11px;border-radius:999px;background:var(--blue-bg);color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.02em}
+
+/* もう一歩くわしく */
+details.more{margin:40px 0 36px;border:2px solid var(--line);border-radius:16px;background:var(--paper)}
+details.more>summary{cursor:pointer;list-style:none;padding:18px 22px;font-size:clamp(20px,2.4vw,26px);font-weight:700;display:flex;align-items:center;gap:12px;border-radius:14px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▶";font-size:.7em;color:var(--blue);transition:transform .2s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more>summary small{font-weight:400;font-size:.6em;color:var(--dim);margin-left:auto}
+.deep{padding:4px 26px 28px;border-top:1px solid var(--line)}
+.deep section{margin-top:32px}
+.deep .k{margin:0;color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.06em}
+.deep h3{font-family:var(--serif);font-size:clamp(20px,2.3vw,26px);margin:2px 0 12px;line-height:1.4}
+.deep h4{font-size:18px;margin:20px 0 8px}
+.deep p{margin:10px 0;max-width:46em}
+.deep figure{margin:14px 0;background:
+  radial-gradient(circle, #e3ddcf 1px, transparent 1px) 0 0/18px 18px, #f7f3ea;
+  border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
+.deep figcaption{font-size:15px;color:#444;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.fign{font-weight:700;margin-right:.6em;color:var(--dim)}
+.hint{font-size:14px;color:var(--dim)}
+
+/* 比較ボックス */
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.cmpbox{background:#fff;border:1.5px solid #b9b2a3;border-radius:10px;padding:14px 14px;text-align:left}
+.cmpbox.blue{border-color:#9ec0f2;background:#f5f9ff}
+.cmpbox.good{border-color:#9fd39a;background:#f6fbf5}
+.cmpbox h4{margin:0 0 6px;font-size:16px}
+.cmpbox ul{margin:0;padding-left:1.3em;font-size:15px}
+.cmpbox li{margin:4px 0}
+
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;background:#fff;margin-top:10px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{background:#f1ece0}
+.tbl small{display:block;color:var(--dim)}
+
+/* ロードマップ表示 */
+.rm{background:var(--blue-bg);border:2px solid #b7cdf2;border-radius:14px;padding:12px 16px;margin:0 0 22px;font-size:16px}
+.rm .rm-h{font-weight:700;color:var(--blue);margin:0 0 4px;font-size:15px}
+.rm a{color:var(--blue);font-weight:700;word-break:break-all}
+.rm ul{margin:6px 0 0;padding-left:1.3em}
+.rm li{margin:2px 0}
+.rm .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:6px}
+.rm small{display:block;color:var(--dim);margin-top:6px;font-size:13px}
+.topnav{font-size:14px;margin:0 0 10px}
+.topnav a{color:var(--blue)}
+
+/* セルフチェック */
+.check{background:#fff;border:4px solid var(--blue);border-radius:22px;padding:20px 24px;margin:0 0 28px}
+.check>h2{margin:0 0 4px;font-size:clamp(21px,2.6vw,28px)}
+.check>.lead{margin:0 0 12px;color:var(--dim);font-size:15px}
+.ck-group h3{font-size:18px;margin:18px 0 6px;color:var(--blue)}
+.ck-group .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:8px;font-weight:400}
+details.ans{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--paper)}
+details.ans>summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::after{content:"答えを見る ▾";margin-left:auto;flex:none;font-weight:400;font-size:13px;color:var(--blue)}
+details.ans[open]>summary::after{content:"閉じる ▴"}
+details.ans .qn{color:var(--blue);flex:none}
+details.ans p{margin:0;padding:10px 14px 12px;background:var(--green-bg);border-radius:0 0 10px 10px}
+
+/* 今日の問い */
+.try{background:#fff;border:4px solid var(--orange);border-radius:22px;padding:22px 24px;margin-top:8px}
+.try h2{margin:0 0 10px;font-size:clamp(21px,2.6vw,28px)}
+.try ol{margin:0 0 12px;padding-left:1.5em;font-size:clamp(16px,1.9vw,19px)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res div{border-radius:12px;padding:12px 14px;background:var(--bg)}
+.res b{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.res .ok b{background:var(--green)}
+.res .ng b{background:#d98a1f}
+.res p{margin:4px 0 0}
+
+/* 「読んだ」の記録 */
+.readbox{margin-top:28px;background:var(--paper);border:3px solid var(--blue);border-radius:18px;padding:18px 18px 14px;text-align:center}
+.readbox .rb-t{margin:0 0 10px;font-weight:700;font-size:clamp(16px,1.9vw,19px)}
+.read-toggle{display:inline-block;max-width:100%;font:inherit;font-size:clamp(16px,2vw,20px);font-weight:700;line-height:1.5;padding:12px 22px;border-radius:14px;cursor:pointer;background:var(--blue);border:3px solid var(--blue);color:#fff}
+.read-toggle:hover{filter:brightness(1.06)}
+.read-toggle[aria-pressed="true"]{background:var(--green-bg);border-color:#9fd39a;color:#2e7d32}
+.read-toggle:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.readbox .rb-n{margin:10px 0 0;color:var(--dim);font-size:13px}
+.readbox .rb-back{display:inline-block;margin-top:6px;color:var(--blue);font-weight:700}
+
+/* フッター */
+.next{margin-top:28px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.next b{color:var(--blue)}
+.next .nt{flex:1 1 100%}
+.next .nt small{display:block;color:var(--dim)}
+.fnav{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.fnav a{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--blue);font-weight:700;text-decoration:none}
+.fnav a:hover{background:var(--blue-bg)}
+
+.srcs{margin:8px 0 0;padding-left:1.3em;font-size:15px}
+.srcs li{margin:4px 0;word-break:break-all}
+
+@media (max-width:760px){
+  main{padding:22px 14px 48px}
+  .concl{padding:14px 14px 14px 12px}
+  .steps{grid-template-columns:1fr 1fr;gap:10px}
+  .steps .arw{display:none}
+  .two,.axes,.cmp2,.res{grid-template-columns:1fr}
+  .deep{padding:4px 12px 20px}
+  .deep figure{padding:12px 10px 8px}
+  details.more>summary{padding:14px}
+  details.more>summary small{display:none}
+  .tbl td:first-child,.tbl th:first-child{white-space:normal;width:30%;font-size:14px;word-break:break-all}
+  .check{padding:16px 14px}
+  .try{padding:16px 14px}
+}
+</style>
+</head>
+<body>
+<main>
+
+<!-- [必須1] ヘッダー -->
+<p class="topnav"><a href="index.html">← レッスン一覧へ</a></p>
+<p class="eyebrow">2026-12-23（水）｜ 10分ミニレッスン</p>
+<h1>AI が「昨日のニュース」を知らない理由と、じっくり考えるモデルの使い分け</h1>
+<p class="sub">モデルの記憶が「ある日付」で止まっている理由と、最新情報を渡す仕組み（grounding）、そして「速いモデル」と「深く考えるモデル」の選び方を10分で整理します。</p>
+
+<div class="rm">
+  <p class="rm-h">🗺️ ロードマップの現在地（2 / 21 トピック：LLM）</p>
+  <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai</a>
+  <ul>
+    <li><b>2 / 21　トピック：LLM ＞ 学習と推論の分離</b><span class="rid">s02-6</span></li>
+    <li><b>2 / 21　トピック：LLM ＞ 推論モデルと標準モデル</b><span class="rid">s02-7</span></li>
+  </ul>
+  <small>※ ロードマップ画面を開くには Google ログインが必要です。この記事を読むと、上記2つのサブトピックのセルフチェック（各3問・計6問）にチェックを入れられます。</small>
+</div>
+
+<!-- [必須2] 3行まとめ -->
+<section class="concl" aria-label="3行まとめ">
+  <h2>今日の3行まとめ</h2>
+  <ol>
+    <li>LLM の記憶は学習データの区切り時点（知識カットオフ）で止まっており、普段の会話（推論）でモデルの中身が書き換わることはない。</li>
+    <li>最新情報や社内の仕様を扱わせるには、検索や API などのツール経由で外部から都度コンテキストに渡す（grounding）設計が必要になる。</li>
+    <li>すぐ答える「標準モデル」と、内部で段階的に考えてから答える「推論モデル」は、精度と速度・コストのバランスを見てタスクごとに使い分ける。</li>
+  </ol>
+</section>
+
+<!-- [必須3] eli5 パート -->
+<section class="block">
+  <span class="subtag">2. LLM ＞ 学習と推論の分離</span>
+  <h2><span class="n">1</span>AI の頭の中は「印刷済みの百科事典」——最新情報は都度メモで渡す</h2>
+  <div class="steps" aria-label="学習と推論の分離の4ステップ">
+    <div class="card">
+      <div class="emoji">📚</div>
+      <p>① 学習で記憶が固まる</p>
+      <small>ある時点までの情報で勉強し、中身（重み）が固定される＝<b>知識カットオフ</b></small>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <div class="emoji">💬</div>
+      <p>② 会話しても中身は変わらない</p>
+      <small>推論（会話）で新しい事実を教えても、次の新しい会話には引き継がれない</small>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <div class="emoji">❓</div>
+      <p>③ 最新・社内情報は知らない</p>
+      <small>昨日出たライブラリや社内仕様は、モデル単体では正しく答えられない</small>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <div class="emoji">🔎</div>
+      <p>④ ツールで外部から渡す</p>
+      <small>検索や API で取って来て会話の材料に添える＝<b>grounding</b></small>
+    </div>
+  </div>
+  <p class="note">「学習（勉強して本を印刷する）」と「推論（本を見ながら質問に答える）」は完全に別工程です。印刷後に起きたことを答えてもらうには、<b>最新の資料をその場で手渡す仕組み</b>が要ります。</p>
+</section>
+
+<section class="block">
+  <span class="subtag">2. LLM ＞ 推論モデルと標準モデル</span>
+  <h2><span class="n">2</span>「すぐ答えるモデル」と「下書きしてから答えるモデル」</h2>
+  <div class="two">
+    <div class="panel">
+      <div class="emoji">⚡</div>
+      <p class="t">標準モデル（Standard）</p>
+      <p>入力をもらうと<b>すぐ回答を書き始める</b></p>
+      <ul>
+        <li><b>強み：</b>応答が速く、トークン消費も少ないため低コスト</li>
+        <li><b>向く仕事：</b>文章の分類・要約、フォーマット変換、定型的なコード補完や下書き</li>
+      </ul>
+    </div>
+    <div class="panel green">
+      <div class="emoji">🧠</div>
+      <p class="t">推論モデル（Reasoning）</p>
+      <p>答える前に<b>内部で長い思考プロセス</b>を挟む</p>
+      <ul>
+        <li><b>強み：</b>数学・多段階の論理チェック・複雑な問題で精度が高い</li>
+        <li><b>注意点：</b>考える分だけ<b>遅く・コストが高くなりやすい</b></li>
+        <li><b>向く仕事：</b>複雑な設計判断、原因が入り組んだデバッグ、仕様の矛盾探し</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <span class="subtag">実務での使い分けの目安</span>
+  <h2><span class="n">3</span>迷ったら「知識の新しさ」と「考える深さ」の2軸で見る</h2>
+  <div class="axes">
+    <div class="ax"><b>最新の仕様・社内ルール？</b><span>モデル任せにせず、検索・API・ドキュメント参照（grounding）で材料を渡す</span></div>
+    <div class="ax"><b>単純・大量・速さ重視？</b><span>標準モデルを選んで、待ち時間とコストを抑える</span></div>
+    <div class="ax"><b>複雑・失敗コストが高い？</b><span>推論モデルを選んで、思考時間をかけてでも精度を取る</span></div>
+  </div>
+</section>
+
+<!-- [必須4] もう一歩くわしく -->
+<details class="more" id="more">
+  <summary>📖 もう一歩くわしく <small>図・比較表・用語表・出典（約5分）</small></summary>
+  <div class="deep">
+
+    <section>
+      <p class="k">2. LLM ＞ 学習と推論の分離</p>
+      <h3>なぜ会話で教えても覚えず、最新情報にはツールが要るのか</h3>
+      <p>LLM が作られる流れは、大きく<b>「学習（トレーニング）」</b>と<b>「推論（インファレンス）」</b>の2つに分かれています。学習では膨大な文章データから言葉のつながりを学び、モデルの内部パラメータ（重み）を決めます。この学習データが集められた区切り時点が<b>「知識カットオフ（Knowledge Cutoff）」</b>です。</p>
+      <p>ひとたび学習が終わって公開されたモデルの重みは固定されます。私たちがチャットや API でやり取りする「推論」の場面で新しい事実を伝えても、モデルの重み自体が自動で書き換わることはありません。そのため、会話（セッション）を新しく開くと、先ほど教えた事実はきれいさっぱりリセットされます。</p>
+      <p>この性質があるため、カットオフ以降のニュース、新しくリリースされたライブラリ、あるいは自社だけの設計書（SDPF の仕様など）を正確に扱わせたいときは、モデルを再学習させるのではなく、<b>検索・API・ツール呼び出しを通じて外部から最新情報を取得し、その都度コンテキスト（入力材料）として渡す</b>設計をとります。こうして外部の確かな情報に回答を根拠づける手法を、一般に <b>grounding（グラウンディング）</b> と呼びます。</p>
+
+      <figure>
+        <svg viewBox="0 0 820 260" width="100%" role="img" aria-label="学習済み知識と推論時に渡す情報（grounding）の違い">
+          <defs>
+            <marker id="arw-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 1 L8 5 L0 9 Z" fill="#2f6fd6"/>
+            </marker>
+            <marker id="arw-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 1 L8 5 L0 9 Z" fill="#469641"/>
+            </marker>
+          </defs>
+          <!-- 左：学習フェーズ -->
+          <rect x="14" y="16" width="236" height="228" rx="14" fill="#fffdf8" stroke="#9ec0f2" stroke-width="2"/>
+          <text x="132" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#1e53ab">① 学習フェーズ（事前）</text>
+          <rect x="32" y="58" width="200" height="58" rx="10" fill="#e6effc" stroke="#9ec0f2"/>
+          <text x="132" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#2b2b2b">膨大な学習データ</text>
+          <text x="132" y="103" text-anchor="middle" font-size="12" fill="#6b6b6b">（知識カットオフまで）</text>
+          <line x1="132" y1="118" x2="132" y2="146" stroke="#2f6fd6" stroke-width="2.5" marker-end="url(#arw-b)"/>
+          <rect x="32" y="152" width="200" height="74" rx="10" fill="#fff" stroke="#2f6fd6" stroke-width="2"/>
+          <text x="132" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#1e53ab">モデルの重み（固定）</text>
+          <text x="132" y="198" text-anchor="middle" font-size="12" fill="#6b6b6b">会話しても自動更新されない</text>
+          <text x="132" y="215" text-anchor="middle" font-size="12" fill="#c4472f">カットオフ後・社内情報は不在</text>
+
+          <!-- 中央矢印 -->
+          <line x1="254" y1="188" x2="300" y2="188" stroke="#2f6fd6" stroke-width="2.5" marker-end="url(#arw-b)"/>
+
+          <!-- 右：推論フェーズ -->
+          <rect x="306" y="16" width="500" height="228" rx="14" fill="#fffdf8" stroke="#9fd39a" stroke-width="2"/>
+          <text x="556" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#2e7d32">② 推論フェーズ（毎回リクエストごと）</text>
+
+          <!-- 外部ツール -->
+          <rect x="326" y="58" width="214" height="76" rx="10" fill="#eef8ec" stroke="#469641" stroke-width="2"/>
+          <text x="433" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">ツール・検索・API 呼び出し</text>
+          <text x="433" y="102" text-anchor="middle" font-size="12" fill="#2b2b2b">Web検索 / 社内仕様書 / DB など</text>
+          <text x="433" y="121" text-anchor="middle" font-size="11" fill="#469641">（外部から最新情報を取得＝grounding）</text>
+
+          <line x1="433" y1="136" x2="433" y2="158" stroke="#469641" stroke-width="2.5" marker-end="url(#arw-g)"/>
+
+          <!-- コンテキスト -->
+          <rect x="326" y="164" width="214" height="62" rx="10" fill="#fff" stroke="#d9d2c3" stroke-width="2"/>
+          <text x="433" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#2b2b2b">推論時のコンテキスト</text>
+          <text x="433" y="208" text-anchor="middle" font-size="12" fill="#6b6b6b">質問 ＋ 取得した資料（一時的）</text>
+
+          <line x1="544" y1="194" x2="588" y2="194" stroke="#469641" stroke-width="2.5" marker-end="url(#arw-g)"/>
+
+          <!-- LLM推論と回答 -->
+          <rect x="594" y="114" width="194" height="112" rx="12" fill="#e6effc" stroke="#2f6fd6" stroke-width="2"/>
+          <text x="691" y="144" text-anchor="middle" font-size="14" font-weight="700" fill="#1e53ab">固定された重み</text>
+          <text x="691" y="164" text-anchor="middle" font-size="13" fill="#2b2b2b">× 今回のコンテキスト</text>
+          <line x1="614" y1="178" x2="768" y2="178" stroke="#9ec0f2" stroke-width="1.5"/>
+          <text x="691" y="202" text-anchor="middle" font-size="14" font-weight="700" fill="#2e7d32">最新情報に基づく回答</text>
+          <text x="691" y="219" text-anchor="middle" font-size="11" fill="#6b6b6b">※ セッション終了で記憶は残らない</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 1</span>学習済みの知識（モデルの重み）は固定されており、最新情報や社内固有の情報は推論時にツール経由でコンテキストへ補う（grounding）。</figcaption>
+      </figure>
+
+      <div class="cmp2">
+        <div class="cmpbox blue">
+          <h4>学習済みの知識（モデルの重み）</h4>
+          <ul>
+            <li><b>決まるタイミング：</b>事前の学習（トレーニング）時</li>
+            <li><b>鮮度：</b>知識カットオフ時点までで固定</li>
+            <li><b>持続性：</b>すべての会話で共通に使えるが、対話では自動更新されない</li>
+          </ul>
+        </div>
+        <div class="cmpbox good">
+          <h4>推論時に渡す情報（コンテキスト）</h4>
+          <ul>
+            <li><b>決まるタイミング：</b>質問・リクエストの都度（入力やツール経由）</li>
+            <li><b>鮮度：</b>いま現在の最新情報や社内固有データも渡せる</li>
+            <li><b>持続性：</b>そのセッション内だけの一時的な情報（別セッションには引き継がれない）</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="k">2. LLM ＞ 推論モデルと標準モデル</p>
+      <h3>内部で考える「推論モデル」と、速度・コストのトレードオフ</h3>
+      <p>従来の<b>標準モデル</b>は、ユーザーからの入力を受け取ると、そのまま回答文のトークンを最初から生成し始めます。一方、<b>推論モデル（Reasoning model）</b>は、最終的な回答を返す前に、モデル内部で長い思考過程（段階的に仮説を立てて検証する、チェーン・オブ・ソートに近い内部処理）を実行します。</p>
+      <p>この内部思考のおかげで、数学の問題、複数の制約を同時に満たす設計判断、原因が入り組んだバグ調査といった<b>多段階の論理が必要なタスク</b>では、推論モデルの方が高い精度を出しやすくなります。その反面、考えるステップが増えるため<b>応答までの待ち時間（レイテンシ）が長くなり、思考に使われるトークン分だけコストも高くなりやすい</b>というトレードオフが生じます。</p>
+      <p>したがって「常に最強の推論モデルを使えばよい」わけではなく、タスクの難易度・求める精度・許容できる待ち時間とコストを見比べて使い分けるのが実務の基本です。</p>
+
+      <figure>
+        <svg viewBox="0 0 820 245" width="100%" role="img" aria-label="標準モデルと推論モデルの処理とトレードオフの比較">
+          <defs>
+            <marker id="arw-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 1 L8 5 L0 9 Z" fill="#d98a12"/>
+            </marker>
+          </defs>
+          <!-- 上段：標準モデル -->
+          <rect x="14" y="14" width="792" height="96" rx="14" fill="#fffdf8" stroke="#9ad0ff" stroke-width="2"/>
+          <text x="34" y="42" font-size="15" font-weight="700" fill="#1e53ab">標準モデル（すぐ答える）</text>
+          <rect x="34" y="54" width="120" height="40" rx="8" fill="#e6effc" stroke="#9ec0f2"/>
+          <text x="94" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="#2b2b2b">入力</text>
+          <line x1="158" y1="74" x2="218" y2="74" stroke="#2f6fd6" stroke-width="2.5" marker-end="url(#arw-b)"/>
+          <rect x="224" y="54" width="170" height="40" rx="8" fill="#fff" stroke="#2f6fd6" stroke-width="2"/>
+          <text x="309" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="#1e53ab">そのまま回答を生成</text>
+          <text x="424" y="68" font-size="13" font-weight="700" fill="#2e7d32">速い ／ 低コスト</text>
+          <text x="424" y="88" font-size="12" fill="#6b6b6b">分類・要約・変換など単純〜定型タスク向き</text>
+
+          <!-- 下段：推論モデル -->
+          <rect x="14" y="126" width="792" height="106" rx="14" fill="#fffdf8" stroke="#a8e6a3" stroke-width="2"/>
+          <text x="34" y="154" font-size="15" font-weight="700" fill="#2e7d32">推論モデル（内部で考えてから答える）</text>
+          <rect x="34" y="168" width="120" height="44" rx="8" fill="#e6effc" stroke="#9ec0f2"/>
+          <text x="94" y="195" text-anchor="middle" font-size="13" font-weight="700" fill="#2b2b2b">入力</text>
+          <line x1="158" y1="190" x2="196" y2="190" stroke="#d98a12" stroke-width="2.5" marker-end="url(#arw-o)"/>
+          <rect x="202" y="164" width="230" height="52" rx="10" fill="#fff6e0" stroke="#f2b13c" stroke-width="2" stroke-dasharray="5 3"/>
+          <text x="317" y="186" text-anchor="middle" font-size="13" font-weight="700" fill="#8a5a00">内部の思考過程（段階的に検証）</text>
+          <text x="317" y="205" text-anchor="middle" font-size="11" fill="#6b6b6b">仮説 → 確認 → 修正（時間・トークンを消費）</text>
+          <line x1="436" y1="190" x2="474" y2="190" stroke="#469641" stroke-width="2.5" marker-end="url(#arw-g)"/>
+          <rect x="480" y="168" width="120" height="44" rx="8" fill="#eef8ec" stroke="#469641" stroke-width="2"/>
+          <text x="540" y="195" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">最終回答</text>
+          <text x="618" y="184" font-size="13" font-weight="700" fill="#8a5a00">高精度 ／ 遅め・高め</text>
+          <text x="618" y="204" font-size="12" fill="#6b6b6b">複雑設計・デバッグ・数学向き</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 2</span>標準モデルはすぐ応答を生成するのに対し、推論モデルは内部で段階的な思考過程を経てから最終回答を出す。</figcaption>
+      </figure>
+
+      <h4>タスク別の使い分け目安</h4>
+      <table class="tbl">
+        <thead>
+          <tr><th>タスクの種類</th><th>向いているモデル</th><th>理由</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>問い合わせの分類・タグ付け・定型フォーマット変換</td>
+            <td><b>標準モデル</b></td>
+            <td>ルールが単純で件数が多いことが多く、応答速度と低コストが活きる。</td>
+          </tr>
+          <tr>
+            <td>議事録の一次要約・文章の言い換え・簡単な下書き</td>
+            <td><b>標準モデル</b></td>
+            <td>素早く結果を見て人間が直せるため、待ち時間の短さが快適さにつながる。</td>
+          </tr>
+          <tr>
+            <td>複雑なアーキテクチャ設計の比較・トレードオフ検討</td>
+            <td><b>推論モデル</b></td>
+            <td>複数の前提条件や制約を整理しながら多段階に検証できるため精度が上がる。</td>
+          </tr>
+          <tr>
+            <td>原因が絞り込めない不具合のデバッグ・仕様の矛盾検出</td>
+            <td><b>推論モデル</b></td>
+            <td>仮説の検証と反証を内部で繰り返せるため、表面的な当て推量を減らせる。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <p class="k">用語表</p>
+      <h3>今日出てきた言葉</h3>
+      <table class="tbl">
+        <thead><tr><th>用語</th><th>ひとことで言うと</th></tr></thead>
+        <tbody>
+          <tr><td><b>知識カットオフ</b><small>Knowledge Cutoff</small></td><td>モデルの学習に使われたデータが集められた区切り時点。これ以降の出来事や新しい仕様はモデル単体では知らない。</td></tr>
+          <tr><td><b>学習と推論</b><small>Training / Inference</small></td><td>学習はデータからモデルの重みを作る事前工程、推論は固定された重みを使って入力から応答を生成する利用工程。</td></tr>
+          <tr><td><b>grounding</b><small>グラウンディング</small></td><td>検索・API・ツール呼び出しなどで外部の最新情報や社内データを取り込み、回答の根拠としてコンテキストに渡す手法。</td></tr>
+          <tr><td><b>推論モデル</b><small>Reasoning model</small></td><td>回答を出す前に内部で長い段階的思考（思考トークン）を経てから応答するモデル。複雑な問題に強い反面、遅く高コストになりやすい。</td></tr>
+          <tr><td><b>トレードオフ</b><small>Trade-off</small></td><td>精度を上げようとすると速度やコストが犠牲になるなど、一方を立てるともう一方が下がる関係のこと。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <p class="k">出典</p>
+      <h3>参考にした公式ドキュメント</h3>
+      <ul class="srcs">
+        <li>OpenAI API Docs「Reasoning models」：<a href="https://developers.openai.com/api/docs/guides/reasoning" target="_blank" rel="noopener">https://developers.openai.com/api/docs/guides/reasoning</a></li>
+        <li>Anthropic Claude Docs「Extended thinking」：<a href="https://platform.claude.com/docs/en/build-with-claude/extended-thinking" target="_blank" rel="noopener">https://platform.claude.com/docs/en/build-with-claude/extended-thinking</a></li>
+        <li>Anthropic Claude Docs「Tool use overview」：<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview</a></li>
+        <li>Google AI for Developers「Grounding with Google Search」：<a href="https://aistudio.google.com/docs/google-search" target="_blank" rel="noopener">https://aistudio.google.com/docs/google-search</a></li>
+        <li>Google AI for Developers「Gemini Thinking」：<a href="https://aistudio.google.com/docs/thinking" target="_blank" rel="noopener">https://aistudio.google.com/docs/thinking</a></li>
+        <li>AWS「RAG（検索拡張生成）とは」：<a href="https://aws.amazon.com/jp/what-is/retrieval-augmented-generation/" target="_blank" rel="noopener">https://aws.amazon.com/jp/what-is/retrieval-augmented-generation/</a></li>
+      </ul>
+    </section>
+
+  </div>
+</details>
+
+<!-- [必須5] セルフチェック -->
+<section class="check" id="check">
+  <h2>✅ セルフチェック（各3問）</h2>
+  <p class="lead">ここまでの内容で、ロードマップのセルフチェック（計6問）を自分の言葉で答えられるか確認しましょう。</p>
+
+  <div class="ck-group">
+    <h3>2. LLM ＞ 学習と推論の分離<span class="rid">s02-6</span></h3>
+    <details class="ans"><summary><span class="qn">Q1</span>「知識カットオフ」とは何ですか。</summary><p>LLM の学習（トレーニング）に使われたデータが集められた区切り時点のことです。カットオフ以降に起きた出来事や、新しくリリースされたライブラリ・仕様などについては、モデル単体では正しい知識を持っていません。</p></details>
+    <details class="ans"><summary><span class="qn">Q2</span>モデルが学習済みの知識と、推論時に渡される情報にはどんな違いがありますか。</summary><p>学習済みの知識はモデルの重み（パラメータ）として固定されており、ユーザーと会話（推論）しても自動的に更新されません。一方、推論時に渡す情報はコンテキストとしてその場のやり取りだけで参照される一時的な情報であり、新しい事実を会話で伝えても次のセッションには引き継がれません。</p></details>
+    <details class="ans"><summary><span class="qn">Q3</span>最新情報や社内情報を LLM に扱わせる際、なぜツール経由で渡す設計が必要なのですか。</summary><p>モデルの重みはカットオフ時点で止まっており対話では書き換わらないため、最新情報や社内固有の仕様をモデル単体で知ることはできないからです。そのため、モデルを作り直すのではなく、検索や API・ツール呼び出しで外部から最新情報を取得し、都度コンテキストとして渡す（grounding）設計が必要になります。</p></details>
+  </div>
+
+  <div class="ck-group">
+    <h3>2. LLM ＞ 推論モデルと標準モデル<span class="rid">s02-7</span></h3>
+    <details class="ans"><summary><span class="qn">Q1</span>推論モデルと標準モデルでは、処理の仕方にどんな違いがありますか。</summary><p>標準モデルは入力を受け取るとすぐに応答を生成し始めるのに対し、推論モデルは最終的な回答を出す前に、内部で長い段階的な思考過程（チェーン・オブ・ソートに近い内部処理）を経てから応答を生成します。</p></details>
+    <details class="ans"><summary><span class="qn">Q2</span>推論モデルを使うと、速度やコスト面でどのようなトレードオフが生じますか。</summary><p>内部でじっくり思考する分だけ複雑な問題での精度は上がりやすい一方で、応答が返るまでの待ち時間（速度）が遅くなり、思考に使うトークン数も増えるためコストが高くなりやすいというトレードオフがあります。</p></details>
+    <details class="ans"><summary><span class="qn">Q3</span>どのようなタスクで推論モデルを選び、どのようなタスクで標準モデルを選ぶべきですか。</summary><p>簡単な分類・要約・定型的な変換など速さや低コストが活きるタスクには標準モデルを選び、数学的な問題、複雑な設計判断、原因が入り組んだデバッグなど多段階の論理と高い精度が求められるタスクには推論モデルを選ぶ、というようにタスクの難易度に応じて使い分けます。</p></details>
+  </div>
+</section>
+
+<!-- [必須6] 今日の問い -->
+<section class="try" id="try">
+  <h2>🙋 今日の問い：sdpf-spec で試してみよう</h2>
+  <ol>
+    <li>sdpf-spec の質問の仕組みで、<b>SDPF 固有のルールや設計判断</b>（一般的な知識だけでは絶対に答えられない話題）を1つ聞いてみます。</li>
+    <li>質問の最後に<b>「この回答はどのファイル・仕様書を根拠にしているか、参照元も教えて」</b>と添えてみます。</li>
+    <li>返ってきた答えを見ながら、①<b>「モデルが最初から知っていた知識ではなく、外部ファイルから grounding して答えている」</b>こと、②<b>「単純な事実確認なら速い応答で十分だが、仕様間の整合性チェックのような問いは深い思考が要る」</b>ことの2点を意識して眺めてみます。</li>
+  </ol>
+  <div class="res">
+    <div class="ok"><b>仕様書のファイル名や該当箇所を挙げて答えてくれた</b><p>「モデルの重みにはない社内知識を、ツール経由でコンテキストに渡して根拠づける（grounding）」仕組みが、日々のツールの中でどう動いているか実感できます。</p></div>
+    <div class="ng"><b>参照元が曖昧だったり、一般論だけで返ってきた</b><p>外部情報が十分にコンテキストへ届いていないサインです。「どのフォルダや仕様書を探してほしいか」を添えるだけで grounding の精度が変わる感覚がつかめます。</p></div>
+  </div>
+  <p class="hint">※ 仕様理解と grounding・モデル特性の感覚をつかむための小さな実験です。実装やチケット作業は行いません。</p>
+</section>
+
+<!-- [必須] 「読んだ」の記録 -->
+<section class="readbox" id="readbox" aria-label="読んだ記録">
+  <p class="rb-t">このレッスンを読み終えたら</p>
+  <button type="button" class="read-toggle" data-lesson-id="2026-12-23" aria-pressed="false">☐ このレッスンを読んだことにする</button>
+  <p class="rb-n">※「読んだ」の記録はこのブラウザに保存されます（PCとスマホでは別になります）。一覧にも反映されます。</p>
+  <a class="rb-back" href="index.html">📚 レッスン一覧へ戻る</a>
+</section>
+
+<!-- [必須7] フッター -->
+<div class="next">
+  <div class="nt"><b>次回</b>　2. LLM ＞ モデル調整と入力調整<small>「モデルの重みを変える（ファインチューニング）か、入力を工夫する（プロンプト）かの使い分け」</small></div>
+</div>
+<nav class="fnav" aria-label="フッター">
+  <a href="index.html">📚 レッスン一覧</a>
+  <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">🗺️ ロードマップ</a>
+</nav>
+
+</main>
+<script>
+/* 「読んだ」の記録（lessons/index.html と同じ localStorage キー） */
+(function(){
+  var KEY='ai_lessons_read_v1';
+  var btn=document.querySelector('.read-toggle[data-lesson-id]');
+  if(!btn)return;
+  var id=btn.getAttribute('data-lesson-id');
+  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'{}');return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}catch(e){return {};}}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  function render(){
+    var r=load()[id]===true;
+    btn.setAttribute('aria-pressed',r?'true':'false');
+    btn.textContent=r?'✓ 読んだ（クリックで未読に戻す）':'☐ このレッスンを読んだことにする';
+  }
+  btn.addEventListener('click',function(){
+    var st=load();
+    if(st[id]===true){delete st[id];}else{st[id]=true;}
+    save(st);render();
+  });
+  window.addEventListener('pageshow',render);
+  window.addEventListener('storage',function(e){if(!e.key||e.key===KEY)render();});
+  render();
+})();
+<\/script>
+</body>
+</html>
