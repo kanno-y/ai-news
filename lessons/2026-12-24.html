@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI の答えを良くするには「頭を作り直す」か「頼み方を変える」か（2026-12-24）</title>
+<style>
+:root{
+  --bg:#fbf7ee; --paper:#fffdf8; --ink:#2b2b2b; --dim:#6b6b6b; --line:#d9d2c3;
+  --blue:#2f6fd6; --blue-bg:#e6effc; --orange:#f2b13c; --green:#5fb45a; --green-bg:#eef8ec; --red:#c4472f; --red-bg:#fbeae5;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans CJK JP","Noto Sans JP","Meiryo",sans-serif;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --mono:"Noto Sans Mono CJK JP","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:17px}
+main{max-width:1120px;margin:0 auto;padding:36px 28px 64px}
+img,svg{max-width:100%}
+.eyebrow{margin:0;color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.04em}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.3;margin:6px 0 8px}
+.sub{margin:0 0 24px;font-size:clamp(17px,2vw,21px);color:#4a4a4a}
+
+/* 3行まとめ */
+.concl{background:var(--paper);border:3px solid var(--blue);border-radius:20px;padding:18px 24px 18px 20px;margin:0 0 36px}
+.concl h2{margin:0 0 8px;font-size:18px;color:var(--blue)}
+.concl ol{margin:0;padding-left:1.6em}
+.concl li{font-size:clamp(17px,2vw,21px);font-weight:700;margin:4px 0}
+
+/* eli5 ブロック */
+.block{margin:0 0 30px}
+.block h2{font-size:clamp(21px,2.6vw,28px);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.block h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--orange);color:#fff;font-size:.8em;flex:none}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
+.card{background:#fff;border:4px solid #ffd27a;border-radius:22px;padding:18px 10px;text-align:center;min-width:0}
+.card.blue{border-color:#9ad0ff}
+.card.green{border-color:#a8e6a3}
+.emoji{font-size:clamp(44px,5.5vw,64px);line-height:1.1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",var(--font)}
+.card p{font-size:clamp(15px,1.7vw,19px);font-weight:700;margin:8px 0 0;line-height:1.45}
+.card small{display:block;font-weight:400;color:var(--dim);font-size:14px;margin-top:4px;line-height:1.4}
+.arw{align-self:center;font-size:28px;color:#c79a3a;font-weight:700}
+.note{margin:12px 0 0;font-size:clamp(16px,1.8vw,19px)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#fff;border:4px solid #9ad0ff;border-radius:22px;padding:20px 18px;text-align:center}
+.panel.green{border-color:#a8e6a3}
+.panel.orange{border-color:#ffd27a}
+.panel .emoji{font-size:clamp(42px,4.8vw,56px)}
+.panel .t{font-size:clamp(18px,2.1vw,23px);font-weight:700;margin:6px 0 10px}
+.panel p{font-size:clamp(15px,1.7vw,18px);margin:8px 0 0}
+.panel ul{text-align:left;margin:8px auto 0;padding-left:1.3em;display:inline-block;font-size:clamp(15px,1.7vw,18px)}
+.panel li{margin:4px 0}
+
+.axes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.ax{background:#fff;border:2px solid #b7cdf2;border-radius:14px;padding:14px 12px;text-align:center}
+.ax b{display:block;color:var(--blue);font-size:17px;margin-bottom:4px}
+.ax span{font-size:14px;color:#444;line-height:1.5;display:block}
+
+/* サブトピック見出しタグ */
+.subtag{display:inline-block;margin:0 0 8px;padding:3px 11px;border-radius:999px;background:var(--blue-bg);color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.02em}
+
+/* もう一歩くわしく */
+details.more{margin:40px 0 36px;border:2px solid var(--line);border-radius:16px;background:var(--paper)}
+details.more>summary{cursor:pointer;list-style:none;padding:18px 22px;font-size:clamp(20px,2.4vw,26px);font-weight:700;display:flex;align-items:center;gap:12px;border-radius:14px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▶";font-size:.7em;color:var(--blue);transition:transform .2s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more>summary small{font-weight:400;font-size:.6em;color:var(--dim);margin-left:auto}
+.deep{padding:4px 26px 28px;border-top:1px solid var(--line)}
+.deep section{margin-top:32px}
+.deep .k{margin:0;color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.06em}
+.deep h3{font-family:var(--serif);font-size:clamp(20px,2.3vw,26px);margin:2px 0 12px;line-height:1.4}
+.deep h4{font-size:18px;margin:20px 0 8px}
+.deep p{margin:10px 0;max-width:46em}
+.deep figure{margin:14px 0;background:
+  radial-gradient(circle, #e3ddcf 1px, transparent 1px) 0 0/18px 18px, #f7f3ea;
+  border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
+.deep figcaption{font-size:15px;color:#444;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.fign{font-weight:700;margin-right:.6em;color:var(--dim)}
+.hint{font-size:14px;color:var(--dim)}
+
+/* 比較ボックス */
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.cmpbox{background:#fff;border:1.5px solid #b9b2a3;border-radius:10px;padding:14px 14px;text-align:left}
+.cmpbox.blue{border-color:#9ec0f2;background:#f5f9ff}
+.cmpbox.good{border-color:#9fd39a;background:#f6fbf5}
+.cmpbox h4{margin:0 0 6px;font-size:16px}
+.cmpbox ul{margin:0;padding-left:1.3em;font-size:15px}
+.cmpbox li{margin:4px 0}
+
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;background:#fff;margin-top:10px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{background:#f1ece0}
+.tbl small{display:block;color:var(--dim)}
+
+/* ロードマップ表示 */
+.rm{background:var(--blue-bg);border:2px solid #b7cdf2;border-radius:14px;padding:12px 16px;margin:0 0 22px;font-size:16px}
+.rm .rm-h{font-weight:700;color:var(--blue);margin:0 0 4px;font-size:15px}
+.rm a{color:var(--blue);font-weight:700;word-break:break-all}
+.rm ul{margin:6px 0 0;padding-left:1.3em}
+.rm li{margin:2px 0}
+.rm .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:6px}
+.rm small{display:block;color:var(--dim);margin-top:6px;font-size:13px}
+.topnav{font-size:14px;margin:0 0 10px}
+.topnav a{color:var(--blue)}
+
+/* セルフチェック */
+.check{background:#fff;border:4px solid var(--blue);border-radius:22px;padding:20px 24px;margin:0 0 28px}
+.check>h2{margin:0 0 4px;font-size:clamp(21px,2.6vw,28px)}
+.check>.lead{margin:0 0 12px;color:var(--dim);font-size:15px}
+.ck-group h3{font-size:18px;margin:18px 0 6px;color:var(--blue)}
+.ck-group .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:8px;font-weight:400}
+details.ans{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--paper)}
+details.ans>summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::after{content:"答えを見る ▾";margin-left:auto;flex:none;font-weight:400;font-size:13px;color:var(--blue)}
+details.ans[open]>summary::after{content:"閉じる ▴"}
+details.ans .qn{color:var(--blue);flex:none}
+details.ans p{margin:0;padding:10px 14px 12px;background:var(--green-bg);border-radius:0 0 10px 10px}
+
+/* 今日の問い */
+.try{background:#fff;border:4px solid var(--orange);border-radius:22px;padding:22px 24px;margin-top:8px}
+.try h2{margin:0 0 10px;font-size:clamp(21px,2.6vw,28px)}
+.try ol{margin:0 0 12px;padding-left:1.5em;font-size:clamp(16px,1.9vw,19px)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res div{border-radius:12px;padding:12px 14px;background:var(--bg)}
+.res b{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.res .ok b{background:var(--green)}
+.res .ng b{background:#d98a1f}
+.res p{margin:4px 0 0}
+
+/* 「読んだ」の記録 */
+.readbox{margin-top:28px;background:var(--paper);border:3px solid var(--blue);border-radius:18px;padding:18px 18px 14px;text-align:center}
+.readbox .rb-t{margin:0 0 10px;font-weight:700;font-size:clamp(16px,1.9vw,19px)}
+.read-toggle{display:inline-block;max-width:100%;font:inherit;font-size:clamp(16px,2vw,20px);font-weight:700;line-height:1.5;padding:12px 22px;border-radius:14px;cursor:pointer;background:var(--blue);border:3px solid var(--blue);color:#fff}
+.read-toggle:hover{filter:brightness(1.06)}
+.read-toggle[aria-pressed="true"]{background:var(--green-bg);border-color:#9fd39a;color:#2e7d32}
+.read-toggle:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.readbox .rb-n{margin:10px 0 0;color:var(--dim);font-size:13px}
+.readbox .rb-back{display:inline-block;margin-top:6px;color:var(--blue);font-weight:700}
+
+/* フッター */
+.next{margin-top:28px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.next b{color:var(--blue)}
+.next .nt{flex:1 1 100%}
+.next .nt small{display:block;color:var(--dim)}
+.fnav{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.fnav a{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--blue);font-weight:700;text-decoration:none}
+.fnav a:hover{background:var(--blue-bg)}
+
+.srcs{margin:8px 0 0;padding-left:1.3em;font-size:15px}
+.srcs li{margin:4px 0;word-break:break-all}
+
+@media (max-width:760px){
+  main{padding:22px 14px 48px}
+  .concl{padding:14px 14px 14px 12px}
+  .steps{grid-template-columns:1fr 1fr;gap:10px}
+  .steps .arw{display:none}
+  .two,.axes,.cmp2,.res{grid-template-columns:1fr}
+  .deep{padding:4px 12px 20px}
+  .deep figure{padding:12px 10px 8px}
+  details.more>summary{padding:14px}
+  details.more>summary small{display:none}
+  .tbl td:first-child,.tbl th:first-child{white-space:normal;width:30%;font-size:14px;word-break:break-all}
+  .check{padding:16px 14px}
+  .try{padding:16px 14px}
+}
+</style>
+</head>
+<body>
+<main>
+
+<!-- [必須1] ヘッダー -->
+<p class="topnav"><a href="index.html">← レッスン一覧へ</a></p>
+<p class="eyebrow">2026-12-24（木）｜ 10分ミニレッスン</p>
+<h1>AI の答えを良くするには「頭を作り直す」か「頼み方を変える」か</h1>
+<p class="sub">ファインチューニング（モデル調整）とプロンプト工夫（入力調整）の違い・優先順位・判断基準を10分で整理します。</p>
+
+<aside class="rm" aria-label="ロードマップとの対応">
+  <p class="rm-h">🗺️ ロードマップの現在地：<a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">AI ロードマップを開く</a></p>
+  <ul>
+    <li><b>2 / 21　トピック：LLM ＞ モデル調整と入力調整</b><span class="rid">s02-8</span></li>
+  </ul>
+  <small>このレッスンでトピック2「LLM」の全8項目がひと通り揃います。読んだらロードマップ上のセルフチェック（3問）にチェックを入れられます。</small>
+</aside>
+
+<!-- [必須2] 3行まとめ -->
+<section class="concl" aria-label="結論">
+  <h2>3行まとめ</h2>
+  <ol>
+    <li>AI の答えを改善する方法は大きく2つ：モデルの中身（重み）を追加学習で書き換える<b>ファインチューニング</b>と、中身を変えず頼み方を工夫する<b>プロンプト工夫</b>。</li>
+    <li>モデル調整はデータ準備・計算資源・維持コストが重いため、実務では<b>まず速く安く直せる入力調整（＋必要なら RAG）から試す</b>のが基本。</li>
+    <li>入力調整をやり切っても<b>独自タスクの精度・専門語彙・一定の口調や形式</b>が届かず、しかも<b>質の良い学習データを十分用意できる</b>ときに初めてモデル調整を検討する。</li>
+  </ol>
+</section>
+
+<!-- [必須3] eli5 パート -->
+<section class="block" aria-label="モデル調整と入力調整の違い">
+  <span class="subtag">2. LLM ＞ モデル調整と入力調整</span>
+  <h2><span class="n">1</span>中身を鍛え直すか、頼み方を変えるか</h2>
+  <div class="two">
+    <div class="panel green">
+      <div class="emoji">📝</div>
+      <div class="t">入力調整（プロンプト工夫）</div>
+      <p><b>モデルの重みには一切触れない。</b></p>
+      <ul>
+        <li>システムプロンプト（役割やルール）を整える</li>
+        <li>お手本の例（数件の具体例）を添える</li>
+        <li>JSON など出力形式を指定する</li>
+      </ul>
+      <p><small>たとえ：優秀な人に、わかりやすい手順書と手本を渡して頼む</small></p>
+    </div>
+    <div class="panel orange">
+      <div class="emoji">🧠</div>
+      <div class="t">モデル調整（ファインチューニング）</div>
+      <p><b>追加データでモデルの重みを再学習する。</b></p>
+      <ul>
+        <li>大量の「入力と理想の答え」の組を用意する</li>
+        <li>モデル内部のパラメータ（重み）を書き換える</li>
+        <li>特定の作業・口調・専門分野に特化させる</li>
+      </ul>
+      <p><small>たとえ：専門の学校に通わせて、知識やクセを体に染み込ませる</small></p>
+    </div>
+  </div>
+  <p class="note">どちらも「望む答えを引き出す」目的は同じですが、<b>変えている場所</b>（毎回の入力か、モデル自身の重みか）がまったく違います。</p>
+</section>
+
+<section class="block" aria-label="実務での優先順位">
+  <span class="subtag">2. LLM ＞ モデル調整と入力調整</span>
+  <h2><span class="n">2</span>実務では「軽くて速いほう」から順に試す</h2>
+  <div class="steps">
+    <div class="card green">
+      <div class="emoji">✍️</div>
+      <p>1. プロンプト工夫</p>
+      <small>指示・例・出力形式を整える。数分で試せて直しも一瞬</small>
+    </div>
+    <div class="arw">→</div>
+    <div class="card blue">
+      <div class="emoji">📚</div>
+      <p>2. RAG で外部知識を足す</p>
+      <small>社内仕様や最新情報が要るなら、検索して都度渡す</small>
+    </div>
+    <div class="arw">→</div>
+    <div class="card blue">
+      <div class="emoji">📏</div>
+      <p>3. テストで精度を測る</p>
+      <small>代表的な入力で「まだ何が足りないか」を客観的に確認</small>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <div class="emoji">🧠</div>
+      <p>4. ファインチューニング</p>
+      <small>1〜3 で届かない明確な壁があるときだけ検討する</small>
+    </div>
+  </div>
+  <p class="note">プロンプト工夫は<b>すぐ試せて修正コストも低い</b>一方、ファインチューニングは<b>学習データの整備・計算コスト・専門知識・モデル更新時の再学習</b>まで必要になります。だから多くの場面では、先に入力調整で十分かどうかを確かめます。</p>
+</section>
+
+<section class="block" aria-label="モデル調整を検討する判断基準">
+  <span class="subtag">2. LLM ＞ モデル調整と入力調整</span>
+  <h2><span class="n">3</span>それでも「モデル調整」が必要になるのはどんなとき？</h2>
+  <div class="axes">
+    <div class="ax">
+      <b>① 入力工夫・RAG で頭打ち</b>
+      <span>指示や例示をどれだけ磨いても、目標とする精度や安定性にどうしても届かない。</span>
+    </div>
+    <div class="ax">
+      <b>② 専門語彙・独自の型を定着</b>
+      <span>医療・法務など強い専門用語の理解や、毎回ブレては困る独自の口調・出力パターンをモデル自体に覚えさせたい。</span>
+    </div>
+    <div class="ax">
+      <b>③ 良質なデータと回収見込み</b>
+      <span>お手本となるラベル付きデータを十分用意でき、学習や維持にかかる費用・手間を効果で上回れる。</span>
+    </div>
+  </div>
+  <p class="note">「なんとなく精度を上げたい」でいきなり再学習するのではなく、<b>上の3つが揃ったときに初めて選ぶ手段</b>として位置づけると迷いません。</p>
+</section>
+
+<!-- [必須4] もう一歩くわしく -->
+<details class="more" id="more">
+  <summary>もう一歩くわしく <small>開く（比較図・優先順位の階段・用語表・出典）</small></summary>
+  <div class="deep">
+
+    <section>
+      <p class="k">2. LLM ＞ モデル調整と入力調整</p>
+      <h3>変える場所の違い：入力（コンテキスト） vs モデルの重み</h3>
+      <p>昨日のレッスンで見たとおり、LLM は「学習で固まった<b>重み</b>（内部の数値パラメータ）」と「推論のたびに渡す<b>入力</b>（コンテキスト）」の2つを組み合わせて答えを作ります。プロンプト工夫は後者だけを変え、ファインチューニングは前者そのものを作り変えます。</p>
+      <figure>
+        <svg viewBox="0 0 820 290" width="820" height="290" role="img" aria-label="入力調整とモデル調整の違いを示す図">
+          <rect x="0" y="0" width="820" height="290" fill="#fffdf8" rx="8"/>
+          <!-- 上段: 入力調整 -->
+          <rect x="18" y="18" width="784" height="118" rx="12" fill="#f3fbf2" stroke="#9fd39a" stroke-width="2"/>
+          <text x="36" y="45" font-size="16" font-weight="700" fill="#2e7d32">📝 入力調整（プロンプト工夫）— 重みはそのまま、頼み方を変える</text>
+          <rect x="36" y="60" width="235" height="58" rx="8" fill="#fff" stroke="#5fb45a" stroke-width="2.5"/>
+          <text x="153" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2b2b">ここを工夫する（変更は数分）</text>
+          <text x="153" y="104" text-anchor="middle" font-size="12" fill="#555">システムプロンプト・例示・JSON指定</text>
+          <text x="292" y="95" text-anchor="middle" font-size="22" font-weight="700" fill="#5fb45a">→</text>
+          <rect x="314" y="60" width="215" height="58" rx="8" fill="#f1ece0" stroke="#b9b2a3" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="421" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#555">既存の LLM（重みは不変）</text>
+          <text x="421" y="104" text-anchor="middle" font-size="12" fill="#6b6b6b">新モデルが出てもすぐ乗り換え可能</text>
+          <text x="550" y="95" text-anchor="middle" font-size="22" font-weight="700" fill="#5fb45a">→</text>
+          <rect x="572" y="60" width="212" height="58" rx="8" fill="#fff" stroke="#9fd39a" stroke-width="1.5"/>
+          <text x="678" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#2e7d32">望む形式・精度の応答</text>
+          <text x="678" y="104" text-anchor="middle" font-size="12" fill="#555">試す→直すの回転が速い</text>
+
+          <!-- 下段: モデル調整 -->
+          <rect x="18" y="152" width="784" height="120" rx="12" fill="#fff8eb" stroke="#f2b13c" stroke-width="2"/>
+          <text x="36" y="179" font-size="16" font-weight="700" fill="#a66300">🧠 モデル調整（ファインチューニング）— 追加データで重みを再学習する</text>
+          <rect x="36" y="194" width="235" height="60" rx="8" fill="#fff" stroke="#f2b13c" stroke-width="1.5"/>
+          <text x="153" y="218" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2b2b">大量の学習データを用意</text>
+          <text x="153" y="238" text-anchor="middle" font-size="12" fill="#555">質の高い「入力＋理想応答」の組</text>
+          <text x="292" y="229" text-anchor="middle" font-size="22" font-weight="700" fill="#d98a1f">→</text>
+          <rect x="314" y="194" width="215" height="60" rx="8" fill="#fff" stroke="#d98a1f" stroke-width="2.5"/>
+          <text x="421" y="218" text-anchor="middle" font-size="14" font-weight="700" fill="#a66300">ここを書き換える（再学習）</text>
+          <text x="421" y="238" text-anchor="middle" font-size="12" fill="#555">専用モデルの重みを作成・維持</text>
+          <text x="550" y="229" text-anchor="middle" font-size="22" font-weight="700" fill="#d98a1f">→</text>
+          <rect x="572" y="194" width="212" height="60" rx="8" fill="#fff" stroke="#f2b13c" stroke-width="1.5"/>
+          <text x="678" y="218" text-anchor="middle" font-size="14" font-weight="700" fill="#a66300">特定タスク・口調に特化</text>
+          <text x="678" y="238" text-anchor="middle" font-size="12" fill="#555">準備・計算・維持コストが大きい</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 1</span>入力調整は「渡す指示や例」だけを変え、モデル調整は「モデル内部の重み」そのものを追加データで再学習する。</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <p class="k">実務での判断</p>
+      <h3>なぜ「まず入力調整」なのか？— 投資対効果の階段</h3>
+      <p>AWS の Generative AI Lens（GENOPS05-BP01）でも、最初からモデルをカスタマイズするのではなく、<b>プロンプト工夫 → RAG（外部知識の検索・付与）→ ファインチューニング</b>の順に段階的に進むことが推奨されています。理由はシンプルで、上段へ行くほど必要なデータ整備・計算資源・継続的な運用コストが一気に跳ね上がるためです。</p>
+      <figure>
+        <svg viewBox="0 0 820 250" width="820" height="250" role="img" aria-label="プロンプト工夫からRAG、ファインチューニングへの段階的な優先順位の階段図">
+          <rect x="0" y="0" width="820" height="250" fill="#fffdf8" rx="8"/>
+          <!-- 軸 -->
+          <line x1="48" y1="214" x2="788" y2="214" stroke="#999" stroke-width="1.5"/>
+          <line x1="48" y1="214" x2="48" y2="24" stroke="#999" stroke-width="1.5"/>
+          <text x="58" y="34" font-size="13" font-weight="700" fill="#555">↑ コスト・データ準備・運用負荷</text>
+          <text x="665" y="236" font-size="13" font-weight="700" fill="#555">取り組む順番 →</text>
+
+          <!-- Step 1 -->
+          <rect x="80" y="148" width="205" height="66" rx="10" fill="#eef8ec" stroke="#5fb45a" stroke-width="2.5"/>
+          <text x="182" y="173" text-anchor="middle" font-size="15" font-weight="700" fill="#2e7d32">① プロンプト工夫</text>
+          <text x="182" y="193" text-anchor="middle" font-size="12" fill="#444">指示・例示・形式指定</text>
+          <text x="182" y="207" text-anchor="middle" font-size="11" fill="#2e7d32">まずここから（数分・低コスト）</text>
+
+          <!-- Step 2 -->
+          <rect x="315" y="102" width="215" height="112" rx="10" fill="#e6effc" stroke="#2f6fd6" stroke-width="2.5"/>
+          <text x="422" y="130" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4fa3">② RAG（検索で知識を足す）</text>
+          <text x="422" y="152" text-anchor="middle" font-size="12" fill="#444">社内文書・最新情報を</text>
+          <text x="422" y="169" text-anchor="middle" font-size="12" fill="#444">検索してコンテキストに渡す</text>
+          <text x="422" y="194" text-anchor="middle" font-size="11" fill="#1d4fa3">知識不足なら再学習より先にこれ</text>
+
+          <!-- Step 3 -->
+          <rect x="560" y="42" width="220" height="172" rx="10" fill="#fff3dc" stroke="#d98a1f" stroke-width="2.5"/>
+          <text x="670" y="72" text-anchor="middle" font-size="15" font-weight="700" fill="#a66300">③ ファインチューニング</text>
+          <text x="670" y="96" text-anchor="middle" font-size="12" fill="#444">①②で届かない場合に検討</text>
+          <text x="670" y="118" text-anchor="middle" font-size="12" fill="#444">・専門語彙の深い理解</text>
+          <text x="670" y="136" text-anchor="middle" font-size="12" fill="#444">・厳密な口調・出力パターン</text>
+          <text x="670" y="154" text-anchor="middle" font-size="12" fill="#444">・独自タスクのさらなる高精度化</text>
+          <text x="670" y="184" text-anchor="middle" font-size="11" fill="#a66300">※良質な学習データと評価が前提</text>
+
+          <!-- 矢印 -->
+          <text x="300" y="176" text-anchor="middle" font-size="20" font-weight="700" fill="#6b6b6b">→</text>
+          <text x="545" y="148" text-anchor="middle" font-size="20" font-weight="700" fill="#6b6b6b">→</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 2</span>実務では「プロンプト工夫 → RAG → ファインチューニング」の順に、軽い手段から試してテストケースで効果を確かめる。</figcaption>
+      </figure>
+
+      <p>なお、「社内ドキュメントの知識を答えさせたい」だけなら、モデルの重みを再学習するより <b>RAG</b>（検索して入力に添える）ほうが適していることが多い点も押さえておくと便利です。文書が更新されたとき、RAG なら検索元を差し替えるだけで済みますが、ファインチューニングでは再学習が必要になります。</p>
+      <p>また OpenAI の Model optimization ガイドが強調しているように、どちらの手法を使う場合でも「本番に近い代表的な入力（テストケース）」と「良い答えの基準」を先に用意しておくと、プロンプトを変えたときに本当に良くなったか、あるいはファインチューニングに進むべきかを感覚ではなく事実で判断できます。</p>
+    </section>
+
+    <section>
+      <p class="k">整理</p>
+      <h3>入力調整とモデル調整の比較</h3>
+      <table class="tbl">
+        <thead>
+          <tr><th>比べる軸</th><th>入力調整（プロンプト工夫）</th><th>モデル調整（ファインチューニング）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>変える場所</b></td><td>毎回渡す入力（システムプロンプト・例・出力形式など）</td><td>モデル内部の重み（パラメータ）そのもの</td></tr>
+          <tr><td><b>必要な準備</b></td><td>指示文や少数の手本だけで開始できる</td><td>質の高いラベル付き学習データ、計算資源、評価基盤</td></tr>
+          <tr><td><b>試す・直す速さ</b></td><td>数分で書き換えてすぐ検証できる</td><td>データ作成と学習ジョブの実行に時間と手間がかかる</td></tr>
+          <tr><td><b>モデル更新への強さ</b></td><td>新しい基盤モデルが出てもプロンプト調整で乗り換えやすい</td><td>基盤モデルが変わると専用モデルの作り直しが必要になりやすい</td></tr>
+          <tr><td><b>得意な場面</b></td><td>ほとんどの業務タスク、出力形式の制御、方針の試行錯誤</td><td>専門分野特有の表現理解、一貫した独自トーン・定型パターンの定着、プロンプトだけでは届かない精度の底上げ</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <p class="k">用語</p>
+      <h3>今日出てきた言葉</h3>
+      <table class="tbl">
+        <thead>
+          <tr><th>用語</th><th>ひとことで言うと</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>ファインチューニング</b><small>Fine-tuning</small></td><td>学習済みの LLM に追加の学習データを与え、モデルの重みを再学習させて特定タスクや口調・形式に特化させる手法。</td></tr>
+          <tr><td><b>重み（パラメータ）</b></td><td>LLM の頭の中にある膨大な数値。学習によって決まり、文章の生成傾向や知識を形づくる。</td></tr>
+          <tr><td><b>プロンプト工夫</b><small>Prompt engineering</small></td><td>モデルの重みは変えず、渡す指示・前提・例示・出力形式を整えて望む答えを引き出す手法（入力調整）。</td></tr>
+          <tr><td><b>システムプロンプト</b></td><td>会話や API 呼び出しの最初に渡す「AI の役割・制約・目的」の土台となる指示。</td></tr>
+          <tr><td><b>構造化出力</b></td><td>AI の返答を JSON など決まった形式で返すよう指定すること。後続のプログラムで扱いやすくする。</td></tr>
+          <tr><td><b>RAG（検索拡張生成）</b></td><td>質問に関連する社内文書や最新情報を外部から検索し、入力（コンテキスト）に添えて答えさせる仕組み。</td></tr>
+          <tr><td><b>評価（Evaluation）</b></td><td>代表的な入力と採点基準を用意し、プロンプト変更やモデル調整で出力品質が本当に上がったかを測ること。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <p class="k">出典</p>
+      <h3>参考にした公式ドキュメント</h3>
+      <ul class="srcs">
+        <li>AWS Well-Architected Framework Generative AI Lens「GENOPS05-BP01 Learn when to customize models」：<a href="https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/genops05-bp01.html" target="_blank" rel="noopener">https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/genops05-bp01.html</a></li>
+        <li>Amazon Bedrock ドキュメント「Customize your model to improve its performance for your use case」：<a href="https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html" target="_blank" rel="noopener">https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html</a></li>
+        <li>OpenAI API Docs「Model optimization」：<a href="https://developers.openai.com/api/docs/guides/model-optimization/" target="_blank" rel="noopener">https://developers.openai.com/api/docs/guides/model-optimization/</a></li>
+        <li>Anthropic Claude Docs「Prompt engineering overview」：<a href="https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview" target="_blank" rel="noopener">https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview</a></li>
+      </ul>
+    </section>
+
+  </div>
+</details>
+
+<!-- [必須5] セルフチェック -->
+<section class="check" id="check">
+  <h2>✅ セルフチェック（3問）</h2>
+  <p class="lead">ここまでの内容で、ロードマップのセルフチェック（3問）を自分の言葉で答えられるか確認しましょう。</p>
+
+  <div class="ck-group">
+    <h3>2. LLM ＞ モデル調整と入力調整<span class="rid">s02-8</span></h3>
+    <details class="ans"><summary><span class="qn">Q1</span>モデルの重みを変える方法と、入力を工夫する方法にはどんな違いがありますか。</summary><p>モデルの重みを変える方法（ファインチューニング）は、追加の学習データを使ってモデル内部のパラメータ自体を再学習させ、特定のタスクや口調・形式に特化させます。一方、入力を工夫する方法（プロンプト工夫）はモデルの重みには一切手を加えず、システムプロンプト・具体例・構造化出力の指定など、毎回渡す指示や文脈を工夫して望む出力を引き出します。</p></details>
+    <details class="ans"><summary><span class="qn">Q2</span>多くの場面で、モデルの重みを変えるより先に入力調整を検討すべきなのはなぜですか。</summary><p>ファインチューニングは質の高い学習データの準備、計算リソース、専門知識、さらにはモデル更新時の再学習といった高いコストと手間がかかるのに対し、プロンプト工夫（入力調整）はすぐに試せて修正コストも非常に低いからです。実務ではまず入力調整（および必要に応じた RAG）で十分な精度が出るかを確かめるほうが、時間・費用の両面で効率的です。</p></details>
+    <details class="ans"><summary><span class="qn">Q3</span>どのような場合に、モデルの重み自体を変える必要が出てきますか。</summary><p>プロンプト工夫や RAG を十分に試しても目標とする精度・一貫性に届かない場合で、①医療や法務など専門領域の言葉づかいを深く理解させたい、②独自の口調や厳密な出力パターン・特定タスクの精度をさらに底上げしたい、といった明確な要件があり、かつ③質の高いラベル付き学習データを十分用意でき、学習・維持コストに見合う効果が見込めるときに検討します。</p></details>
+  </div>
+</section>
+
+<!-- [必須6] 今日の問い -->
+<section class="try" id="try">
+  <h2>🙋 今日の問い：sdpf-spec で試してみよう</h2>
+  <ol>
+    <li>sdpf-spec の質問の仕組みに、SDPF のある機能の仕様について、まず<b>ざっくり一言</b>で質問してみます（例：「〇〇機能の仕様を教えて」）。</li>
+    <li>次に、同じ機能の仕様を<b>入力調整（プロンプト工夫）を足して</b>聞き直してみます（例：「〇〇機能の仕様について、<b>①前提条件 ②正常系の流れ ③例外・制約</b>の3見出しに分け、根拠となる仕様書名も添えて箇条書きで整理して」）。</li>
+    <li>モデルの中身は何も変えていないのに、<b>入力の渡し方だけで答えの分かりやすさと揃い方がどこまで変わるか</b>を見比べてみます。</li>
+  </ol>
+  <div class="res">
+    <div class="ok"><b>入力を整えただけで、欲しい観点と形式で返ってきた</b><p>「モデルの重みを触らなくても、入力調整だけで実務で使えるレベルまで引き上げられる」ことが実感できます。まず入力調整から始める理由が腹落ちします。</p></div>
+    <div class="ng"><b>入力を工夫しても、期待した情報や精度に届かなかった</b><p>「指示が曖昧なのか（プロンプト）」「必要な仕様書が渡っていないのか（RAG）」を切り分けて眺めると、次の改善の一手が見えやすくなります。</p></div>
+  </div>
+  <p class="hint">※ 仕様理解と「入力調整の効き目」を体感するための小さな実験です。実装やチケット作業は行いません。</p>
+</section>
+
+<!-- [必須] 「読んだ」の記録 -->
+<section class="readbox" id="readbox" aria-label="読んだ記録">
+  <p class="rb-t">このレッスンを読み終えたら</p>
+  <button type="button" class="read-toggle" data-lesson-id="2026-12-24" aria-pressed="false">☐ このレッスンを読んだことにする</button>
+  <p class="rb-n">※「読んだ」の記録はこのブラウザに保存されます（PCとスマホでは別になります）。一覧にも反映されます。</p>
+  <a class="rb-back" href="index.html">📚 レッスン一覧へ戻る</a>
+</section>
+
+<!-- [必須7] フッター -->
+<div class="next">
+  <div class="nt"><b>次回</b>　3. プロンプト ＞ システムプロンプトと指示・コンテキストの一般原則<small>「AI への頼み方の土台（役割・制約・目的）と、Few-shot・CoT・情報の過不足」</small></div>
+</div>
+<nav class="fnav" aria-label="フッター">
+  <a href="index.html">📚 レッスン一覧</a>
+  <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">🗺️ ロードマップ</a>
+</nav>
+
+</main>
+<script>
+/* 「読んだ」の記録（lessons/index.html と同じ localStorage キー） */
+(function(){
+  var KEY='ai_lessons_read_v1';
+  var btn=document.querySelector('.read-toggle[data-lesson-id]');
+  if(!btn)return;
+  var id=btn.getAttribute('data-lesson-id');
+  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'{}');return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}catch(e){return {};}}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  function render(){
+    var r=load()[id]===true;
+    btn.setAttribute('aria-pressed',r?'true':'false');
+    btn.textContent=r?'✓ 読んだ（クリックで未読に戻す）':'☐ このレッスンを読んだことにする';
+  }
+  btn.addEventListener('click',function(){
+    var st=load();
+    if(st[id]===true){delete st[id];}else{st[id]=true;}
+    save(st);render();
+  });
+  window.addEventListener('pageshow',render);
+  window.addEventListener('storage',function(e){if(!e.key||e.key===KEY)render();});
+  render();
+})();
+</script>
+</body>
+</html>
