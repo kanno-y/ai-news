@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI への頼み方は「土台・3要素・ちょうどよい情報量」で決まる（2026-12-25）</title>
+<style>
+:root{
+  --bg:#fbf7ee; --paper:#fffdf8; --ink:#2b2b2b; --dim:#6b6b6b; --line:#d9d2c3;
+  --blue:#2f6fd6; --blue-bg:#e6effc; --orange:#f2b13c; --green:#5fb45a; --green-bg:#eef8ec; --red:#c4472f; --red-bg:#fbeae5;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans CJK JP","Noto Sans JP","Meiryo",sans-serif;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --mono:"Noto Sans Mono CJK JP","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:17px}
+main{max-width:1120px;margin:0 auto;padding:36px 28px 64px}
+img,svg{max-width:100%}
+.eyebrow{margin:0;color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.04em}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.3;margin:6px 0 8px}
+.sub{margin:0 0 24px;font-size:clamp(17px,2vw,21px);color:#4a4a4a}
+
+/* 3行まとめ */
+.concl{background:var(--paper);border:3px solid var(--blue);border-radius:20px;padding:18px 24px 18px 20px;margin:0 0 36px}
+.concl h2{margin:0 0 8px;font-size:18px;color:var(--blue)}
+.concl ol{margin:0;padding-left:1.6em}
+.concl li{font-size:clamp(17px,2vw,21px);font-weight:700;margin:4px 0}
+
+/* eli5 ブロック */
+.block{margin:0 0 30px}
+.block h2{font-size:clamp(21px,2.6vw,28px);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.block h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--orange);color:#fff;font-size:.8em;flex:none}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
+.card{background:#fff;border:4px solid #ffd27a;border-radius:22px;padding:18px 10px;text-align:center;min-width:0}
+.card.blue{border-color:#9ad0ff}
+.card.green{border-color:#a8e6a3}
+.emoji{font-size:clamp(44px,5.5vw,64px);line-height:1.1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",var(--font)}
+.card p{font-size:clamp(15px,1.7vw,19px);font-weight:700;margin:8px 0 0;line-height:1.45}
+.card small{display:block;font-weight:400;color:var(--dim);font-size:14px;margin-top:4px;line-height:1.4}
+.arw{align-self:center;font-size:28px;color:#c79a3a;font-weight:700}
+.note{margin:12px 0 0;font-size:clamp(16px,1.8vw,19px)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#fff;border:4px solid #9ad0ff;border-radius:22px;padding:20px 18px;text-align:center}
+.panel.green{border-color:#a8e6a3}
+.panel.orange{border-color:#ffd27a}
+.panel .emoji{font-size:clamp(42px,4.8vw,56px)}
+.panel .t{font-size:clamp(18px,2.1vw,23px);font-weight:700;margin:6px 0 10px}
+.panel p{font-size:clamp(15px,1.7vw,18px);margin:8px 0 0}
+.panel ul{text-align:left;margin:8px auto 0;padding-left:1.3em;display:inline-block;font-size:clamp(15px,1.7vw,18px)}
+.panel li{margin:4px 0}
+
+.axes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.ax{background:#fff;border:2px solid #b7cdf2;border-radius:14px;padding:14px 12px;text-align:center}
+.ax b{display:block;color:var(--blue);font-size:17px;margin-bottom:4px}
+.ax span{font-size:14px;color:#444;line-height:1.5;display:block}
+
+/* サブトピック見出しタグ */
+.subtag{display:inline-block;margin:0 0 8px;padding:3px 11px;border-radius:999px;background:var(--blue-bg);color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.02em}
+
+/* もう一歩くわしく */
+details.more{margin:40px 0 36px;border:2px solid var(--line);border-radius:16px;background:var(--paper)}
+details.more>summary{cursor:pointer;list-style:none;padding:18px 22px;font-size:clamp(20px,2.4vw,26px);font-weight:700;display:flex;align-items:center;gap:12px;border-radius:14px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▶";font-size:.7em;color:var(--blue);transition:transform .2s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more>summary small{font-weight:400;font-size:.6em;color:var(--dim);margin-left:auto}
+.deep{padding:4px 26px 28px;border-top:1px solid var(--line)}
+.deep section{margin-top:32px}
+.deep .k{margin:0;color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.06em}
+.deep h3{font-family:var(--serif);font-size:clamp(20px,2.3vw,26px);margin:2px 0 12px;line-height:1.4}
+.deep h4{font-size:18px;margin:20px 0 8px}
+.deep p{margin:10px 0;max-width:46em}
+.deep figure{margin:14px 0;background:
+  radial-gradient(circle, #e3ddcf 1px, transparent 1px) 0 0/18px 18px, #f7f3ea;
+  border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
+.deep figcaption{font-size:15px;color:#444;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.fign{font-weight:700;margin-right:.6em;color:var(--dim)}
+.hint{font-size:14px;color:var(--dim)}
+
+/* 比較ボックス */
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.cmpbox{background:#fff;border:1.5px solid #b9b2a3;border-radius:10px;padding:14px 14px;text-align:left}
+.cmpbox.blue{border-color:#9ec0f2;background:#f5f9ff}
+.cmpbox.good{border-color:#9fd39a;background:#f6fbf5}
+.cmpbox h4{margin:0 0 6px;font-size:16px}
+.cmpbox ul{margin:0;padding-left:1.3em;font-size:15px}
+.cmpbox li{margin:4px 0}
+
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;background:#fff;margin-top:10px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{background:#f1ece0}
+.tbl small{display:block;color:var(--dim)}
+
+/* ロードマップ表示 */
+.rm{background:var(--blue-bg);border:2px solid #b7cdf2;border-radius:14px;padding:12px 16px;margin:0 0 22px;font-size:16px}
+.rm .rm-h{font-weight:700;color:var(--blue);margin:0 0 4px;font-size:15px}
+.rm a{color:var(--blue);font-weight:700;word-break:break-all}
+.rm ul{margin:6px 0 0;padding-left:1.3em}
+.rm li{margin:2px 0}
+.rm .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:6px}
+.rm small{display:block;color:var(--dim);margin-top:6px;font-size:13px}
+.topnav{font-size:14px;margin:0 0 10px}
+.topnav a{color:var(--blue)}
+
+/* セルフチェック */
+.check{background:#fff;border:4px solid var(--blue);border-radius:22px;padding:20px 24px;margin:0 0 28px}
+.check>h2{margin:0 0 4px;font-size:clamp(21px,2.6vw,28px)}
+.check>.lead{margin:0 0 12px;color:var(--dim);font-size:15px}
+.ck-group h3{font-size:18px;margin:18px 0 6px;color:var(--blue)}
+.ck-group .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:8px;font-weight:400}
+details.ans{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--paper)}
+details.ans>summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::after{content:"答えを見る ▾";margin-left:auto;flex:none;font-weight:400;font-size:13px;color:var(--blue)}
+details.ans[open]>summary::after{content:"閉じる ▴"}
+details.ans .qn{color:var(--blue);flex:none}
+details.ans p{margin:0;padding:10px 14px 12px;background:var(--green-bg);border-radius:0 0 10px 10px}
+
+/* 今日の問い */
+.try{background:#fff;border:4px solid var(--orange);border-radius:22px;padding:22px 24px;margin-top:8px}
+.try h2{margin:0 0 10px;font-size:clamp(21px,2.6vw,28px)}
+.try ol{margin:0 0 12px;padding-left:1.5em;font-size:clamp(16px,1.9vw,19px)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res div{border-radius:12px;padding:12px 14px;background:var(--bg)}
+.res b{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.res .ok b{background:var(--green)}
+.res .ng b{background:#d98a1f}
+.res p{margin:4px 0 0}
+
+/* 「読んだ」の記録 */
+.readbox{margin-top:28px;background:var(--paper);border:3px solid var(--blue);border-radius:18px;padding:18px 18px 14px;text-align:center}
+.readbox .rb-t{margin:0 0 10px;font-weight:700;font-size:clamp(16px,1.9vw,19px)}
+.read-toggle{display:inline-block;max-width:100%;font:inherit;font-size:clamp(16px,2vw,20px);font-weight:700;line-height:1.5;padding:12px 22px;border-radius:14px;cursor:pointer;background:var(--blue);border:3px solid var(--blue);color:#fff}
+.read-toggle:hover{filter:brightness(1.06)}
+.read-toggle[aria-pressed="true"]{background:var(--green-bg);border-color:#9fd39a;color:#2e7d32}
+.read-toggle:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.readbox .rb-n{margin:10px 0 0;color:var(--dim);font-size:13px}
+.readbox .rb-back{display:inline-block;margin-top:6px;color:var(--blue);font-weight:700}
+
+/* フッター */
+.next{margin-top:28px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.next b{color:var(--blue)}
+.next .nt{flex:1 1 100%}
+.next .nt small{display:block;color:var(--dim)}
+.fnav{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.fnav a{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--blue);font-weight:700;text-decoration:none}
+.fnav a:hover{background:var(--blue-bg)}
+
+.srcs{margin:8px 0 0;padding-left:1.3em;font-size:15px}
+.srcs li{margin:4px 0;word-break:break-all}
+
+@media (max-width:760px){
+  main{padding:22px 14px 48px}
+  .concl{padding:14px 14px 14px 12px}
+  .steps{grid-template-columns:1fr 1fr;gap:10px}
+  .steps .arw{display:none}
+  .two,.axes,.cmp2,.res{grid-template-columns:1fr}
+  .deep{padding:4px 12px 20px}
+  .deep figure{padding:12px 10px 8px}
+  details.more>summary{padding:14px}
+  details.more>summary small{display:none}
+  .tbl td:first-child,.tbl th:first-child{white-space:normal;width:30%;font-size:14px;word-break:break-all}
+  .check{padding:16px 14px}
+  .try{padding:16px 14px}
+}
+</style>
+</head>
+<body>
+<main>
+
+<!-- [必須1] ヘッダー -->
+<p class="topnav"><a href="index.html">← レッスン一覧へ</a></p>
+<p class="eyebrow">2026-12-25（金）｜ 10分ミニレッスン</p>
+<h1>AI への頼み方は「土台・3要素・ちょうどよい情報量」で決まる</h1>
+<p class="sub">システムプロンプトとユーザープロンプトの違い、役割・制約・目的の書き方、Few-shot・CoT・情報の過不足を10分で整理します。</p>
+
+<aside class="rm" aria-label="ロードマップとの対応">
+  <p class="rm-h">🗺️ ロードマップの現在地：<a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">AI ロードマップを開く</a></p>
+  <ul>
+    <li><b>3 / 21　トピック：プロンプト ＞ システムプロンプトと指示</b><span class="rid">s03-1</span></li>
+    <li><b>3 / 21　トピック：プロンプト ＞ コンテキストの一般原則</b><span class="rid">s03-2</span></li>
+  </ul>
+  <small>今日からトピック3「プロンプト」に入ります。読んだらロードマップ上の2項目ぶんのセルフチェック（計6問）にチェックを入れられます。</small>
+</aside>
+
+<!-- [必須2] 3行まとめ -->
+<section class="concl" aria-label="結論">
+  <h2>3行まとめ</h2>
+  <ol>
+    <li><b>システムプロンプト</b>は会話全体に効く「土台のルール」、<b>ユーザープロンプト</b>は今回だけの「個別の依頼」と役割が分かれる。</li>
+    <li>指示には<b>役割・制約・目的</b>の3要素を具体的に書くと出力が安定し、「わかりやすく」のような曖昧な表現は AI が勝手に解釈してズレの原因になる。</li>
+    <li>お手本を見せる <b>Few-shot</b> と途中経過を書かせる <b>CoT</b> は強力な基本ワザだが、渡す情報は<b>少なすぎても多すぎても精度が落ちる</b>ため、必要な分だけ選ぶのが鍵。</li>
+  </ol>
+</section>
+
+<!-- [必須3] eli5 パート -->
+<section class="block" aria-label="システムプロンプトとユーザープロンプトの違い">
+  <span class="subtag">3. プロンプト ＞ システムプロンプトと指示</span>
+  <h2><span class="n">1</span>「全体のルール」と「今回の頼みごと」を分ける</h2>
+  <div class="two">
+    <div class="panel">
+      <div class="emoji">📘</div>
+      <div class="t">システムプロンプト</div>
+      <p><b>会話の最初に渡す、全体にずっと効く設定。</b></p>
+      <ul>
+        <li>AI の立ち位置（役割）を決める</li>
+        <li>守るべきルールや禁止事項（制約）を定める</li>
+        <li>やり取り全体のゴール（目的）を伝える</li>
+      </ul>
+      <p><small>たとえ：チームに配る「業務マニュアル・職務定義書」</small></p>
+    </div>
+    <div class="panel green">
+      <div class="emoji">✉️</div>
+      <div class="t">ユーザープロンプト</div>
+      <p><b>やり取りのたびに渡す、今回の具体的なタスク。</b></p>
+      <ul>
+        <li>「このログを要約して」など1回ごとの依頼</li>
+        <li>今回扱うデータや質問文を渡す</li>
+        <li>同じ土台の上で何度も内容を差し替える</li>
+      </ul>
+      <p><small>たとえ：その日に届く「1件ごとの作業依頼メール」</small></p>
+    </div>
+  </div>
+  <p class="note">土台（システム）と個別依頼（ユーザー）を分けておくと、依頼が変わっても口調や安全ルールがブレにくくなります。</p>
+</section>
+
+<section class="block" aria-label="役割・制約・目的と曖昧な指示">
+  <span class="subtag">3. プロンプト ＞ システムプロンプトと指示</span>
+  <h2><span class="n">2</span>指示を安定させる「3要素」と、曖昧さがズレを生む理由</h2>
+  <div class="axes">
+    <div class="ax">
+      <b>① 役割（だれとして）</b>
+      <span>どんな専門視点や立場で答えてほしいかを明示する（例：AWS と GraphQL を扱う設計レビュー担当）。</span>
+    </div>
+    <div class="ax">
+      <b>② 制約（守りごと・形式）</b>
+      <span>やってよいこと・禁止すること・出力形式を判定できる形で書く（例：推測しない／箇条書き3点以内）。</span>
+    </div>
+    <div class="ax">
+      <b>③ 目的（なんのために）</b>
+      <span>誰がどう使う答えなのかゴールを伝える（例：新メンバーが5分で認証フローをつかめる要約）。</span>
+    </div>
+  </div>
+  <div class="cmp2">
+    <div class="cmpbox">
+      <h4>⚠️ 曖昧な指示（ズレやすい）</h4>
+      <ul>
+        <li>「この仕様を<strong>わかりやすく</strong>まとめて」</li>
+        <li>誰向けか・長さ・形式・禁止事項が未指定</li>
+        <li>AI が複数の解釈から確率で当てずっぽうに選ぶため、毎回トーンや粒度がバラつく</li>
+      </ul>
+    </div>
+    <div class="cmpbox good">
+      <h4>✅ 具体的な指示（再現しやすい）</h4>
+      <ul>
+        <li>「<strong>設計レビュー担当として（役割）</strong>、新メンバー向け（目的）に、仕様書に書かれた事実だけで箇条書き3点に要約（制約）」</li>
+        <li>守れたかどうかを後から人で確認できる</li>
+        <li>何度試しても期待に近い形で返りやすい</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-label="Few-shot と CoT">
+  <span class="subtag">3. プロンプト ＞ コンテキストの一般原則</span>
+  <h2><span class="n">3</span>答えの質を上げる2つの定番ワザ：Few-shot と CoT</h2>
+  <div class="two">
+    <div class="panel green">
+      <div class="emoji">🧩</div>
+      <div class="t">Few-shot（少数例示）</div>
+      <p><b>「お手本」を2〜3個見せてから頼む方法。</b></p>
+      <ul>
+        <li>入力と理想の出力のペアを少し並べる</li>
+        <li>言葉で説明しにくい粒度や口調が一発で揃う</li>
+        <li>分類・要約・フォーマット統一に特に効く</li>
+      </ul>
+      <p><small>たとえ：新人に口頭で説明するより、完成見本を2枚見せる</small></p>
+    </div>
+    <div class="panel orange">
+      <div class="emoji">🪜</div>
+      <div class="t">CoT（Chain of Thought／段階的思考）</div>
+      <p><b>結論の前に「途中ステップ」を書かせる方法。</b></p>
+      <ul>
+        <li>「前提→切り分け→結論」の順で書き出させる</li>
+        <li>条件が多い問題や計算での飛び越しミスを減らす</li>
+        <li>推論モデルはこれを内部で自動で行う設計</li>
+      </ul>
+      <p><small>たとえ：暗算させず、ノートに途中式を書いてもらう</small></p>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-label="情報の過不足と取捨選択">
+  <span class="subtag">3. プロンプト ＞ コンテキストの一般原則</span>
+  <h2><span class="n">4</span>渡す情報は「少なすぎても、多すぎても」精度が落ちる</h2>
+  <div class="axes">
+    <div class="ax">
+      <b>少なすぎる（不足）</b>
+      <span>前提や制約が欠けると、AI は一般的な知識で勝手に補ってしまい、実態と違う前提の答えになる。</span>
+    </div>
+    <div class="ax">
+      <b>ちょうどよい（最小十分）</b>
+      <span>今回の問いに必要な仕様・ログ・コードだけに絞ると、重要な点に注意が向いて精度が最も安定する。</span>
+    </div>
+    <div class="ax">
+      <b>多すぎる（過剰）</b>
+      <span>無関係な資料や古い履歴まで詰め込むと重要情報が埋もれ、ノイズに引っ張られて精度が落ちる。</span>
+    </div>
+  </div>
+  <p class="note">「全部コピペ」も「ひとこと丸投げ」も避け、<b>このタスクの判断に要る情報だけを選ぶ</b>のがコンテキスト設計の基本です。</p>
+</section>
+
+<!-- [必須4] もう一歩くわしく -->
+<details class="more">
+  <summary>もう一歩くわしく <small>図解3つ・用語表・出典</small></summary>
+  <div class="deep">
+
+    <section>
+      <p class="k">3. プロンプト ＞ システムプロンプトと指示</p>
+      <h3>2層構造と「検証できる指示」の書き方</h3>
+      <p>LLM をアプリや業務に組み込むとき、多くの API では「システム（または開発者）向けの指示欄」と「ユーザーの発言欄」が分かれています。システムプロンプトに<strong>役割・制約・目的</strong>を固定しておくと、毎回ユーザーがルールを書き直さずに済み、複数人が使っても品質がそろいます。</p>
+      <p>逆に「丁寧に」「いい感じに」といった主観的な言葉だけだと、AI は学習データ上のさまざまな解釈から確率的に出力を組み立てるため、長すぎる説明になったり、社内の前提を無視したりします。<strong>「何をしてほしいか」「何をしてはいけないか」「どんな形式で返すか」</strong>をチェックリストで合否判定できる水準まで具体化するのがコツです。</p>
+
+      <figure>
+        <svg viewBox="0 0 760 230" width="100%" role="img" aria-label="システムプロンプトとユーザープロンプトの2層構造">
+          <rect x="16" y="14" width="728" height="92" rx="12" fill="#e6effc" stroke="#2f6fd6" stroke-width="2"/>
+          <text x="34" y="42" font-size="16" font-weight="700" fill="#2f6fd6">システムプロンプト（会話全体にずっと効く土台）</text>
+          <rect x="34" y="54" width="218" height="38" rx="8" fill="#ffffff" stroke="#9ec0f2" stroke-width="1.5"/>
+          <text x="143" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2b2b">① 役割：誰として答えるか</text>
+          <rect x="270" y="54" width="218" height="38" rx="8" fill="#ffffff" stroke="#9ec0f2" stroke-width="1.5"/>
+          <text x="379" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2b2b">② 制約：禁止事項・出力形式</text>
+          <rect x="506" y="54" width="218" height="38" rx="8" fill="#ffffff" stroke="#9ec0f2" stroke-width="1.5"/>
+          <text x="615" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2b2b">③ 目的：誰がどう使うか</text>
+
+          <text x="380" y="128" text-anchor="middle" font-size="20" font-weight="700" fill="#c79a3a">▼ 土台の上で毎回差し替える</text>
+
+          <rect x="16" y="140" width="728" height="74" rx="12" fill="#eef8ec" stroke="#5fb45a" stroke-width="2"/>
+          <text x="34" y="168" font-size="16" font-weight="700" fill="#2e7d32">ユーザープロンプト（今回1回だけの具体的な依頼と対象データ）</text>
+          <text x="34" y="196" font-size="14" fill="#2b2b2b">例：「以下のエラーログと該当箇所の仕様をもとに、考えられる原因候補を根拠つきで挙げてください」</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 1</span>システムプロンプトで「役割・制約・目的」を固定し、ユーザープロンプトで個別の入力と依頼だけを渡す2層構造。</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <p class="k">3. プロンプト ＞ コンテキストの一般原則</p>
+      <h3>Few-shot と CoT の使い分け</h3>
+      <p>指示文を整えても期待とズレるときに効くのが <strong>Few-shot</strong> と <strong>CoT</strong> です。Few-shot は「理想の入出力ペア」を2〜5件ほど添えることで、ルール文だけでは伝わりにくい書きぶり・粒度・エッジケースの扱いを揃えます。一方 CoT は、判断の途中ステップを出力させることで、複数の条件を同時に見落とすミスを減らします。</p>
+      <p>なお、標準モデルではプロンプトで段階的思考を促すと効果が出やすい一方、推論モデル（Reasoning model）は内部で段階的思考を行う設計になっているため、細かい思考手順を過剰に縛るより「目的と制約・評価基準」を明確に渡すほうがうまくいくことが多いと公式ガイドでも案内されています。</p>
+
+      <figure>
+        <svg viewBox="0 0 760 220" width="100%" role="img" aria-label="Few-shotとCoTの流れの違い">
+          <rect x="16" y="16" width="352" height="188" rx="12" fill="#eef8ec" stroke="#5fb45a" stroke-width="2"/>
+          <text x="34" y="46" font-size="16" font-weight="700" fill="#2e7d32">Few-shot（少数例示）</text>
+          <rect x="34" y="60" width="316" height="36" rx="8" fill="#ffffff" stroke="#a8e6a3"/>
+          <text x="46" y="83" font-size="13" fill="#2b2b2b">例1：入力A → 理想の出力A（形式・粒度を示す）</text>
+          <rect x="34" y="104" width="316" height="36" rx="8" fill="#ffffff" stroke="#a8e6a3"/>
+          <text x="46" y="127" font-size="13" fill="#2b2b2b">例2：入力B → 理想の出力B（例外の扱いを示す）</text>
+          <rect x="34" y="148" width="316" height="40" rx="8" fill="#d8f0d4" stroke="#5fb45a"/>
+          <text x="46" y="173" font-size="13" font-weight="700" fill="#2b2b2b">本番：入力C → 同じ基準で出力Cを返す</text>
+
+          <rect x="392" y="16" width="352" height="188" rx="12" fill="#fff7e6" stroke="#f2b13c" stroke-width="2"/>
+          <text x="410" y="46" font-size="16" font-weight="700" fill="#a86800">CoT（Chain of Thought／段階的思考）</text>
+          <rect x="410" y="60" width="316" height="36" rx="8" fill="#ffffff" stroke="#ffd27a"/>
+          <text x="422" y="83" font-size="13" fill="#2b2b2b">ステップ1：前提条件と制約を整理する</text>
+          <rect x="410" y="104" width="316" height="36" rx="8" fill="#ffffff" stroke="#ffd27a"/>
+          <text x="422" y="127" font-size="13" fill="#2b2b2b">ステップ2：候補ごとに根拠を当てて比較する</text>
+          <rect x="410" y="148" width="316" height="40" rx="8" fill="#ffe7b5" stroke="#f2b13c"/>
+          <text x="422" y="173" font-size="13" font-weight="700" fill="#2b2b2b">ステップ3：整理した根拠から結論を出す</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 2</span>Few-shot は「基準のすり合わせ」、CoT は「複雑な推論のステップ分解」に効く。</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <p class="k">3. プロンプト ＞ コンテキストの一般原則</p>
+      <h3>コンテキストは「最小十分」を選ぶ</h3>
+      <p>LLM のコンテキストウィンドウ（一度に読める枠）は広がっていますが、枠いっぱいまで情報を入れれば精度が上がるわけではありません。Anthropic のコンテキストエンジニアリング記事では、コンテキストが増えるほどモデルが重要な情報を正確に拾う力が落ちる現象を <strong>context rot（コンテキストの劣化）</strong> として挙げ、<strong>「望む結果を得るために最小限かつ高密度な情報（最小十分のコンテキスト）」</strong>を選ぶ重要性を説明しています。</p>
+
+      <figure>
+        <svg viewBox="0 0 760 220" width="100%" role="img" aria-label="渡す情報量と回答精度の関係">
+          <line x1="70" y1="180" x2="710" y2="180" stroke="#6b6b6b" stroke-width="2"/>
+          <line x1="70" y1="180" x2="70" y2="28" stroke="#6b6b6b" stroke-width="2"/>
+          <text x="390" y="210" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2b2b">AI に渡す情報量（コンテキスト） →</text>
+          <text x="26" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2b2b" transform="rotate(-90 26 106)">回答精度</text>
+
+          <path d="M 95 152 Q 240 42, 385 44 Q 535 46, 685 138" fill="none" stroke="#2f6fd6" stroke-width="4"/>
+          <circle cx="150" cy="126" r="7" fill="#c4472f"/>
+          <circle cx="385" cy="44" r="8" fill="#5fb45a"/>
+          <circle cx="620" cy="108" r="7" fill="#d98a1f"/>
+
+          <rect x="88" y="138" width="180" height="36" rx="6" fill="#fbeae5" stroke="#c4472f"/>
+          <text x="178" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#8f2917">不足：前提を推測してズレる</text>
+
+          <rect x="285" y="60" width="200" height="40" rx="6" fill="#eef8ec" stroke="#5fb45a"/>
+          <text x="385" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">最小十分：一番安定して正確</text>
+
+          <rect x="520" y="122" width="196" height="36" rx="6" fill="#fff7e6" stroke="#d98a1f"/>
+          <text x="618" y="144" text-anchor="middle" font-size="12" font-weight="700" fill="#945800">過剰：ノイズで重要点が埋もれる</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 3</span>情報が足りなくても多すぎても精度は下がる。タスクごとに「これがあれば判断できる」範囲へ絞るのが基本。</figcaption>
+      </figure>
+
+      <h4>タスクに応じた情報の選び方（実務の例）</h4>
+      <div class="cmp2">
+        <div class="cmpbox blue">
+          <h4>障害・エラー原因の切り分け</h4>
+          <ul>
+            <li><b>渡す：</b>再現手順、エラー全文、該当関数と直近の変更差分</li>
+            <li><b>省く：</b>関係ない別画面のコード、長大な正常系ログ全体</li>
+          </ul>
+        </div>
+        <div class="cmpbox blue">
+          <h4>仕様書・設計のレビュー</h4>
+          <ul>
+            <li><b>渡す：</b>対象機能の仕様、前提制約（認証・権限・非機能要件）、確認観点</li>
+            <li><b>省く：</b>廃止済みの古い案、別ドメインの参考資料一式</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="k">まとめ</p>
+      <h3>今日の用語表</h3>
+      <table class="tbl">
+        <thead>
+          <tr><th>用語</th><th>ひとことで言うと</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>システムプロンプト<small>System prompt</small></td>
+            <td>会話の最初に AI へ渡す、やり取り全体に効く土台の設定（役割・制約・目的）。</td>
+          </tr>
+          <tr>
+            <td>ユーザープロンプト<small>User prompt</small></td>
+            <td>その回ごとに渡す具体的な依頼や入力データ。</td>
+          </tr>
+          <tr>
+            <td>役割・制約・目的</td>
+            <td>指示を具体化するための3要素。誰として・何を守り・何のために答えるかを明示する。</td>
+          </tr>
+          <tr>
+            <td>Few-shot<small>少数例示</small></td>
+            <td>望む入力と出力の具体例を数個見せて、形式や品質の基準を揃える手法。</td>
+          </tr>
+          <tr>
+            <td>CoT<small>Chain of Thought</small></td>
+            <td>結論の前に途中の思考ステップを書かせることで、複雑な問題の回答精度を上げる手法。</td>
+          </tr>
+          <tr>
+            <td>コンテキストエンジニアリング<small>Context engineering</small></td>
+            <td>タスクに対して必要な情報だけを過不足なく選び、AI に渡す構成を設計する考え方。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <p class="k">出典</p>
+      <h3>参考にした公式ドキュメント</h3>
+      <ul class="srcs">
+        <li>Anthropic Claude Docs「Prompting best practices（Give Claude a role / Be clear and direct / Use examples effectively / Thinking）」：<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices</a></li>
+        <li>Anthropic Engineering「Effective context engineering for AI agents」：<a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">https://www.anthropic.com/research/effective-context-engineering-for-ai-agents</a></li>
+        <li>OpenAI API Docs「Prompt engineering」：<a href="https://developers.openai.com/api/docs/guides/prompt-engineering" target="_blank" rel="noopener">https://developers.openai.com/api/docs/guides/prompt-engineering</a></li>
+      </ul>
+    </section>
+
+  </div>
+</details>
+
+<!-- [必須5] セルフチェック -->
+<section class="check" aria-label="セルフチェック">
+  <h2>セルフチェック（計6問）</h2>
+  <p class="lead">ここまでの内容だけで答えられます。答えてみてから折りたたみを開き、OK ならロードマップにチェックを入れましょう。</p>
+
+  <div class="ck-group">
+    <h3>3. プロンプト ＞ システムプロンプトと指示<span class="rid">s03-1</span></h3>
+
+    <details class="ans">
+      <summary><span class="qn">Q1.</span>システムプロンプトとユーザープロンプトは、役割がどう違いますか？</summary>
+      <p><b>模範解答：</b>システムプロンプトは会話の最初に渡してやり取り全体にずっと効かせる「土台のルール（役割・制約・目的）」で、ユーザープロンプトはその回ごとの具体的な依頼や対象データを渡す「個別のタスク指示」です。</p>
+    </details>
+
+    <details class="ans">
+      <summary><span class="qn">Q2.</span>AI への指示を書くとき、「役割・制約・目的」の3要素はどう盛り込むとよいですか？</summary>
+      <p><b>模範解答：</b>「誰の立場で答えるか（役割）」「禁止事項や出力形式など守る条件（制約）」「誰が何のために使うか（目的）」を、後から守れたか判定できる具体的な言葉で書きます。たとえば「設計レビュー担当として、新メンバー向けに、仕様の事実だけで3点の箇条書きにまとめる」のように盛り込みます。</p>
+    </details>
+
+    <details class="ans">
+      <summary><span class="qn">Q3.</span>「わかりやすく書いて」のような曖昧な指示は、なぜ望まない出力につながりやすいのですか？</summary>
+      <p><b>模範解答：</b>読み手の前提レベル・文字量・形式・優先基準が決まっていないため、AI が複数の解釈の中から確率的にどれかを推測して選ぶことになり、長すぎたり重要な制約を落としたりして毎回ブレた結果になりやすいからです。</p>
+    </details>
+  </div>
+
+  <div class="ck-group">
+    <h3>3. プロンプト ＞ コンテキストの一般原則<span class="rid">s03-2</span></h3>
+
+    <details class="ans">
+      <summary><span class="qn">Q4.</span>Few-shot と CoT（Chain of Thought）には、それぞれどんな効果がありますか？</summary>
+      <p><b>模範解答：</b>Few-shot は望む入出力の具体例を数個見せることで、説明だけでは伝わりにくい形式や粒度・口調の基準を揃える効果があります。CoT は結論の前に途中の思考過程を段階的に書き出させることで、複雑な問題での論理の飛躍や見落としを減らし精度を上げる効果があります。</p>
+    </details>
+
+    <details class="ans">
+      <summary><span class="qn">Q5.</span>AI に渡す情報が「少なすぎる」場合と「多すぎる」場合で、精度にはどう影響しますか？</summary>
+      <p><b>模範解答：</b>少なすぎると前提が欠けて AI が一般知識で勝手に推測し、実態と違う前提の答えになりやすくなります。多すぎると無関係な情報がノイズとなって重要な記述が埋もれ、かえって注意が散って精度が落ちます。</p>
+    </details>
+
+    <details class="ans">
+      <summary><span class="qn">Q6.</span>タスクに応じて AI に渡す情報を選ぶとき、どんな基準で取捨選択すればよいですか？</summary>
+      <p><b>模範解答：</b>「全部渡す」でも「丸投げ」でもなく、今回の判断に本当に必要な情報だけを最小十分で選びます。たとえば障害切り分けなら再現条件・エラーログ・該当コードに絞り、無関係な画面のコードや古い資料は省く判断をします。</p>
+    </details>
+  </div>
+</section>
+
+<!-- [必須6] 今日の問い -->
+<section class="try" aria-label="今日の問い">
+  <h2>sdpf-spec で試す今日の1問</h2>
+  <ol>
+    <li>sdpf-spec の質問応答で、同じテーマについて<strong>曖昧な聞き方</strong>（例：「認証の仕組みをわかりやすく教えて」）と、<strong>役割・制約・目的＋対象を絞った聞き方</strong>（例：「SDPF の設計を学ぶエンジニア向けに、認証の流れを仕様書に書かれた事実だけで3ステップの箇条書きに整理してください。推測は書かないでください」）の2通りを試して見比べる。</li>
+  </ol>
+  <div class="res">
+    <div class="ok">
+      <b>こうなれば OK</b>
+      <p>3要素と対象範囲を入れたほうが、過不足なく仕様に沿った粒度で返り、「どこを変えると出力が安定するか」を体感できる。</p>
+    </div>
+    <div class="ng">
+      <b>まだブレるとき</b>
+      <p>出力のお手本を1〜2行（Few-shot）添えるか、対象となる画面・機能名を1つに絞って情報を減らして再確認してみる。</p>
+    </div>
+  </div>
+</section>
+
+<!-- [必須] 「読んだ」の記録 -->
+<section class="readbox" id="readbox" aria-label="読んだ記録">
+  <p class="rb-t">このレッスンを読み終えたら</p>
+  <button type="button" class="read-toggle" data-lesson-id="2026-12-25" aria-pressed="false">☐ このレッスンを読んだことにする</button>
+  <p class="rb-n">押した記録はこのブラウザだけに保存され、レッスン一覧にも反映されます（もう一度押すと未読に戻ります）。</p>
+  <a class="rb-back" href="index.html">📚 レッスン一覧へ戻る</a>
+</section>
+
+<!-- [必須7] フッター -->
+<div class="next">
+  <div class="nt"><b>次回</b>　3. プロンプト ＞ 構造化出力・構造化出力の検証<small>「AI の答えを JSON などで形式固定するコツと、Pydantic・Zod で検証する理由」</small></div>
+</div>
+<nav class="fnav" aria-label="フッター">
+  <a href="index.html">📚 レッスン一覧</a>
+  <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">🗺️ ロードマップ</a>
+</nav>
+
+</main>
+<script>
+/* 「読んだ」の記録（lessons/index.html と同じ localStorage キー） */
+(function(){
+  var KEY='ai_lessons_read_v1';
+  var btn=document.querySelector('.read-toggle[data-lesson-id]');
+  if(!btn)return;
+  var id=btn.getAttribute('data-lesson-id');
+  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'{}');return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}catch(e){return {};}}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  function render(){
+    var r=load()[id]===true;
+    btn.setAttribute('aria-pressed',r?'true':'false');
+    btn.textContent=r?'✓ 読んだ（クリックで未読に戻す）':'☐ このレッスンを読んだことにする';
+  }
+  btn.addEventListener('click',function(){
+    var st=load();
+    if(st[id]===true){delete st[id];}else{st[id]=true;}
+    save(st);render();
+  });
+  window.addEventListener('pageshow',render);
+  window.addEventListener('storage',function(e){if(!e.key||e.key===KEY)render();});
+  render();
+})();
+</script>
+</body>
+</html>
