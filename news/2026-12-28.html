@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIニュース朝刊 2026-12-28</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--sub:#5b6474;--accent:#2f6fed;--warn:#d9480f}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1e232b;--ink:#e8ebf0;--sub:#9aa3b2;--accent:#6e9bff;--warn:#ff8a5c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+header h1{margin:0;font-size:26px}header p{margin:4px 0 0;color:var(--sub)}
+.lead{background:var(--card);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:24px 0}
+.lead b{color:var(--warn)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{border:1px solid var(--sub);background:transparent;color:var(--ink);border-radius:999px;padding:4px 14px;cursor:pointer;font-size:14px}
+.filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sec{margin:20px 0 10px;font-size:19px}
+.none{color:var(--sub);font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:16px}
+.card{background:var(--card);border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px}
+.tag{font-size:12px;color:var(--sub)}
+.card h2{margin:0;font-size:17px;line-height:1.5}.card p{margin:0}
+.try{background:rgba(47,111,237,.12);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}.try b{color:var(--accent)}
+.cmd{display:flex;gap:8px;align-items:flex-start}.cmd code{flex:1;display:block;white-space:pre-wrap;word-break:break-all;padding:6px 8px}
+.card a{color:var(--accent);font-size:14px;text-decoration:none;margin-top:auto}.card a:hover{text-decoration:underline}
+footer{margin-top:32px;color:var(--sub);font-size:13px}
+.tips{margin-top:40px}.sec-h{font-size:21px;margin:0 0 4px}.sec-sub{margin:0 0 16px;color:var(--sub);font-size:14px}
+code{font-size:.9em;background:rgba(127,127,127,.15);padding:0 4px;border-radius:4px}
+.share{border:1px dashed var(--sub);border-radius:8px;padding:8px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.share-h{font-size:12px;color:var(--sub)}.share-t{margin:0;word-break:break-all}
+.copy{align-self:flex-end;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:6px;padding:2px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
+.copy.done{background:var(--accent);color:#fff}
+.must{color:var(--warn);margin-left:6px;font-weight:600}
+.basic,.work{border-radius:8px;padding:8px 12px;font-size:13.5px}.basic{background:rgba(46,160,67,.12);border-left:3px solid #2ea043}.work{background:rgba(191,135,0,.13);border-left:3px solid #bf8700}.basic b{color:#2ea043}.work b{color:#bf8700}
+</style>
+</head><body><div class="wrap">
+<header><h1>AIニュース朝刊</h1><p class="idx-link" style="margin:4px 0"><a href="../index.html" style="color:inherit;font-size:.9em">過去分の一覧 →</a></p><p>2026年12月28日（月）　ニュース5件・Tips3件</p></header>
+<div class="lead"><b>今日のひとこと</b>　Cursor（Grok Build）の「About」で、ベースになっている VS Code のバージョンを確認してみましょう。1.145.3 より前なら、修正が入ったと確認できるまでは、知らないリポジトリを Cursor で開かずにブラウザで読むのが安全です。</div>
+<div class="filters" id="f"><button class="on" data-c="all">すべて</button><button data-c="must">⚠️ 要確認</button><button data-c="skill">🧭 エージェント活用スキル</button><button data-c="sec">🔒 セキュリティ</button><button data-c="tool">🛠 ツール活用</button></div>
+
+<section data-s="must"><h3 class="sec">⚠️ 要確認</h3><div class="grid">
+<article class="card" data-c="must"><span class="tag">⚠️ 要確認</span><h2>Cursor（Grok Build）のベース VS Code バージョンを確認し、修正が入るまで知らないリポジトリを開かない（CVE-2026-70094）</h2><p>Pluto Security は 12月21日、VS Code の脆弱性 CVE-2026-70094（CVSS 8.8）が、Microsoft の修正（VS Code 1.145.3、11月10日）から数週間たっても Cursor（Grok Build）などに取り込まれていないと公表しました。Cursor は 3.34.14（12月13日にテスト）で脆弱とされ、信頼していないフォルダを開くだけで、Workspace Trust の確認より前に攻撃者のプログラムが実行されうるとのことです。12月25日時点の報道でも、Cursor の修正は確認されていません。</p><div class="basic"><b>📘 基礎解説：</b>VS Code 系のエディタは、初めて開くフォルダを「制限モード」で開き、タスクやデバッグの自動実行を止めます。この脆弱性は、JavaScript デバッガーの自動アタッチ設定を悪用して、その制限が効く前に起動時に任意の実行ファイルを動かしてしまうものです。Cursor のような VS Code 派生エディタは、本家の修正を自分たちで取り込む必要があります。</div><div class="work"><b>💼 仕事との関係：</b>普段 Cursor を使う開発マシンには AWS の認証情報や SSH 鍵があるため、外部のリポジトリや他人の PR を「ちょっと見るだけ」で開く操作が侵入口になりえます。</div><div class="try"><b>👉 やってみる</b>Cursor のメニューから About を開き、表示される VS Code のバージョンを確認する。macOS なら次のコマンドでも確認できる。1.145.3 未満なら、修正版が出るまで知らないリポジトリはブラウザや使い捨ての VM で読む。あわせて Cursor を最新版に更新しておく。<div class="cmd"><code id="cmd1">grep -i 'version' "/Applications/Cursor.app/Contents/Resources/app/product.json"</code><button class="copy" data-target="cmd1">コピー</button></div></div><a href="https://pluto.security/blog/ai-ides-zero-click-rce/" target="_blank">Pluto Security：Exploited &amp; Behind: Cursor and Major AI IDEs Are Vulnerable to Zero-Click RCE ↗</a></article>
+</div></section>
+
+<section data-s="skill"><h3 class="sec">🧭 エージェント活用スキル</h3><div class="grid">
+<article class="card" data-c="skill"><span class="tag">🧭 エージェント活用スキル</span><h2><code>/doctor prompt-audit</code> で、新しいモデルには不要になった CLAUDE.md の指示を洗い出す</h2><p>Claude Code チームの 12月16日の記事は、ベストプラクティスが「プロンプトの書き方」から「セットアップ」へ移ったと説明しています。新しいモデルは意図をよく理解するため、昔の <code>CLAUDE.md</code> にある大文字の IMPORTANT や手順の羅列は、かえって指示を広げすぎることがあります。<code>/doctor prompt-audit</code> は、実行中のモデルに照らして不要になった記述を提案します（指示があるまでファイルは変更しません）。</p><div class="basic"><b>📘 基礎解説：</b><code>CLAUDE.md</code> は毎回読み込まれる指示書なので、長くなるほど本当に大事なルールが埋もれます。モデルがコードを読めば分かること（フォルダ構成など）や、lint やフックで機械的に守れること（整形など）は書かなくてよく、コードからは分からない事情やテストの実行コマンドだけを残すのが今の考え方です。</div><div class="work"><b>💼 仕事との関係：</b>Opus 5.6 へ移行した今、以前のモデル向けに書き足してきたバックエンドや Next.js の <code>CLAUDE.md</code> を棚卸しし、指示の食い違いとコンテキスト消費を減らせます。</div><div class="try"><b>👉 やってみる</b>Claude Code で <code>/context</code> を実行して <code>CLAUDE.md</code> の使用量を見てから、<code>/doctor prompt-audit</code> を実行し、提案を1件ずつ判断する。残すルールには理由を添える（例：「API ルートでは auth ヘルパーを使う。期限切れトークンを更新するため」）。絶対に破らせたくないルールは、次の 🔒 のように deny ルールや CI に移す。<div class="cmd"><code id="cmd2">/doctor prompt-audit</code><button class="copy" data-target="cmd2">コピー</button></div></div><a href="https://claude.dev/blog/rethinking-claude-code-best-practices/" target="_blank">Claude Code チーム：Rethinking Claude Code best practices（12月16日） ↗</a></article>
+
+<article class="card" data-c="skill"><span class="tag">🧭 エージェント活用スキル</span><h2>Claude Code の Projects で、並列スレッドを走らせる前に「プロジェクト指示」と開始前の提案を設定する</h2><p>Claude Code の Projects（公開ベータ）は、1つの調整役の会話が、タスクごとにクラウドのスレッドを並列に起動し、それぞれ別ブランチで作業する仕組みです。公式ドキュメントは、最初のまとまった作業を送る前にプロジェクト指示を書き、最初は小さな1件だけ試すこと、Claude に「スレッドを提案してから開始する」よう頼むことを勧めています。</p><div class="basic"><b>📘 基礎解説：</b>並列化すると速い一方で、各スレッドが勝手に前提を補って進むと、後からまとめて手戻りになります。全スレッドが最初に読む共通の指示に「完了の確かめ方」「足りないものがあったときの動き」「事前承認が必要な操作」を書いておくと、並列でも判断がそろいます。なおクラウドのスレッドは、リポジトリの <code>CLAUDE.md</code> は読みますが、<code>.claude/settings.json</code> の許可ルールやフックは読み込みません。</div><div class="work"><b>💼 仕事との関係：</b>複数リポジトリにまたがる同じ変更（lint 設定の統一など）を、リポジトリごとにスレッドを分けて進め、Overview でレビュー待ちの PR をまとめて確認する使い方ができます。</div><div class="try"><b>👉 やってみる</b>claude.ai/code かデスクトップアプリの Code タブで Projects を開き（表示されない場合はまだ使えないことがあります）、プロジェクトの歯車 → <b>Project settings &gt; General &gt; Project instructions</b> に次のような指示を入れる。会話では「Propose threads and wait for my go-ahead before starting them」と伝え、小さな作業1件で報告のされ方を確かめてから件数を増やす。<div class="cmd"><code id="cmd3">- main からブランチを切り、スレッドごとに draft PR を1つ作る。
+- 完了と言う前に、リポジトリのテストと lint を実行し、結果の要約を最後のメッセージに貼る。
+- 必要なリポジトリ・シークレット・API に届かないときは、最初のメッセージで何が足りないかを書いて止まる。代わりの手段でごまかさない。
+- マージ、force-push、CI 設定の変更は、スレッド内で私に確認してから行う。
+- PR は、私が計画を確認するまで開かない。</code><button class="copy" data-target="cmd3">コピー</button></div></div><a href="https://code.claude.com/docs/en/claude-projects" target="_blank">Claude Code Docs：Let Claude coordinate ongoing work with Projects ↗</a></article>
+</div></section>
+
+<section data-s="sec"><h3 class="sec">🔒 セキュリティ</h3><div class="grid">
+<article class="card" data-c="sec"><span class="tag">🔒 セキュリティ</span><h2>auto mode に任せず、<code>.env</code> の読み取りと取り消せない git 操作を deny ルールで止める</h2><p>同じ 12月16日の記事は、auto mode がコマンドを判定するモデルであり保証ではないため、「一度間違えたら元に戻せない操作」は deny ルールで止めるよう勧めています。deny ルールは auto mode の判定より先に評価され、一致した操作は判定に回されません。また、昔「今後は確認しない」で保存した許可ルールのうち、<code>Bash(git push *)</code> のような具体的なものは auto mode でも有効なままで、<code>git push --force</code> にも一致しうると説明しています。</p><div class="basic"><b>📘 基礎解説：</b>deny ルールは、Claude Code がツールを実行する前に照合する禁止リストです。コードの書き間違いは git で戻せますが、<code>.env</code> の鍵が会話ログに載ることや、コミットしていない変更を捨てることは取り消せません。そうした操作だけを機械的に禁止するのが考え方です。ただし Bash のルールはコマンドの文字列しか見ないので、<code>git checkout .</code> のように書き方が違う同じ操作は止められない点に注意が必要です。</div><div class="work"><b>💼 仕事との関係：</b>AWS の認証情報が入った <code>~/.aws</code> や、Lambda・IaC の設定で使う <code>.env</code> を、エージェントが意図せず読む事故を減らせます。</div><div class="try"><b>👉 やってみる</b>まず <code>/permissions</code> で保存済みの許可ルールを確認し、不要なものを外す。次に、git が無視しているファイルを一覧して秘密情報を含むものを探す。リポジトリのルートにある <code>.claude/settings.json</code> に次を追加し（Claude Code はリポジトリのルートから起動する）、自分用の <code>~/.claude/settings.json</code> には <code>Read(~/.ssh/**)</code> と <code>Read(~/.aws/**)</code> を入れる。新しいセッションで <code>/permissions</code> に表示されるか確かめてからコミットする。<div class="cmd"><code id="cmd4">git ls-files --others --ignored --exclude-standard --directory</code><button class="copy" data-target="cmd4">コピー</button></div><div class="cmd"><code id="cmd5">{
+  "permissions": {
+    "deny": [
+      "Read(/.env)",
+      "Read(/.env.local)",
+      "Bash(git * --hard*)",
+      "Bash(git checkout -- *)",
+      "Bash(git stash drop *)",
+      "Bash(git clean *)",
+      "Bash(git restore *)",
+      "Bash(gh pr merge *)"
+    ]
+  }
+}</code><button class="copy" data-target="cmd5">コピー</button></div></div><a href="https://claude.dev/blog/rethinking-claude-code-best-practices/" target="_blank">Claude Code チーム：Rethinking Claude Code best practices（Set deny rules for what you can't undo） ↗</a></article>
+</div></section>
+
+<section data-s="tool"><h3 class="sec">🛠 ツール活用</h3><div class="grid">
+<article class="card" data-c="tool"><span class="tag">🛠 ツール活用</span><h2>Orca v1.4.324 の Browser Use skill を入れ、エージェントに Orca 内のブラウザで画面の動作確認をさせる</h2><p>Orca v1.4.324（12月27日 UTC 公開）のリリースノートは、Settings → Browser → Agent browser use から Browser Use skill を入れると、エージェントに「Orca のブラウザでローカルアプリを開いて操作の流れをテストして」と頼めると紹介しています。同じ版では、エージェントが操作しているブラウザタブに薄い紫色の内側の光が付き、見分けやすくなりました。</p><div class="basic"><b>📘 基礎解説：</b>コーディングエージェントは、コードを直しても画面が本当に期待どおり動くかまでは自分では見えないことがあります。ブラウザ操作のスキルを渡すと、エージェント自身がページを開いてクリックし、結果を見て確かめられます。どのタブをエージェントが操作しているかが表示で分かるので、人が同じブラウザを触っているときも混乱しにくくなります。</div><div class="work"><b>💼 仕事との関係：</b>Next.js の画面変更のあと、開発サーバーを起動した状態でフォーム入力や画面遷移をエージェントに一通り試させ、自分は結果の報告とスクリーンショットを確認する流れにできます。</div><div class="try"><b>👉 やってみる</b>Orca を v1.4.324 に更新し、Settings → Browser → Agent browser use で Browser Use skill をインストールする。開発サーバーを起動してから、Orca 上の Cursor か Claude Code に次のように頼む。<div class="cmd"><code id="cmd6">Orca のブラウザで http://localhost:3000 を開き、今回変更した画面の操作の流れをユーザーとして一通り試してください。
+うまくいく操作と、失敗するはずの操作（必須項目を空にする等）の両方を試し、各手順の結果とスクリーンショットを報告してください。コードは変更しないでください。</code><button class="copy" data-target="cmd6">コピー</button></div></div><a href="https://github.com/stablyai/orca/releases/tag/v1.4.324" target="_blank">GitHub Releases：stablyai/orca v1.4.324（12月27日 UTC） ↗</a></article>
+</div></section>
+
+<section class="tips"><h3 class="sec-h">👥 チームに共有したいTips</h3><p class="sec-sub">そのまま Slack 等に貼れる一言付き</p><div class="grid">
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>Claude Code の Stop フックでテストを必須にするなら、失敗時は終了コード 2 で返す</h2><p>Stop フックは Claude が応答を終えようとしたときに走るスクリプトですが、終了コード 1 はフック自体の故障とみなされ、Claude はそのまま終了します。テスト失敗で Claude を作業に戻したいときは、終了コード 2 にして、失敗内容を標準エラー出力に出す必要があります。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share1">Claude Code の Stop フックでテストを必須にする場合、テスト失敗時に終了コード 1 を返すとフックの故障扱いになり、Claude はそのまま終わってしまいます。失敗時は終了コード 2 にして、内容を標準エラー出力に出すと、Claude が修正に戻ってくれます。 https://claude.dev/blog/rethinking-claude-code-best-practices/</p><button class="copy" data-target="share1">コピー</button></div><a href="https://claude.dev/blog/rethinking-claude-code-best-practices/" target="_blank">Claude Code チーム：Rethinking Claude Code best practices（Run your checks in a hook） ↗</a></article>
+
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>Orca でリモートサーバーのターミナル入力を速くする「Predict typing in remote terminals」</h2><p>Orca v1.4.324 のリリースノートは、Settings → Terminal → Terminal interaction の「Predict typing in remote terminals」を Auto にすると、リモートサーバー上のターミナル入力が速くなると紹介しています。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share2">Orca でリモートサーバーのターミナルを使うとき、Settings → Terminal → Terminal interaction の「Predict typing in remote terminals」を Auto にすると入力が速くなるそうです。リモート作業が多い方は試してみてください。 https://github.com/stablyai/orca/releases/tag/v1.4.324</p><button class="copy" data-target="share2">コピー</button></div><a href="https://github.com/stablyai/orca/releases/tag/v1.4.324" target="_blank">GitHub Releases：stablyai/orca v1.4.324 ↗</a></article>
+
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>Orca の Tasks から、GitHub の Issue や PR を bot に渡して作業を始めさせる</h2><p>Orca v1.4.324 では、Tasks ページの GitHub の Issue・PR・プロジェクトの行で、Start の横のメニューから「Send to bot…」を選ぶと、bot を選んでメモを添え、そのリンク付きの新しいチャットを始められます。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share3">Orca v1.4.324 から、Tasks ページの GitHub Issue や PR のメニューにある「Send to bot…」で、bot にメモ付きで作業を依頼できるようになりました。Issue のリンクを貼り直す手間が省けるので、ぜひお試しください。 https://github.com/stablyai/orca/releases/tag/v1.4.324</p><button class="copy" data-target="share3">コピー</button></div><a href="https://github.com/stablyai/orca/releases/tag/v1.4.324" target="_blank">GitHub Releases：stablyai/orca v1.4.324 ↗</a></article>
+</div></section>
+<footer>出典は各リンク先の一次情報・報道記事です。</footer></div><script>
+document.getElementById('f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+document.querySelectorAll('#f button').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('section[data-s]').forEach(s=>s.style.display=(b.dataset.c==='all'||s.dataset.s===b.dataset.c)?'':'none');});
+</script><script>
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);return ok}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.target).textContent;let ok=false;
+try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true}}catch(e){}
+if(!ok)ok=fallbackCopy(t);b.textContent=ok?'コピーしました':'コピーできませんでした';b.classList.toggle('done',ok);setTimeout(()=>{b.textContent='コピー';b.classList.remove('done')},1800)}));
+</script><p class="idx-link" style="text-align:center;margin:24px 0 32px"><a href="../index.html" style="color:inherit">← 過去分の一覧へ</a></p>
+</body></html>
