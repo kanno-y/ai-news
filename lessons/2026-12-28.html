@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI の答えを「決まった形」で受け取り、次に渡す前に確かめる（2026-12-28）</title>
+<style>
+:root{
+  --bg:#fbf7ee; --paper:#fffdf8; --ink:#2b2b2b; --dim:#6b6b6b; --line:#d9d2c3;
+  --blue:#2f6fd6; --blue-bg:#e6effc; --orange:#f2b13c; --green:#5fb45a; --green-bg:#eef8ec; --red:#c4472f; --red-bg:#fbeae5;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans CJK JP","Noto Sans JP","Meiryo",sans-serif;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --mono:"Noto Sans Mono CJK JP","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:17px}
+main{max-width:1120px;margin:0 auto;padding:36px 28px 64px}
+img,svg{max-width:100%}
+.eyebrow{margin:0;color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.04em}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.3;margin:6px 0 8px}
+.sub{margin:0 0 24px;font-size:clamp(17px,2vw,21px);color:#4a4a4a}
+
+/* 3行まとめ */
+.concl{background:var(--paper);border:3px solid var(--blue);border-radius:20px;padding:18px 24px 18px 20px;margin:0 0 36px}
+.concl h2{margin:0 0 8px;font-size:18px;color:var(--blue)}
+.concl ol{margin:0;padding-left:1.6em}
+.concl li{font-size:clamp(17px,2vw,21px);font-weight:700;margin:4px 0}
+
+/* eli5 ブロック */
+.block{margin:0 0 30px}
+.block h2{font-size:clamp(21px,2.6vw,28px);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.block h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--orange);color:#fff;font-size:.8em;flex:none}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
+.card{background:#fff;border:4px solid #ffd27a;border-radius:22px;padding:18px 10px;text-align:center;min-width:0}
+.card.blue{border-color:#9ad0ff}
+.card.green{border-color:#a8e6a3}
+.emoji{font-size:clamp(44px,5.5vw,64px);line-height:1.1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",var(--font)}
+.card p{font-size:clamp(15px,1.7vw,19px);font-weight:700;margin:8px 0 0;line-height:1.45}
+.card small{display:block;font-weight:400;color:var(--dim);font-size:14px;margin-top:4px;line-height:1.4}
+.arw{align-self:center;font-size:28px;color:#c79a3a;font-weight:700}
+.note{margin:12px 0 0;font-size:clamp(16px,1.8vw,19px)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#fff;border:4px solid #9ad0ff;border-radius:22px;padding:20px 18px;text-align:center}
+.panel.green{border-color:#a8e6a3}
+.panel.orange{border-color:#ffd27a}
+.panel .emoji{font-size:clamp(42px,4.8vw,56px)}
+.panel .t{font-size:clamp(18px,2.1vw,23px);font-weight:700;margin:6px 0 10px}
+.panel p{font-size:clamp(15px,1.7vw,18px);margin:8px 0 0}
+.panel ul{text-align:left;margin:8px auto 0;padding-left:1.3em;display:inline-block;font-size:clamp(15px,1.7vw,18px)}
+.panel li{margin:4px 0}
+
+.axes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.ax{background:#fff;border:2px solid #b7cdf2;border-radius:14px;padding:14px 12px;text-align:center}
+.ax b{display:block;color:var(--blue);font-size:17px;margin-bottom:4px}
+.ax span{font-size:14px;color:#444;line-height:1.5;display:block}
+
+/* サブトピック見出しタグ */
+.subtag{display:inline-block;margin:0 0 8px;padding:3px 11px;border-radius:999px;background:var(--blue-bg);color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.02em}
+
+/* もう一歩くわしく */
+details.more{margin:40px 0 36px;border:2px solid var(--line);border-radius:16px;background:var(--paper)}
+details.more>summary{cursor:pointer;list-style:none;padding:18px 22px;font-size:clamp(20px,2.4vw,26px);font-weight:700;display:flex;align-items:center;gap:12px;border-radius:14px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▶";font-size:.7em;color:var(--blue);transition:transform .2s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more>summary small{font-weight:400;font-size:.6em;color:var(--dim);margin-left:auto}
+.deep{padding:4px 26px 28px;border-top:1px solid var(--line)}
+.deep section{margin-top:32px}
+.deep .k{margin:0;color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.06em}
+.deep h3{font-family:var(--serif);font-size:clamp(20px,2.3vw,26px);margin:2px 0 12px;line-height:1.4}
+.deep h4{font-size:18px;margin:20px 0 8px}
+.deep p{margin:10px 0;max-width:46em}
+.deep figure{margin:14px 0;background:
+  radial-gradient(circle, #e3ddcf 1px, transparent 1px) 0 0/18px 18px, #f7f3ea;
+  border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
+.deep figcaption{font-size:15px;color:#444;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.fign{font-weight:700;margin-right:.6em;color:var(--dim)}
+.hint{font-size:14px;color:var(--dim)}
+
+/* 比較ボックス */
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.cmpbox{background:#fff;border:1.5px solid #b9b2a3;border-radius:10px;padding:14px 14px;text-align:left}
+.cmpbox.blue{border-color:#9ec0f2;background:#f5f9ff}
+.cmpbox.good{border-color:#9fd39a;background:#f6fbf5}
+.cmpbox h4{margin:0 0 6px;font-size:16px}
+.cmpbox ul{margin:0;padding-left:1.3em;font-size:15px}
+.cmpbox li{margin:4px 0}
+
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;background:#fff;margin-top:10px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{background:#f1ece0}
+.tbl small{display:block;color:var(--dim)}
+
+/* ロードマップ表示 */
+.rm{background:var(--blue-bg);border:2px solid #b7cdf2;border-radius:14px;padding:12px 16px;margin:0 0 22px;font-size:16px}
+.rm .rm-h{font-weight:700;color:var(--blue);margin:0 0 4px;font-size:15px}
+.rm a{color:var(--blue);font-weight:700;word-break:break-all}
+.rm ul{margin:6px 0 0;padding-left:1.3em}
+.rm li{margin:2px 0}
+.rm .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:6px}
+.rm small{display:block;color:var(--dim);margin-top:6px;font-size:13px}
+.topnav{font-size:14px;margin:0 0 10px}
+.topnav a{color:var(--blue)}
+
+/* セルフチェック */
+.check{background:#fff;border:4px solid var(--blue);border-radius:22px;padding:20px 24px;margin:0 0 28px}
+.check>h2{margin:0 0 4px;font-size:clamp(21px,2.6vw,28px)}
+.check>.lead{margin:0 0 12px;color:var(--dim);font-size:15px}
+.ck-group h3{font-size:18px;margin:18px 0 6px;color:var(--blue)}
+.ck-group .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:8px;font-weight:400}
+details.ans{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--paper)}
+details.ans>summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::after{content:"答えを見る ▾";margin-left:auto;flex:none;font-weight:400;font-size:13px;color:var(--blue)}
+details.ans[open]>summary::after{content:"閉じる ▴"}
+details.ans .qn{color:var(--blue);flex:none}
+details.ans p{margin:0;padding:10px 14px 12px;background:var(--green-bg);border-radius:0 0 10px 10px}
+
+/* 今日の問い */
+.try{background:#fff;border:4px solid var(--orange);border-radius:22px;padding:22px 24px;margin-top:8px}
+.try h2{margin:0 0 10px;font-size:clamp(21px,2.6vw,28px)}
+.try ol{margin:0 0 12px;padding-left:1.5em;font-size:clamp(16px,1.9vw,19px)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res div{border-radius:12px;padding:12px 14px;background:var(--bg)}
+.res b{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.res .ok b{background:var(--green)}
+.res .ng b{background:#d98a1f}
+.res p{margin:4px 0 0}
+
+/* 「読んだ」の記録 */
+.readbox{margin-top:28px;background:var(--paper);border:3px solid var(--blue);border-radius:18px;padding:18px 18px 14px;text-align:center}
+.readbox .rb-t{margin:0 0 10px;font-weight:700;font-size:clamp(16px,1.9vw,19px)}
+.read-toggle{display:inline-block;max-width:100%;font:inherit;font-size:clamp(16px,2vw,20px);font-weight:700;line-height:1.5;padding:12px 22px;border-radius:14px;cursor:pointer;background:var(--blue);border:3px solid var(--blue);color:#fff}
+.read-toggle:hover{filter:brightness(1.06)}
+.read-toggle[aria-pressed="true"]{background:var(--green-bg);border-color:#9fd39a;color:#2e7d32}
+.read-toggle:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.readbox .rb-n{margin:10px 0 0;color:var(--dim);font-size:13px}
+.readbox .rb-back{display:inline-block;margin-top:6px;color:var(--blue);font-weight:700}
+
+/* フッター */
+.next{margin-top:28px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.next b{color:var(--blue)}
+.next .nt{flex:1 1 100%}
+.next .nt small{display:block;color:var(--dim)}
+.fnav{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.fnav a{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--blue);font-weight:700;text-decoration:none}
+.fnav a:hover{background:var(--blue-bg)}
+
+.srcs{margin:8px 0 0;padding-left:1.3em;font-size:15px}
+.srcs li{margin:4px 0;word-break:break-all}
+
+@media (max-width:760px){
+  main{padding:22px 14px 48px}
+  .concl{padding:14px 14px 14px 12px}
+  .steps{grid-template-columns:1fr 1fr;gap:10px}
+  .steps .arw{display:none}
+  .two,.axes,.cmp2,.res{grid-template-columns:1fr}
+  .deep{padding:4px 12px 20px}
+  .deep figure{padding:12px 10px 8px}
+  details.more>summary{padding:14px}
+  details.more>summary small{display:none}
+  .tbl td:first-child,.tbl th:first-child{white-space:normal;width:30%;font-size:14px;word-break:break-all}
+  .check{padding:16px 14px}
+  .try{padding:16px 14px}
+}
+code{font-family:var(--mono);font-size:.92em;background:#f1ece0;border-radius:4px;padding:0 4px;word-break:break-all}
+</style>
+<body>
+<main>
+
+<!-- [必須1] ヘッダー -->
+<p class="topnav"><a href="index.html">← レッスン一覧へ</a></p>
+<p class="eyebrow">2026-12-28（月）｜ 10分ミニレッスン</p>
+<h1>AI の答えを「決まった形」で受け取り、次に渡す前に確かめる</h1>
+<p class="sub">AI の答えを JSON などの決まった形で返してもらう「構造化出力」と、受け取った答えが本当にその形かを確かめる「検証」を10分で整理します。</p>
+
+<aside class="rm" aria-label="ロードマップとの対応">
+  <p class="rm-h">🗺️ ロードマップの現在地：<a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">AI ロードマップを開く</a></p>
+  <ul>
+    <li><b>3 / 21　トピック：プロンプト ＞ 構造化出力・構造化出力の検証</b><span class="rid">s03-3 / s03-4</span></li>
+  </ul>
+  <small>トピック3「プロンプト」の後半2項目です。読んだらロードマップ上の2項目ぶんのセルフチェック（計6問）にチェックを入れられます。</small>
+</aside>
+
+<!-- [必須2] 3行まとめ -->
+<section class="concl" aria-label="結論">
+  <h2>3行まとめ</h2>
+  <ol>
+    <li><b>構造化出力</b>は、AI の答えを JSON など<b>決まった形</b>で返してもらう方法。人が読む文章と違い、プログラムがそのまま読み取って次の処理に渡せる。</li>
+    <li>形の決め方は、<b>プロンプトに欲しい項目名と型を書く</b>方法と、対応しているモデルなら<b>スキーマ（JSON Schema など）を直接指定する</b>方法がある。</li>
+    <li>形を指定しても、項目の欠けや型の違いが起きることがある。だから <b>Pydantic や Zod</b> で決めた形に合っているかを確かめてから次の処理に渡す。</li>
+  </ol>
+</section>
+
+<!-- [必須3] eli5 パート -->
+<section class="block" aria-label="なぜ決まった形で返してもらうのか">
+  <span class="subtag">3. プロンプト ＞ 構造化出力</span>
+  <h2><span class="n">1</span>人が読む答えと、プログラムが読む答え</h2>
+  <div class="two">
+    <div class="panel orange">
+      <div class="emoji">💬</div>
+      <div class="t">ふつうの文章の答え</div>
+      <p>「イベントは金曜の科学フェアで、参加者は Alice さんと Bob さんです。」</p>
+      <ul>
+        <li>人が読むにはわかりやすい</li>
+        <li>前置きや言い回しが毎回変わる</li>
+        <li>プログラムが日付や参加者を取り出すには、文章を読み解く処理が別に要る</li>
+      </ul>
+    </div>
+    <div class="panel green">
+      <div class="emoji">🧾</div>
+      <div class="t">決まった形（JSON）の答え</div>
+      <p><code>{ "name": "科学フェア", "date": "金曜", "participants": ["Alice", "Bob"] }</code></p>
+      <ul>
+        <li>項目名（キー）と値が決まっている</li>
+        <li>プログラムがそのまま読み取れる（パース＝決まった書き方を機械的に分解して取り出すこと）</li>
+        <li>余分な説明文が混ざりにくい</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">AI の答えを<b>後続のシステム処理に組み込みたい</b>ときは、決まった形で返してもらうことが欠かせません。JSON は、プログラム同士がデータをやり取りするときによく使われる形式です。</p>
+</section>
+
+<section class="block" aria-label="構造化出力の指定のしかた">
+  <span class="subtag">3. プロンプト ＞ 構造化出力</span>
+  <h2><span class="n">2</span>形の決め方は2通り</h2>
+  <div class="cmp2">
+    <div class="cmpbox blue">
+      <h4>① プロンプトで項目名と型を書く</h4>
+      <ul>
+        <li>「次の JSON だけを返してください。説明文は付けないでください」と書く</li>
+        <li>欲しい形を例で示す：<code>{ "name": 文字列, "date": 文字列, "participants": 文字列の配列 }</code></li>
+        <li>どのモデルでも使えるが、指示なので形が崩れることがある</li>
+      </ul>
+    </div>
+    <div class="cmpbox good">
+      <h4>② スキーマを直接指定する</h4>
+      <ul>
+        <li>対応しているモデルなら、API の設定として <b>JSON Schema</b>（データの形を書き表す決まり）を渡せる</li>
+        <li>OpenAI の Structured Outputs や Anthropic の構造化出力がこの仕組み</li>
+        <li>Python の Pydantic や TypeScript の Zod で書いた型から、スキーマを渡すこともできる</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">どちらも狙いは同じで、<b>余分な説明文が混ざらない、一定の形の答え</b>を得ることです。</p>
+</section>
+
+<section class="block" aria-label="構造化出力と後続処理">
+  <span class="subtag">3. プロンプト ＞ 構造化出力</span>
+  <h2><span class="n">3</span>決まった形だと、そのまま次の処理につながる</h2>
+  <div class="steps">
+    <div class="card"><div class="emoji">📝</div><p>文章や資料<small>人が書いた、形のそろっていない入力</small></p></div>
+    <div class="arw">→</div>
+    <div class="card blue"><div class="emoji">🤖</div><p>AI が決まった形で答える<small>JSON など</small></p></div>
+    <div class="arw">→</div>
+    <div class="card green"><div class="emoji">⚙️</div><p>プログラムが読み取る<small>項目ごとに値を取り出す</small></p></div>
+    <div class="arw">→</div>
+    <div class="card green"><div class="emoji">🗄️</div><p>次の処理へ<small>API のレスポンスや DB への保存</small></p></div>
+  </div>
+  <p class="note">形がそろっていれば、AI の答えを<b>そのまま API のレスポンス（呼び出し元へ返すデータ）や、DB（データベース）への保存処理</b>につなげられます。</p>
+</section>
+
+<section class="block" aria-label="なぜ検証が必要か">
+  <span class="subtag">3. プロンプト ＞ 構造化出力の検証</span>
+  <h2><span class="n">4</span>形を指定しても、いつもどおりとは限らない</h2>
+  <div class="axes">
+    <div class="ax">
+      <b>項目が欠けている</b>
+      <span>あるはずの <code>date</code> が入っていない、など。</span>
+    </div>
+    <div class="ax">
+      <b>型が違う</b>
+      <span>数値のはずの項目に「不明」のような文字列が入っている、など。</span>
+    </div>
+    <div class="ax">
+      <b>JSON として壊れている</b>
+      <span>途中で切れていたり、前後に説明文が付いていたりする、など。</span>
+    </div>
+  </div>
+  <p class="note">Anthropic の公式ドキュメントでも、ていねいに指示しても、不正な JSON・項目の欠け・型の不一致などが起きうると説明されています。OpenAI も、構造化出力は「最後まで完了し、拒否ではない答え」をスキーマに沿わせるもので、拒否・途中で止まった答え・API エラーや、スキーマでは表せない業務ルールはアプリ側で扱う必要がある、としています。だから、<b>AI の出力をそのまま次の処理に使わず、決めた形に合っているかを確かめてから渡す</b>のが基本です。</p>
+</section>
+
+<section class="block" aria-label="バリデーションライブラリの役割">
+  <span class="subtag">3. プロンプト ＞ 構造化出力の検証</span>
+  <h2><span class="n">5</span>確かめる係：Pydantic と Zod</h2>
+  <div class="two">
+    <div class="panel">
+      <div class="emoji">🐍</div>
+      <div class="t">Pydantic（Python）</div>
+      <p><b>Python で「あるべき形」をクラスとして書き、受け取ったデータをその形に当てはめて確かめるライブラリ。</b></p>
+      <p><small>形に当てはめられないときはエラー（ValidationError）になる</small></p>
+    </div>
+    <div class="panel green">
+      <div class="emoji">🟦</div>
+      <div class="t">Zod（TypeScript）</div>
+      <p><b>TypeScript で「あるべき形」（スキーマ）を書き、データをその形で確かめるライブラリ。</b></p>
+      <p><small>合わないときはエラーになり、合えば型のそろったデータとして扱える</small></p>
+    </div>
+  </div>
+  <p class="note">どちらの役割も、<b>型や形式が期待どおりかを機械的にチェックし、合わなければエラーとして見つける</b>ことです。人が目で見て確かめる代わりに、毎回同じ基準で自動的に判定できます。</p>
+</section>
+
+<section class="block" aria-label="検証を飛ばしたときの不具合">
+  <span class="subtag">3. プロンプト ＞ 構造化出力の検証</span>
+  <h2><span class="n">6</span>確かめずに次へ渡すと、あとで困る</h2>
+  <div class="cmp2">
+    <div class="cmpbox">
+      <h4>⚠️ 項目が欠けたまま DB に保存</h4>
+      <ul>
+        <li>必須のはずの項目がないまま保存処理に進む</li>
+        <li>保存の段階でエラーになり、原因が AI の出力だと気づきにくい</li>
+      </ul>
+    </div>
+    <div class="cmpbox">
+      <h4>⚠️ 型が違うまま計算に使う</h4>
+      <ul>
+        <li>数値のはずの項目に文字列が入っている</li>
+        <li>後続の計算で、エラーや想定外の結果になる</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">検証を入れておけば、<b>問題のある出力を次の処理に入る前に止められる</b>ので、どこで何がずれたかを見つけやすくなります。</p>
+</section>
+
+<!-- [必須4] もう一歩くわしく -->
+<details class="more">
+  <summary>もう一歩くわしく <small>図解3つ・用語表・出典</small></summary>
+  <div class="deep">
+
+    <section>
+      <p class="k">3. プロンプト ＞ 構造化出力</p>
+      <h3>「形を決める」2つの書き方と、JSON Schema の読み方</h3>
+      <p>プロンプトで形を指定するときは、<strong>欲しい項目名と、それぞれの型</strong>を書き、「JSON 以外は返さない」と添えるのが基本です。たとえば「次の形の JSON だけを返してください。<code>{ "name": 文字列, "date": 文字列, "participants": 文字列の配列 }</code>」のように書きます。</p>
+      <p>スキーマを直接指定する方法では、JSON Schema を使います。JSON Schema 自体も JSON で書かれていて、<code>type</code> で型、<code>properties</code> で項目、<code>required</code> で必須の項目を表します。下の図は、OpenAI と Anthropic の公式ドキュメントにある例と同じ考え方の、項目と型の指定です。</p>
+
+      <figure>
+        <svg viewBox="0 0 760 250" width="100%" role="img" aria-label="JSON Schema の例と、それに合う出力">
+          <rect x="16" y="14" width="360" height="222" rx="12" fill="#e6effc" stroke="#2f6fd6" stroke-width="2"/>
+          <text x="34" y="42" font-size="16" font-weight="700" fill="#2f6fd6">指定するスキーマ（JSON Schema）</text>
+          <text x="34" y="72" font-size="14" font-family="monospace" fill="#2b2b2b">{ "type": "object",</text>
+          <text x="34" y="94" font-size="14" font-family="monospace" fill="#2b2b2b">  "properties": {</text>
+          <text x="34" y="116" font-size="14" font-family="monospace" fill="#2b2b2b">    "name": { "type": "string" },</text>
+          <text x="34" y="138" font-size="14" font-family="monospace" fill="#2b2b2b">    "date": { "type": "string" },</text>
+          <text x="34" y="160" font-size="14" font-family="monospace" fill="#2b2b2b">    "participants": {</text>
+          <text x="34" y="182" font-size="14" font-family="monospace" fill="#2b2b2b">      "type": "array",</text>
+          <text x="34" y="204" font-size="14" font-family="monospace" fill="#2b2b2b">      "items": { "type": "string" } } },</text>
+          <text x="34" y="226" font-size="14" font-family="monospace" fill="#2b2b2b">  "required": ["name","date", …] }</text>
+
+          <rect x="392" y="14" width="352" height="222" rx="12" fill="#eef8ec" stroke="#5fb45a" stroke-width="2"/>
+          <text x="410" y="42" font-size="16" font-weight="700" fill="#2e7d32">返ってくる答え（JSON）</text>
+          <text x="410" y="78" font-size="14" font-family="monospace" fill="#2b2b2b">{</text>
+          <text x="410" y="102" font-size="14" font-family="monospace" fill="#2b2b2b">  "name": "科学フェア",</text>
+          <text x="410" y="126" font-size="14" font-family="monospace" fill="#2b2b2b">  "date": "金曜",</text>
+          <text x="410" y="150" font-size="14" font-family="monospace" fill="#2b2b2b">  "participants": [</text>
+          <text x="410" y="174" font-size="14" font-family="monospace" fill="#2b2b2b">    "Alice", "Bob" ]</text>
+          <text x="410" y="198" font-size="14" font-family="monospace" fill="#2b2b2b">}</text>
+          <text x="410" y="224" font-size="13" fill="#2e7d32">項目名・型がスキーマどおり</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 1</span>スキーマで「どんな項目を、どんな型で返すか」を決め、AI の答えをその形にそろえる。</figcaption>
+      </figure>
+      <p>JSON Schema の公式の説明では、JSON Schema は「ほかのデータの構造を書き表すための宣言的な形式」で、データがその形に合っているかを自動で確かめるのに使える、とされています。一方で、項目どうしの関係のような意味の制約はすべて書き表せるわけではなく、そうした確認はプログラム側で別に行うことになる、とも説明されています。</p>
+    </section>
+
+    <section>
+      <p class="k">3. プロンプト ＞ 構造化出力</p>
+      <h3>後続処理につながる流れ</h3>
+      <p>構造化出力の使いどころとして、Anthropic の公式ドキュメントは「文章や画像からデータを取り出す」「内容を分類する」「決まった形のレポートや API のレスポンスを作る」などを挙げています。どれも、AI の答えを人が読むだけでなく、<strong>次のプログラムが使う</strong>場面です。</p>
+
+      <figure>
+        <svg viewBox="0 0 760 150" width="100%" role="img" aria-label="構造化出力が後続処理につながる流れ">
+          <rect x="12" y="30" width="160" height="80" rx="12" fill="#fff7e6" stroke="#f2b13c" stroke-width="2"/>
+          <text x="92" y="64" text-anchor="middle" font-size="15" font-weight="700" fill="#2b2b2b">入力の文章</text>
+          <text x="92" y="88" text-anchor="middle" font-size="12" fill="#444">例：問い合わせメール</text>
+          <text x="186" y="78" text-anchor="middle" font-size="22" font-weight="700" fill="#c79a3a">→</text>
+          <rect x="200" y="30" width="160" height="80" rx="12" fill="#e6effc" stroke="#2f6fd6" stroke-width="2"/>
+          <text x="280" y="64" text-anchor="middle" font-size="15" font-weight="700" fill="#2b2b2b">AI ＋ スキーマ</text>
+          <text x="280" y="88" text-anchor="middle" font-size="12" fill="#444">決まった形で返す</text>
+          <text x="374" y="78" text-anchor="middle" font-size="22" font-weight="700" fill="#c79a3a">→</text>
+          <rect x="388" y="30" width="160" height="80" rx="12" fill="#eef8ec" stroke="#5fb45a" stroke-width="2"/>
+          <text x="468" y="64" text-anchor="middle" font-size="15" font-weight="700" fill="#2b2b2b">JSON の答え</text>
+          <text x="468" y="88" text-anchor="middle" font-size="12" fill="#444">項目ごとに取り出せる</text>
+          <text x="562" y="78" text-anchor="middle" font-size="22" font-weight="700" fill="#c79a3a">→</text>
+          <rect x="576" y="30" width="172" height="80" rx="12" fill="#eef8ec" stroke="#5fb45a" stroke-width="2"/>
+          <text x="662" y="64" text-anchor="middle" font-size="15" font-weight="700" fill="#2b2b2b">API のレスポンス</text>
+          <text x="662" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#2b2b2b">DB への保存</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 2</span>決まった形なら、AI の答えを人が書き直さずに次の処理へ渡せる。</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <p class="k">3. プロンプト ＞ 構造化出力の検証</p>
+      <h3>検証は「次の処理の手前の関所」</h3>
+      <p>検証ライブラリは、あらかじめ書いたスキーマに照らして、受け取ったデータの<strong>項目・型・形式</strong>を機械的にチェックします。Pydantic の公式ドキュメントでは、信頼できないデータをモデルに渡し、読み取りと検証を経たあと、その結果の項目がモデルで決めた型に合っていることが保証される、と説明されています。Zod も、スキーマを定義してデータを検証するためのライブラリです。</p>
+      <p>構造化出力の機能を使っていても、検証が不要になるとは限りません。Anthropic のドキュメントには、まれにスキーマに合わない答えが返ることがある、という注意があります。OpenAI のドキュメントも、拒否や途中で止まった答え、スキーマで表せない業務ルールはアプリ側で扱う必要があるとしています。また、プロンプトだけで形を指定した場合は、そもそも形が保証されません。</p>
+
+      <figure>
+        <svg viewBox="0 0 760 230" width="100%" role="img" aria-label="AI の出力を検証してから次の処理に渡す流れ">
+          <rect x="12" y="76" width="150" height="76" rx="12" fill="#e6effc" stroke="#2f6fd6" stroke-width="2"/>
+          <text x="87" y="108" text-anchor="middle" font-size="15" font-weight="700" fill="#2b2b2b">AI の出力</text>
+          <text x="87" y="132" text-anchor="middle" font-size="12" fill="#444">JSON のはず</text>
+          <text x="176" y="122" text-anchor="middle" font-size="22" font-weight="700" fill="#c79a3a">→</text>
+          <rect x="190" y="60" width="200" height="108" rx="12" fill="#fff7e6" stroke="#f2b13c" stroke-width="2"/>
+          <text x="290" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#2b2b2b">検証（関所）</text>
+          <text x="290" y="116" text-anchor="middle" font-size="12" fill="#444">Pydantic / Zod で</text>
+          <text x="290" y="136" text-anchor="middle" font-size="12" fill="#444">決めたスキーマと照合</text>
+          <text x="290" y="156" text-anchor="middle" font-size="12" fill="#444">項目・型・形式を確認</text>
+
+          <text x="404" y="70" text-anchor="middle" font-size="20" font-weight="700" fill="#5fb45a">↗</text>
+          <rect x="420" y="16" width="328" height="80" rx="12" fill="#eef8ec" stroke="#5fb45a" stroke-width="2"/>
+          <text x="584" y="46" text-anchor="middle" font-size="15" font-weight="700" fill="#2e7d32">✅ 合っている → 次の処理へ</text>
+          <text x="584" y="72" text-anchor="middle" font-size="12" fill="#444">API のレスポンス、DB への保存、計算</text>
+
+          <text x="404" y="176" text-anchor="middle" font-size="20" font-weight="700" fill="#c4472f">↘</text>
+          <rect x="420" y="132" width="328" height="84" rx="12" fill="#fbeae5" stroke="#c4472f" stroke-width="2"/>
+          <text x="584" y="162" text-anchor="middle" font-size="15" font-weight="700" fill="#8f2917">❌ 合わない → エラーとして止める</text>
+          <text x="584" y="188" text-anchor="middle" font-size="12" fill="#444">次の処理に渡さず、記録ややり直しへ</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 3</span>検証を通った出力だけを次の処理に渡す。合わない出力は、保存や計算に入る前に見つかる。</figcaption>
+      </figure>
+
+      <h4>検証を飛ばしたときに起きうること</h4>
+      <div class="cmp2">
+        <div class="cmpbox">
+          <h4>欠けた項目のまま保存</h4>
+          <ul>
+            <li>あるはずの項目がないまま DB への保存処理に進む</li>
+            <li>保存の段階でエラーになる</li>
+          </ul>
+        </div>
+        <div class="cmpbox">
+          <h4>違う型のまま計算</h4>
+          <ul>
+            <li>想定と違う型のデータが後続の計算に入る</li>
+            <li>予期しない動きや結果になる</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="k">まとめ</p>
+      <h3>今日の用語表</h3>
+      <table class="tbl">
+        <thead>
+          <tr><th>用語</th><th>ひとことで言うと</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>構造化出力<small>Structured output</small></td>
+            <td>AI の答えを JSON など決まった形で返してもらう方法。</td>
+          </tr>
+          <tr>
+            <td>JSON</td>
+            <td>項目名と値の組でデータを書く形式。プログラム同士のデータのやり取りでよく使われる。</td>
+          </tr>
+          <tr>
+            <td>スキーマ<small>Schema</small></td>
+            <td>データの「あるべき形」（項目名・型・必須かどうかなど）を決めたもの。</td>
+          </tr>
+          <tr>
+            <td>JSON Schema</td>
+            <td>JSON データの構造を JSON で書き表すための決まり。形に合っているかの確認に使える。</td>
+          </tr>
+          <tr>
+            <td>パース<small>Parse</small></td>
+            <td>決まった書き方のデータを機械的に分解し、項目ごとに値を取り出すこと。</td>
+          </tr>
+          <tr>
+            <td>型<small>Type</small></td>
+            <td>値の種類。文字列・数値・真偽値・配列（並び）など。</td>
+          </tr>
+          <tr>
+            <td>バリデーション<small>Validation／検証</small></td>
+            <td>データが決めた形や条件に合っているかを確かめること。</td>
+          </tr>
+          <tr>
+            <td>Pydantic</td>
+            <td>Python の検証ライブラリ。決めた形に当てはめられないデータはエラーになる。</td>
+          </tr>
+          <tr>
+            <td>Zod</td>
+            <td>TypeScript 向けの検証ライブラリ。スキーマを書いてデータを確かめる。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <p class="k">出典</p>
+      <h3>参考にした公式ドキュメント</h3>
+      <ul class="srcs">
+        <li>OpenAI API Docs「Structured model outputs」：<a href="https://developers.openai.com/api/docs/guides/structured-outputs" target="_blank" rel="noopener">https://developers.openai.com/api/docs/guides/structured-outputs</a></li>
+        <li>Anthropic Claude Docs「Structured outputs」：<a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" target="_blank" rel="noopener">https://platform.claude.com/docs/en/build-with-claude/structured-outputs</a></li>
+        <li>JSON Schema「What is a schema?」：<a href="https://json-schema.org/understanding-json-schema/about" target="_blank" rel="noopener">https://json-schema.org/understanding-json-schema/about</a></li>
+        <li>Pydantic Docs「Models」：<a href="https://docs.pydantic.dev/latest/concepts/models/" target="_blank" rel="noopener">https://docs.pydantic.dev/latest/concepts/models/</a></li>
+        <li>Zod「Intro」：<a href="https://zod.dev/" target="_blank" rel="noopener">https://zod.dev/</a></li>
+      </ul>
+    </section>
+
+  </div>
+</details>
+
+<!-- [必須5] セルフチェック -->
+<section class="check" aria-label="セルフチェック">
+  <h2>セルフチェック（計6問）</h2>
+  <p class="lead">ここまでの内容だけで答えられます。答えてみてから折りたたみを開き、OK ならロードマップにチェックを入れましょう。</p>
+
+  <div class="ck-group">
+    <h3>3. プロンプト ＞ 構造化出力<span class="rid">s03-3</span></h3>
+
+    <details class="ans">
+      <summary><span class="qn">Q1.</span>AI の答えを、JSON のような決まった形で返してもらうのはなぜですか？</summary>
+      <p><b>模範解答：</b>人が読む文章の答えは言い回しや前置きが毎回変わり、プログラムが必要な値を取り出すには文章を読み解く処理が別に要ります。JSON など決まった形なら、プログラムがそのまま読み取って（パースして）次の処理につなげられるので、AI の答えを後続のシステム処理に組み込みたいときに欠かせないからです。</p>
+    </details>
+
+    <details class="ans">
+      <summary><span class="qn">Q2.</span>決まった形で返してもらうには、どんな書き方・指定のしかたがありますか？</summary>
+      <p><b>模範解答：</b>1つは、プロンプトの中で欲しい JSON の項目名と型を書き、「JSON だけを返し、説明文は付けない」と指定する方法です（例：<code>{ "name": 文字列, "date": 文字列, "participants": 文字列の配列 }</code>）。もう1つは、対応しているモデルなら、API の設定として JSON Schema などのスキーマを直接指定する方法です（OpenAI の Structured Outputs や Anthropic の構造化出力）。Pydantic や Zod で書いた型からスキーマを渡すこともできます。</p>
+    </details>
+
+    <details class="ans">
+      <summary><span class="qn">Q3.</span>決まった形で返ってきた答えは、そのあとの処理にどうつながりますか？</summary>
+      <p><b>模範解答：</b>項目名と値がそろっているので、プログラムが項目ごとに値を取り出し、人が書き直さなくても、そのまま API のレスポンス（呼び出し元へ返すデータ）や DB への保存処理につなげられます。</p>
+    </details>
+  </div>
+
+  <div class="ck-group">
+    <h3>3. プロンプト ＞ 構造化出力の検証<span class="rid">s03-4</span></h3>
+
+    <details class="ans">
+      <summary><span class="qn">Q4.</span>AI の出力を、決めたスキーマに合っているか確かめる必要があるのはなぜですか？</summary>
+      <p><b>模範解答：</b>AI の出力は、指示した形どおりに返ってくるとは限らず、項目が欠けていたり、期待した型と違う値が入っていたり、JSON として壊れていたりすることがあるからです。そのため、出力をそのまま次の処理に使わず、あらかじめ決めたスキーマに合っているかを確かめてから渡す必要があります。</p>
+    </details>
+
+    <details class="ans">
+      <summary><span class="qn">Q5.</span>Pydantic や Zod のような検証ライブラリは、どんな役割をしますか？</summary>
+      <p><b>模範解答：</b>Pydantic（Python）や Zod（TypeScript）は、あらかじめ書いたスキーマに照らして、データの型や形式が期待どおりかを機械的にチェックし、合わない場合はエラーとして見つける役割をします。人が目で確かめる代わりに、毎回同じ基準で自動的に判定できます。</p>
+    </details>
+
+    <details class="ans">
+      <summary><span class="qn">Q6.</span>確かめる手順を飛ばすと、どんな不具合が起きえますか？具体例を挙げてください。</summary>
+      <p><b>模範解答：</b>たとえば、あるはずの項目が欠けたまま DB への保存処理に進み、保存の段階でエラーになることがあります。また、数値のはずの項目に文字列が入るなど、想定と違う型のデータが後続の計算に入り、予期しない動きや結果になることがあります。</p>
+    </details>
+  </div>
+</section>
+
+<!-- [必須6] 今日の問い -->
+<section class="try" aria-label="今日の問い">
+  <h2>sdpf-spec で試す今日の1問</h2>
+  <ol>
+    <li>sdpf-spec の質問応答に、<strong>「SDPF の GraphQL スキーマ（AppSync の型定義）では、ある代表的な型について、どんな項目がどんな型で返ると決まっていますか。その『項目名と型を先に決めておく』考え方は、AI の構造化出力でスキーマを指定することと、どこが似ていてどこが違いますか。仕様に書かれた事実と、そこからの考えを分けて答えてください」</strong>と聞いてみる。</li>
+  </ol>
+  <div class="res">
+    <div class="ok">
+      <b>こうなれば OK</b>
+      <p>仕様にある型と項目・型の例が挙がり、「受け取る側が形を前提にできる」という共通点と、「GraphQL は API の約束ごと、構造化出力は AI の答えの形の指定」という違いが、事実と考えに分けて説明されている。</p>
+    </div>
+    <div class="ng">
+      <b>まだつかみにくいとき</b>
+      <p>型の名前を1つに絞って聞き直すか、「仕様に書かれていることだけ」と条件を足して、事実の部分を確かめてみる。</p>
+    </div>
+  </div>
+</section>
+
+<!-- [必須] 「読んだ」の記録 -->
+<section class="readbox" id="readbox" aria-label="読んだ記録">
+  <p class="rb-t">このレッスンを読み終えたら</p>
+  <button type="button" class="read-toggle" data-lesson-id="2026-12-28" aria-pressed="false">☐ このレッスンを読んだことにする</button>
+  <p class="rb-n">押した記録はこのブラウザだけに保存され、レッスン一覧にも反映されます（もう一度押すと未読に戻ります）。</p>
+  <a class="rb-back" href="index.html">📚 レッスン一覧へ戻る</a>
+</section>
+
+<!-- [必須7] フッター -->
+<div class="next">
+  <div class="nt"><b>次回</b>　4. AI連携 ＞ 呼び出し方式の選択<small>モデル提供元の API に直接つなぐ方法と、クラウドのマネージドサービス経由で呼ぶ方法の違いと選び方</small></div>
+</div>
+<nav class="fnav" aria-label="フッター">
+  <a href="index.html">📚 レッスン一覧</a>
+  <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">🗺️ ロードマップ</a>
+</nav>
+
+</main>
+
+<script>
+/* 「読んだ」の記録（lessons/index.html と同じ localStorage キー） */
+(function(){
+  var KEY='ai_lessons_read_v1';
+  var btn=document.querySelector('.read-toggle[data-lesson-id]');
+  if(!btn)return;
+  var id=btn.getAttribute('data-lesson-id');
+  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'{}');return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}catch(e){return {};}}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  function render(){
+    var r=load()[id]===true;
+    btn.setAttribute('aria-pressed',r?'true':'false');
+    btn.textContent=r?'✓ 読んだ（クリックで未読に戻す）':'☐ このレッスンを読んだことにする';
+  }
+  btn.addEventListener('click',function(){
+    var st=load();
+    if(st[id]===true){delete st[id];}else{st[id]=true;}
+    save(st);render();
+  });
+  window.addEventListener('pageshow',render);
+  window.addEventListener('storage',function(e){if(!e.key||e.key===KEY)render();});
+  render();
+})();
+</script>
+</body>
+</html>
