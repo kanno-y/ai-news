@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI を「どこから呼ぶか」と「どう受け取るか」を決める（2026-12-29）</title>
+<style>
+:root{
+  --bg:#fbf7ee; --paper:#fffdf8; --ink:#2b2b2b; --dim:#6b6b6b; --line:#d9d2c3;
+  --blue:#2f6fd6; --blue-bg:#e6effc; --orange:#f2b13c; --green:#5fb45a; --green-bg:#eef8ec; --red:#c4472f; --red-bg:#fbeae5;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans CJK JP","Noto Sans JP","Meiryo",sans-serif;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --mono:"Noto Sans Mono CJK JP","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:17px}
+main{max-width:1120px;margin:0 auto;padding:36px 28px 64px}
+img,svg{max-width:100%}
+.eyebrow{margin:0;color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.04em}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.3;margin:6px 0 8px}
+.sub{margin:0 0 24px;font-size:clamp(17px,2vw,21px);color:#4a4a4a}
+
+/* 3行まとめ */
+.concl{background:var(--paper);border:3px solid var(--blue);border-radius:20px;padding:18px 24px 18px 20px;margin:0 0 36px}
+.concl h2{margin:0 0 8px;font-size:18px;color:var(--blue)}
+.concl ol{margin:0;padding-left:1.6em}
+.concl li{font-size:clamp(17px,2vw,21px);font-weight:700;margin:4px 0}
+
+/* eli5 ブロック */
+.block{margin:0 0 30px}
+.block h2{font-size:clamp(21px,2.6vw,28px);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.block h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--orange);color:#fff;font-size:.8em;flex:none}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
+.card{background:#fff;border:4px solid #ffd27a;border-radius:22px;padding:18px 10px;text-align:center;min-width:0}
+.card.blue{border-color:#9ad0ff}
+.card.green{border-color:#a8e6a3}
+.emoji{font-size:clamp(44px,5.5vw,64px);line-height:1.1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",var(--font)}
+.card p{font-size:clamp(15px,1.7vw,19px);font-weight:700;margin:8px 0 0;line-height:1.45}
+.card small{display:block;font-weight:400;color:var(--dim);font-size:14px;margin-top:4px;line-height:1.4}
+.arw{align-self:center;font-size:28px;color:#c79a3a;font-weight:700}
+.note{margin:12px 0 0;font-size:clamp(16px,1.8vw,19px)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#fff;border:4px solid #9ad0ff;border-radius:22px;padding:20px 18px;text-align:center}
+.panel.green{border-color:#a8e6a3}
+.panel.orange{border-color:#ffd27a}
+.panel .emoji{font-size:clamp(42px,4.8vw,56px)}
+.panel .t{font-size:clamp(18px,2.1vw,23px);font-weight:700;margin:6px 0 10px}
+.panel p{font-size:clamp(15px,1.7vw,18px);margin:8px 0 0}
+.panel ul{text-align:left;margin:8px auto 0;padding-left:1.3em;display:inline-block;font-size:clamp(15px,1.7vw,18px)}
+.panel li{margin:4px 0}
+
+.axes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.ax{background:#fff;border:2px solid #b7cdf2;border-radius:14px;padding:14px 12px;text-align:center}
+.ax b{display:block;color:var(--blue);font-size:17px;margin-bottom:4px}
+.ax span{font-size:14px;color:#444;line-height:1.5;display:block}
+
+/* サブトピック見出しタグ */
+.subtag{display:inline-block;margin:0 0 8px;padding:3px 11px;border-radius:999px;background:var(--blue-bg);color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.02em}
+
+/* もう一歩くわしく */
+details.more{margin:40px 0 36px;border:2px solid var(--line);border-radius:16px;background:var(--paper)}
+details.more>summary{cursor:pointer;list-style:none;padding:18px 22px;font-size:clamp(20px,2.4vw,26px);font-weight:700;display:flex;align-items:center;gap:12px;border-radius:14px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▶";font-size:.7em;color:var(--blue);transition:transform .2s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more>summary small{font-weight:400;font-size:.6em;color:var(--dim);margin-left:auto}
+.deep{padding:4px 26px 28px;border-top:1px solid var(--line)}
+.deep section{margin-top:32px}
+.deep .k{margin:0;color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.06em}
+.deep h3{font-family:var(--serif);font-size:clamp(20px,2.3vw,26px);margin:2px 0 12px;line-height:1.4}
+.deep h4{font-size:18px;margin:20px 0 8px}
+.deep p{margin:10px 0;max-width:46em}
+.deep figure{margin:14px 0;background:
+  radial-gradient(circle, #e3ddcf 1px, transparent 1px) 0 0/18px 18px, #f7f3ea;
+  border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
+.deep figcaption{font-size:15px;color:#444;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.fign{font-weight:700;margin-right:.6em;color:var(--dim)}
+.hint{font-size:14px;color:var(--dim)}
+
+/* 比較ボックス */
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.cmpbox{background:#fff;border:1.5px solid #b9b2a3;border-radius:10px;padding:14px 14px;text-align:left}
+.cmpbox.blue{border-color:#9ec0f2;background:#f5f9ff}
+.cmpbox.good{border-color:#9fd39a;background:#f6fbf5}
+.cmpbox h4{margin:0 0 6px;font-size:16px}
+.cmpbox ul{margin:0;padding-left:1.3em;font-size:15px}
+.cmpbox li{margin:4px 0}
+
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;background:#fff;margin-top:10px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{background:#f1ece0}
+.tbl small{display:block;color:var(--dim)}
+
+/* ロードマップ表示 */
+.rm{background:var(--blue-bg);border:2px solid #b7cdf2;border-radius:14px;padding:12px 16px;margin:0 0 22px;font-size:16px}
+.rm .rm-h{font-weight:700;color:var(--blue);margin:0 0 4px;font-size:15px}
+.rm a{color:var(--blue);font-weight:700;word-break:break-all}
+.rm ul{margin:6px 0 0;padding-left:1.3em}
+.rm li{margin:2px 0}
+.rm .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:6px}
+.rm small{display:block;color:var(--dim);margin-top:6px;font-size:13px}
+.topnav{font-size:14px;margin:0 0 10px}
+.topnav a{color:var(--blue)}
+
+/* セルフチェック */
+.check{background:#fff;border:4px solid var(--blue);border-radius:22px;padding:20px 24px;margin:0 0 28px}
+.check>h2{margin:0 0 4px;font-size:clamp(21px,2.6vw,28px)}
+.check>.lead{margin:0 0 12px;color:var(--dim);font-size:15px}
+.ck-group h3{font-size:18px;margin:18px 0 6px;color:var(--blue)}
+.ck-group .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:8px;font-weight:400}
+details.ans{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--paper)}
+details.ans>summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::after{content:"答えを見る ▾";margin-left:auto;flex:none;font-weight:400;font-size:13px;color:var(--blue)}
+details.ans[open]>summary::after{content:"閉じる ▴"}
+details.ans .qn{color:var(--blue);flex:none}
+details.ans p{margin:0;padding:10px 14px 12px;background:var(--green-bg);border-radius:0 0 10px 10px}
+
+/* 今日の問い */
+.try{background:#fff;border:4px solid var(--orange);border-radius:22px;padding:22px 24px;margin-top:8px}
+.try h2{margin:0 0 10px;font-size:clamp(21px,2.6vw,28px)}
+.try ol{margin:0 0 12px;padding-left:1.5em;font-size:clamp(16px,1.9vw,19px)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res div{border-radius:12px;padding:12px 14px;background:var(--bg)}
+.res b{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.res .ok b{background:var(--green)}
+.res .ng b{background:#d98a1f}
+.res p{margin:4px 0 0}
+
+/* 「読んだ」の記録 */
+.readbox{margin-top:28px;background:var(--paper);border:3px solid var(--blue);border-radius:18px;padding:18px 18px 14px;text-align:center}
+.readbox .rb-t{margin:0 0 10px;font-weight:700;font-size:clamp(16px,1.9vw,19px)}
+.read-toggle{display:inline-block;max-width:100%;font:inherit;font-size:clamp(16px,2vw,20px);font-weight:700;line-height:1.5;padding:12px 22px;border-radius:14px;cursor:pointer;background:var(--blue);border:3px solid var(--blue);color:#fff}
+.read-toggle:hover{filter:brightness(1.06)}
+.read-toggle[aria-pressed="true"]{background:var(--green-bg);border-color:#9fd39a;color:#2e7d32}
+.read-toggle:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.readbox .rb-n{margin:10px 0 0;color:var(--dim);font-size:13px}
+.readbox .rb-back{display:inline-block;margin-top:6px;color:var(--blue);font-weight:700}
+
+/* フッター */
+.next{margin-top:28px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.next b{color:var(--blue)}
+.next .nt{flex:1 1 100%}
+.next .nt small{display:block;color:var(--dim)}
+.fnav{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.fnav a{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--blue);font-weight:700;text-decoration:none}
+.fnav a:hover{background:var(--blue-bg)}
+
+.srcs{margin:8px 0 0;padding-left:1.3em;font-size:15px}
+.srcs li{margin:4px 0;word-break:break-all}
+
+@media (max-width:760px){
+  main{padding:22px 14px 48px}
+  .concl{padding:14px 14px 14px 12px}
+  .steps{grid-template-columns:1fr 1fr;gap:10px}
+  .steps .arw{display:none}
+  .two,.axes,.cmp2,.res{grid-template-columns:1fr}
+  .deep{padding:4px 12px 20px}
+  .deep figure{padding:12px 10px 8px}
+  details.more>summary{padding:14px}
+  details.more>summary small{display:none}
+  .tbl td:first-child,.tbl th:first-child{white-space:normal;width:30%;font-size:14px;word-break:break-all}
+  .check{padding:16px 14px}
+  .try{padding:16px 14px}
+}
+code{font-family:var(--mono);font-size:.92em;background:#f1ece0;border-radius:4px;padding:0 4px;word-break:break-all}
+</style>
+<body>
+<main>
+
+<!-- [必須1] ヘッダー -->
+<p class="topnav"><a href="index.html">← レッスン一覧へ</a></p>
+<p class="eyebrow">2026-12-29（火）｜ 10分ミニレッスン</p>
+<h1>AI を「どこから呼ぶか」と「どう受け取るか」を決める</h1>
+<p class="sub">プログラムから AI（LLM）を呼ぶときの2つの分かれ道、「モデルの会社に直接つなぐか、クラウド経由で呼ぶか」と「答えをまとめて受け取るか、少しずつ受け取るか」を10分で整理します。</p>
+
+<aside class="rm" aria-label="ロードマップとの対応">
+  <p class="rm-h">🗺️ ロードマップの現在地：<a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">AI ロードマップを開く</a></p>
+  <ul>
+    <li><b>4 / 21　トピック：AI連携 ＞ 呼び出し方式の選択・同期とストリーミング</b><span class="rid">s04-1 / s04-2</span></li>
+  </ul>
+  <small>トピック4「AI連携」の前半2項目です。読んだらロードマップ上の2項目ぶんのセルフチェック（計6問）にチェックを入れられます。</small>
+</aside>
+
+<!-- [必須2] 3行まとめ -->
+<section class="concl" aria-label="結論">
+  <h2>3行まとめ</h2>
+  <ol>
+    <li>AI の呼び方は、<b>モデルを作った会社の API に直接つなぐ</b>方法と、<b>Amazon Bedrock などクラウドのサービス経由で呼ぶ</b>方法の2つ。直接なら最新モデル・新機能に早く届き、クラウド経由なら今のクラウドの認証・権限・請求にまとめやすい。</li>
+    <li>選ぶときは<b>使いたいモデルや機能があるか</b>・<b>今のインフラとなじむか</b>・<b>会社のセキュリティやコンプライアンスの決まりに合うか</b>で判断する。</li>
+    <li>答えの受け取り方は、<b>全部できてからまとめて受け取る「同期」</b>と、<b>できた分から少しずつ受け取る「ストリーミング」</b>。人が画面の前で待つチャットはストリーミング、人が待たない一括処理は同期で十分なことが多い。</li>
+  </ol>
+</section>
+
+<!-- [必須3] eli5 パート -->
+<section class="block" aria-label="2つの呼び出し方式">
+  <span class="subtag">4. AI連携 ＞ 呼び出し方式の選択</span>
+  <h2><span class="n">1</span>AI を呼ぶ道は2本ある</h2>
+  <div class="two">
+    <div class="panel">
+      <div class="emoji">🏭</div>
+      <div class="t">① 直接つなぐ（ファーストパーティ）</div>
+      <p>モデルを作った会社の API（例：Anthropic の Claude API）に、自分のプログラムから直接リクエストを送る。</p>
+      <ul>
+        <li>最新のモデルや新機能に、いち早く届きやすい</li>
+        <li>請求やサポートはモデルの会社と直接</li>
+      </ul>
+    </div>
+    <div class="panel green">
+      <div class="emoji">☁️</div>
+      <div class="t">② クラウド経由（マネージドサービス）</div>
+      <p>Amazon Bedrock・Google Cloud Vertex AI・Microsoft Foundry など、クラウドのサービスを通して呼ぶ。</p>
+      <ul>
+        <li>いつものクラウドの<b>認証・権限（IAM）・請求</b>にまとめられる</li>
+        <li>社内のセキュリティの決まりに合わせやすい</li>
+        <li>1つのサービスで、複数の会社のモデルを選べる</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">「マネージドサービス」は、サーバーの面倒をクラウド側が見てくれるサービスのこと。AWS をふだん使っているチームなら、Bedrock 経由は「いつもの AWS の使い方で AI を呼べる」道です。</p>
+</section>
+
+<section class="block" aria-label="呼び出し方式の選び方">
+  <span class="subtag">4. AI連携 ＞ 呼び出し方式の選択</span>
+  <h2><span class="n">2</span>どちらを選ぶ？ 3つのものさし</h2>
+  <div class="axes">
+    <div class="ax">
+      <b>🧩 モデルと機能</b>
+      <span>使いたいモデル・新機能が、その道で使えるか。クラウド経由は機能が届く時期や対応範囲がちがうことがある。</span>
+    </div>
+    <div class="ax">
+      <b>🏗️ 今のインフラ</b>
+      <span>ふだん使うクラウドの認証・権限・請求・監視とつなげやすいか。</span>
+    </div>
+    <div class="ax">
+      <b>🔐 セキュリティと決まり</b>
+      <span>データの置き場所や権限管理など、会社のセキュリティ・コンプライアンスの決まりを満たせるか。</span>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-label="同期とストリーミング">
+  <span class="subtag">4. AI連携 ＞ 同期とストリーミング</span>
+  <h2><span class="n">3</span>答えは「まとめて」か「少しずつ」か</h2>
+  <div class="two">
+    <div class="panel orange">
+      <div class="emoji">📦</div>
+      <div class="t">同期呼び出し</div>
+      <p>AI が答えを<b>全部書き終えるまで待って</b>、まとめて1回で受け取る。</p>
+      <ul>
+        <li>作りがシンプル</li>
+        <li>答えが長いと、画面には長いあいだ何も出ない</li>
+      </ul>
+    </div>
+    <div class="panel green">
+      <div class="emoji">🚰</div>
+      <div class="t">ストリーミング</div>
+      <p>AI が<b>書いたそばから少しずつ</b>（トークンごとに）受け取る。</p>
+      <ul>
+        <li>文字が少しずつ表示されるので、待ち時間が短く感じる</li>
+        <li>受け取った断片をつなぐ処理がいるぶん、作りは少し複雑</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-label="どちらを使うか">
+  <span class="subtag">4. AI連携 ＞ 同期とストリーミング</span>
+  <h2><span class="n">4</span>人が待っているかで決める</h2>
+  <div class="cmp2">
+    <div class="cmpbox good">
+      <h4>🗨️ ストリーミングが向く</h4>
+      <ul>
+        <li>チャット画面など、人が画面の前で答えを待つ</li>
+        <li>長い文章を返すとき（1文字目が早く出る）</li>
+      </ul>
+    </div>
+    <div class="cmpbox blue">
+      <h4>🌙 同期で十分</h4>
+      <ul>
+        <li>夜間にまとめて分類・要約するなどの<b>バッチ処理</b></li>
+        <li>結果を DB に保存するだけで、人がその場で待たない処理</li>
+        <li>短い答えをすぐ返すだけの処理</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">どちらでも、受け取る<b>答えの中身は同じ</b>です。ちがうのは「届き方」だけ。</p>
+</section>
+
+<!-- [必須4] もう一歩くわしく -->
+<details class="more">
+  <summary>もう一歩くわしく <small>図解2つ・用語表・出典</small></summary>
+  <div class="deep">
+
+    <section>
+      <p class="k">4. AI連携 ＞ 呼び出し方式の選択</p>
+      <h3>リクエストの通り道を図で見る</h3>
+      <figure>
+        <svg viewBox="0 0 760 250" width="100%" role="img" aria-label="直接つなぐ道とクラウド経由の道">
+          <rect x="16" y="95" width="150" height="60" rx="12" fill="#fffdf8" stroke="#6b6b6b" stroke-width="2"/>
+          <text x="91" y="122" font-size="15" font-weight="700" text-anchor="middle" fill="#2b2b2b">自分の</text>
+          <text x="91" y="142" font-size="15" font-weight="700" text-anchor="middle" fill="#2b2b2b">プログラム</text>
+          <line x1="166" y1="110" x2="560" y2="55" stroke="#2f6fd6" stroke-width="3"/>
+          <rect x="560" y="22" width="184" height="66" rx="12" fill="#e6effc" stroke="#2f6fd6" stroke-width="2"/>
+          <text x="652" y="50" font-size="14" font-weight="700" text-anchor="middle" fill="#2f6fd6">モデルの会社の API</text>
+          <text x="652" y="72" font-size="13" text-anchor="middle" fill="#2b2b2b">例：Claude API</text>
+          <text x="330" y="66" font-size="13" fill="#2f6fd6">① 直接（APIキー・会社と直接請求）</text>
+          <line x1="166" y1="140" x2="300" y2="190" stroke="#5fb45a" stroke-width="3"/>
+          <rect x="300" y="160" width="210" height="70" rx="12" fill="#eef8ec" stroke="#5fb45a" stroke-width="2"/>
+          <text x="405" y="186" font-size="14" font-weight="700" text-anchor="middle" fill="#2e7d32">クラウドのサービス</text>
+          <text x="405" y="208" font-size="12" text-anchor="middle" fill="#2b2b2b">Bedrock / Vertex AI / Foundry</text>
+          <text x="405" y="224" font-size="12" text-anchor="middle" fill="#2b2b2b">IAM・請求・監視がクラウドと一体</text>
+          <line x1="510" y1="195" x2="560" y2="195" stroke="#5fb45a" stroke-width="3"/>
+          <rect x="560" y="160" width="184" height="70" rx="12" fill="#fffdf8" stroke="#5fb45a" stroke-width="2"/>
+          <text x="652" y="190" font-size="14" font-weight="700" text-anchor="middle" fill="#2b2b2b">複数の会社の</text>
+          <text x="652" y="210" font-size="14" font-weight="700" text-anchor="middle" fill="#2b2b2b">モデル</text>
+          <text x="180" y="230" font-size="13" fill="#2e7d32">② クラウド経由</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 1</span>どちらの道でも同じモデルを呼べることがある。ちがうのは、認証・請求・使える機能が「誰の仕組み」に乗るか。</figcaption>
+      </figure>
+      <p>Anthropic の公式ドキュメントは、Claude を直接の Claude API とクラウド経由の両方で提供していると説明し、選ぶ観点として<strong>インフラ・使える機能・コンプライアンス要件・料金の好み</strong>を挙げています。直接の API は「最新のモデルと機能に直接アクセスできる」、クラウド経由は「クラウドの請求と IAM に統合される」「使える機能はプラットフォームによって異なる」と整理されています。</p>
+      <p>Amazon Bedrock は、複数の AI 企業の基盤モデルを、フルマネージド（運用をAWSが担う）で安全に使えるようにするサービスだと AWS は説明しています。AWS の認証の仕組みでアクセスを管理できるので、すでに AWS で権限やログを管理しているチームは、AI の呼び出しも同じルールの下に置けます。</p>
+      <p><b>注意：</b>どの機能がどの道で、いつから使えるかは変わっていきます。選ぶときは各サービスの最新の公式ページで確かめましょう。</p>
+    </section>
+
+    <section>
+      <p class="k">4. AI連携 ＞ 同期とストリーミング</p>
+      <h3>時間の流れで比べる</h3>
+      <figure>
+        <svg viewBox="0 0 760 210" width="100%" role="img" aria-label="同期とストリーミングの時間の流れ">
+          <text x="16" y="28" font-size="14" fill="#6b6b6b">時間 →</text>
+          <text x="16" y="72" font-size="15" font-weight="700" fill="#b26a00">同期</text>
+          <rect x="90" y="52" width="520" height="30" rx="6" fill="#f5f1e8" stroke="#d9d2c3"/>
+          <text x="350" y="72" font-size="13" text-anchor="middle" fill="#6b6b6b">AI が生成中…（画面には何も出ない）</text>
+          <rect x="610" y="52" width="134" height="30" rx="6" fill="#f2b13c"/>
+          <text x="677" y="72" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2b2b">全部まとめて表示</text>
+          <text x="16" y="150" font-size="15" font-weight="700" fill="#2e7d32">ストリーミング</text>
+          <rect x="130" y="130" width="90" height="30" rx="6" fill="#5fb45a"/><text x="175" y="150" font-size="13" text-anchor="middle" fill="#fff">ご注文は</text>
+          <rect x="226" y="130" width="90" height="30" rx="6" fill="#5fb45a"/><text x="271" y="150" font-size="13" text-anchor="middle" fill="#fff">月曜に</text>
+          <rect x="322" y="130" width="90" height="30" rx="6" fill="#5fb45a"/><text x="367" y="150" font-size="13" text-anchor="middle" fill="#fff">発送され</text>
+          <rect x="418" y="130" width="90" height="30" rx="6" fill="#5fb45a"/><text x="463" y="150" font-size="13" text-anchor="middle" fill="#fff">ました…</text>
+          <text x="520" y="150" font-size="13" fill="#2e7d32">（届いた順に表示）</text>
+          <text x="130" y="190" font-size="13" fill="#2e7d32">↑ 最初の文字がすぐ出る</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 2</span>答えができあがる時間は同じでも、ストリーミングは最初の文字が早く見えるので、待ち時間が短く感じられる。</figcaption>
+      </figure>
+      <p>Anthropic の API では、リクエストに <code>"stream": true</code> を付けると、<strong>SSE（サーバー送信イベント：サーバーから順番にデータを送り続ける仕組み）</strong>で答えが少しずつ届きます。届くのは「メッセージ開始 → 文字の断片（delta）がいくつも → メッセージ終了」という順のイベントで、SDK（公式の呼び出し用ライブラリ）にはそれをつないで最終的な答えにまとめる機能があります。つなぐ処理や、途中で届くエラーの扱いが必要になるぶん、同期より作りが複雑になります。</p>
+      <p>AWS の Bedrock にも、答えをストリームで返す <code>ConverseStream</code> という呼び方があります（モデルがストリーミングに対応しているかは確認が必要）。</p>
+      <p><b>同期で十分な例：</b>人が待たない一括処理です。Anthropic には、急ぎでない大量のリクエストをまとめて非同期に処理する Message Batches API もあり、公式ドキュメントでは「すぐに答えが要らない処理向けで、コストを50%下げられる」と説明されています。人が待たないなら、少しずつ表示する工夫は要りません。ただし、とても長い答え（大きな <code>max_tokens</code>）を同期で待つと HTTP の時間切れになりやすいため、Anthropic の SDK はその場合にストリーミングを求める、とも書かれています。</p>
+    </section>
+
+    <section>
+      <p class="k">まとめ</p>
+      <h3>今日の用語表</h3>
+      <table class="tbl">
+        <thead>
+          <tr><th>用語</th><th>ひとことで言うと</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>API</td><td>プログラムから別のサービスの機能を呼ぶための窓口と、その呼び方の決まり。</td></tr>
+          <tr><td>ファーストパーティ<small>First party</small></td><td>モデルを作った会社が自分で提供している API（例：Claude API）。</td></tr>
+          <tr><td>マネージドサービス</td><td>サーバーの運用をクラウド側が担ってくれるサービス。AI では Amazon Bedrock・Vertex AI・Microsoft Foundry など。</td></tr>
+          <tr><td>IAM</td><td>クラウドで「誰が何をしてよいか」を管理する仕組み。</td></tr>
+          <tr><td>コンプライアンス</td><td>法律や社内の決まりを守ること。データの置き場所や権限の管理などが関わる。</td></tr>
+          <tr><td>同期呼び出し</td><td>答えが全部できるまで待ち、まとめて1回で受け取る呼び方。</td></tr>
+          <tr><td>ストリーミング<small>Streaming</small></td><td>答えをできた分から少しずつ受け取る呼び方。</td></tr>
+          <tr><td>SSE<small>Server-Sent Events</small></td><td>サーバーからクライアントへ、イベントを順番に送り続ける仕組み。</td></tr>
+          <tr><td>バッチ処理</td><td>たくさんの処理をまとめて、あとで一気に片づけるやり方。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <p class="k">出典</p>
+      <h3>参考にした公式ドキュメント</h3>
+      <ul class="srcs">
+        <li>Anthropic Claude Docs「API overview」（Claude API versus cloud platforms）：<a href="https://platform.claude.com/docs/en/api/overview" target="_blank" rel="noopener">https://platform.claude.com/docs/en/api/overview</a></li>
+        <li>Amazon Bedrock User Guide「Overview」：<a href="https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html" target="_blank" rel="noopener">https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html</a></li>
+        <li>Anthropic Claude Docs「Streaming messages」：<a href="https://platform.claude.com/docs/en/build-with-claude/streaming" target="_blank" rel="noopener">https://platform.claude.com/docs/en/build-with-claude/streaming</a></li>
+        <li>Amazon Bedrock API Reference「ConverseStream」：<a href="https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ConverseStream.html" target="_blank" rel="noopener">https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ConverseStream.html</a></li>
+        <li>Anthropic Claude Docs「Batch processing」：<a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing" target="_blank" rel="noopener">https://platform.claude.com/docs/en/build-with-claude/batch-processing</a></li>
+      </ul>
+    </section>
+
+  </div>
+</details>
+
+<!-- [必須5] セルフチェック -->
+<section class="check" aria-label="セルフチェック">
+  <h2>セルフチェック（計6問）</h2>
+  <p class="lead">ここまでの内容だけで答えられます。答えてみてから折りたたみを開き、OK ならロードマップにチェックを入れましょう。</p>
+
+  <div class="ck-group">
+    <h3>4. AI連携 ＞ 呼び出し方式の選択<span class="rid">s04-1</span></h3>
+    <details class="ans">
+      <summary><span class="qn">Q1.</span>モデルの会社の API に直接つなぐ方法と、クラウドのサービス経由で呼ぶ方法は、何がちがいますか？</summary>
+      <p><b>模範解答：</b>直接つなぐ方法（ファーストパーティ）は、Anthropic の Claude API のようにモデルを作った会社の API へ直接リクエストを送り、請求やサポートもその会社と直接になります。クラウド経由（マネージドサービス）は、Amazon Bedrock・Google Cloud Vertex AI・Microsoft Foundry などクラウドのサービスが間に入り、そのクラウドの認証・権限・請求の仕組みの上でモデルを呼びます。前者は最新モデル・新機能に早く届きやすく、後者は使える機能や時期がプラットフォームによって異なることがあります。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q2.</span>クラウドのサービス経由で呼ぶと、どんな良いことがありますか？</summary>
+      <p><b>模範解答：</b>ふだん使っているクラウドの認証・権限管理（IAM）・請求とまとめられるので、新しく別の契約や鍵の管理を増やさずに済み、社内のセキュリティの決まりに合わせやすくなります。また Bedrock のように、1つのサービスから複数の会社のモデルを選んで使えます。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q3.</span>どちらの方式にするか、何を基準に決めればよいですか？</summary>
+      <p><b>模範解答：</b>①使いたいモデルや機能がその道で使えるか（選べるモデルの幅・新機能が届く時期）、②今のインフラ（クラウドの認証・請求・監視）となじむか、③会社のセキュリティ・コンプライアンスの決まりを満たせるか、の3つで判断します。たとえば最新機能をすぐ試したいなら直接、AWS 中心で権限やログを一元管理したいなら Bedrock 経由、というように選びます。</p>
+    </details>
+  </div>
+
+  <div class="ck-group">
+    <h3>4. AI連携 ＞ 同期とストリーミング<span class="rid">s04-2</span></h3>
+    <details class="ans">
+      <summary><span class="qn">Q4.</span>同期呼び出しとストリーミングでは、答えの受け取り方がどうちがいますか？</summary>
+      <p><b>模範解答：</b>同期呼び出しは、AI が答えを全部生成し終えるまで待ってから、結果をまとめて1回で受け取ります。ストリーミングは、生成されたトークン（文字の断片）を、できたそばから順番に受け取ります（Anthropic の API では SSE で届く）。同期は作りがシンプル、ストリーミングは断片をつなぐ処理がいるぶん少し複雑です。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q5.</span>ストリーミングは、使う人にとってどう良いのですか？</summary>
+      <p><b>模範解答：</b>答えが全部できるのを待たずに、最初の文字からすぐ画面に出て少しずつ増えていくので、答えが長くても待たされている感じが小さくなります。そのため、人が画面の前で答えを待つチャットのような対話的な場面で広く使われています。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q6.</span>同期呼び出しで十分なのは、どんな場面ですか？</summary>
+      <p><b>模範解答：</b>人がその場で答えを待たない場面です。たとえば、夜間にたくさんの文書をまとめて分類・要約するバッチ処理や、AI の結果を DB に保存するだけの裏側の処理、短い答えをすぐ返すだけの処理などです。</p>
+    </details>
+  </div>
+</section>
+
+<!-- [必須6] 今日の問い -->
+<section class="try" aria-label="今日の問い">
+  <h2>sdpf-spec で試す今日の1問</h2>
+  <ol>
+    <li>sdpf-spec の質問応答に、<strong>「SDPF のフロントエンドとバックエンド（AppSync）のやり取りで、『リクエストを送って結果をまとめて受け取る』形と、『サーバー側から変化を順に届ける』形（GraphQL のサブスクリプションなど）は、それぞれどんな場面で使われていると仕様に書かれていますか。AI の同期呼び出しとストリーミングの使い分けと比べると、どこが似ていてどこが違いますか。仕様に書かれた事実と、そこからの考えを分けて答えてください」</strong>と聞いてみる。</li>
+  </ol>
+  <div class="res">
+    <div class="ok">
+      <b>こうなれば OK</b>
+      <p>仕様にある具体的な場面が挙がり、「人が待つ・変化をすぐ見せたい場面は順に届ける形」という共通点と、「AI のストリーミングは1つの答えを分けて届ける、サブスクリプションは別々の更新を届ける」といった違いが、事実と考えに分けて説明されている。</p>
+    </div>
+    <div class="ng">
+      <b>まだつかみにくいとき</b>
+      <p>画面や機能を1つに絞って聞き直すか、「仕様に書かれていることだけ」と条件を足して、事実の部分を確かめてみる。</p>
+    </div>
+  </div>
+</section>
+
+<!-- [必須] 「読んだ」の記録 -->
+<section class="readbox" id="readbox" aria-label="読んだ記録">
+  <p class="rb-t">このレッスンを読み終えたら</p>
+  <button type="button" class="read-toggle" data-lesson-id="2026-12-29" aria-pressed="false">☐ このレッスンを読んだことにする</button>
+  <p class="rb-n">押した記録はこのブラウザだけに保存され、レッスン一覧にも反映されます（もう一度押すと未読に戻ります）。</p>
+  <a class="rb-back" href="index.html">📚 レッスン一覧へ戻る</a>
+</section>
+
+<!-- [必須7] フッター -->
+<div class="next">
+  <div class="nt"><b>次回</b>　4. AI連携 ＞ レートリミット対応・従量課金の仕組み<small>呼び出し回数の上限にぶつかったときの待ち方と、使った分だけかかる料金の考え方</small></div>
+</div>
+<nav class="fnav" aria-label="フッター">
+  <a href="index.html">📚 レッスン一覧</a>
+  <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">🗺️ ロードマップ</a>
+</nav>
+
+</main>
+
+<script>
+/* 「読んだ」の記録（lessons/index.html と同じ localStorage キー） */
+(function(){
+  var KEY='ai_lessons_read_v1';
+  var btn=document.querySelector('.read-toggle[data-lesson-id]');
+  if(!btn)return;
+  var id=btn.getAttribute('data-lesson-id');
+  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'{}');return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}catch(e){return {};}}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  function render(){
+    var r=load()[id]===true;
+    btn.setAttribute('aria-pressed',r?'true':'false');
+    btn.textContent=r?'✓ 読んだ（クリックで未読に戻す）':'☐ このレッスンを読んだことにする';
+  }
+  btn.addEventListener('click',function(){
+    var st=load();
+    if(st[id]===true){delete st[id];}else{st[id]=true;}
+    save(st);render();
+  });
+  window.addEventListener('pageshow',render);
+  window.addEventListener('storage',function(e){if(!e.key||e.key===KEY)render();});
+  render();
+})();
+</script>
+</body>
+</html>
