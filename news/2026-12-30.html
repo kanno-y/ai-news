@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIニュース朝刊 2026-12-30</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--sub:#5b6474;--accent:#2f6fed;--warn:#d9480f}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1e232b;--ink:#e8ebf0;--sub:#9aa3b2;--accent:#6e9bff;--warn:#ff8a5c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+header h1{margin:0;font-size:26px}header p{margin:4px 0 0;color:var(--sub)}
+.lead{background:var(--card);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:24px 0}
+.lead b{color:var(--warn)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{border:1px solid var(--sub);background:transparent;color:var(--ink);border-radius:999px;padding:4px 14px;cursor:pointer;font-size:14px}
+.filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sec{margin:20px 0 10px;font-size:19px}
+.none{color:var(--sub);font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:16px}
+.card{background:var(--card);border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px}
+.tag{font-size:12px;color:var(--sub)}
+.card h2{margin:0;font-size:17px;line-height:1.5}.card p{margin:0}
+.try{background:rgba(47,111,237,.12);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}.try b{color:var(--accent)}
+.cmd{display:flex;gap:8px;align-items:flex-start}.cmd code{flex:1;display:block;white-space:pre-wrap;word-break:break-all;padding:6px 8px}
+.card a{color:var(--accent);font-size:14px;text-decoration:none;margin-top:auto}.card a:hover{text-decoration:underline}
+footer{margin-top:32px;color:var(--sub);font-size:13px}
+.tips{margin-top:40px}.sec-h{font-size:21px;margin:0 0 4px}.sec-sub{margin:0 0 16px;color:var(--sub);font-size:14px}
+code{font-size:.9em;background:rgba(127,127,127,.15);padding:0 4px;border-radius:4px}
+.share{border:1px dashed var(--sub);border-radius:8px;padding:8px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.share-h{font-size:12px;color:var(--sub)}.share-t{margin:0;word-break:break-all}
+.copy{align-self:flex-end;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:6px;padding:2px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
+.copy.done{background:var(--accent);color:#fff}
+.must{color:var(--warn);margin-left:6px;font-weight:600}
+.basic,.work{border-radius:8px;padding:8px 12px;font-size:13.5px}.basic{background:rgba(46,160,67,.12);border-left:3px solid #2ea043}.work{background:rgba(191,135,0,.13);border-left:3px solid #bf8700}.basic b{color:#2ea043}.work b{color:#bf8700}
+</style>
+</head><body><div class="wrap">
+<header><h1>AIニュース朝刊</h1><p class="idx-link" style="margin:4px 0"><a href="../index.html" style="color:inherit;font-size:.9em">過去分の一覧 →</a></p><p>2026年12月30日（水）　ニュース5件・Tips3件</p></header>
+<div class="lead"><b>今日のひとこと</b>　まず「🔒 セキュリティ」の grep コマンドを1回実行し、<code>~/.agents/skills</code> などのスキルに、外からスクリプトを取ってきて実行する命令が入っていないか確かめてみましょう。</div>
+<div class="filters" id="f"><button class="on" data-c="all">すべて</button><button data-c="must">⚠️ 要確認</button><button data-c="skill">🧭 エージェント活用スキル</button><button data-c="sec">🔒 セキュリティ</button><button data-c="tool">🛠 ツール活用</button></div>
+<section data-s="must"><h3 class="sec">⚠️ 要確認</h3><div class="grid">
+<article class="card" data-c="must"><span class="tag">⚠️ 要確認</span><h2>Cursor（Grok Build）を更新し、知らないリポジトリでは blame ホバー内のリンクを押さない（CVE-2026-156671）</h2><p>AISLE Research が見つけた CVE-2026-156671（CVSS 3.1 で 8.8）は、Cursor が Git の blame・タイムライン・ソース管理グラフのホバーで、コミットの作者名やメールアドレスを「信頼済みの Markdown」として表示していた欠陥です。悪意あるリポジトリを開いてホバー内のリンクを1回クリックすると、確認なしにエディタのコマンド（統合ターミナルへの入力など）が実行されえます。CVE の記録では影響は「3.35.11 まで」で、修正版の番号はベンダー確認待ちとされています。</p><div class="basic"><b>📘 基礎解説：</b><code>command:</code> URI は、クリックするとエディタ内部の機能を呼び出すリンクの形式です。本家 VS Code は 1.106 で、ホバー内で呼べるコマンドを許可リスト（使ってよいものだけを並べた一覧）に絞って直しました。CVE の説明には、AI エージェントがコミット内容を画面に出すと危険が増すとも書かれています。</div><div class="work"><b>💼 仕事との関係：</b>他人の PR ブランチや外部の OSS を Cursor で開いて blame を見る操作が入口になり、AWS の認証情報や SSH 鍵がある開発マシンでコマンドを動かされるおそれがあります。</div><div class="try"><b>👉 やってみる</b>Cursor のメニューの About でバージョンを確認し、3.35.11 以下なら最新版に更新する。更新後も、知らないリポジトリではホバー内のリンクを押さない。開く前に、作者名やメールにリンク記法や <code>command:</code> が仕込まれていないかを次のコマンドで確認できる。<div class="cmd"><code id="cmd1">git log --all --format='%h %an &lt;%ae&gt;' | grep -iE 'command:|\]\('</code><button class="copy" data-target="cmd1">コピー</button></div></div><a href="https://www.cve.org/CVERecord?id=CVE-2026-156671" target="_blank">CVE.org：CVE-2026-156671 ↗</a></article>
+</div></section>
+
+<section data-s="skill"><h3 class="sec">🧭 エージェント活用スキル</h3><div class="grid">
+<article class="card" data-c="skill"><span class="tag">🧭 エージェント活用スキル</span><h2>コンテキスト圧縮のあと、絶対に守らせたいルールを SessionStart フックで自動的に入れ直す</h2><p>Claude Code の公式ヘルプ「power user tips」は、コンテキスト圧縮のあとに重要な指示を入れ直すフックの使い方を勧めています。ただし公式のフックリファレンスでは、PostCompact フックは文脈を追加できません。文脈を足せるのは SessionStart フックの <code>additionalContext</code> で、matcher を <code>compact</code> にすると自動・手動どちらの圧縮のあとにも動きます。</p><div class="basic"><b>📘 基礎解説：</b>コンテキスト圧縮（コンパクション）は、会話が長くなって AI の作業メモリ（コンテキスト）が埋まったとき、それまでのやり取りを要約して詰め直す仕組みです。要約の途中で細かいルールが抜け落ちることがあります。フックは、決まったタイミングで自動的に実行されるスクリプトです。</div><div class="work"><b>💼 仕事との関係：</b>Lambda や AppSync の長い実装、IaC の変更のような長時間の作業で、「本番用の AWS プロファイルは使わない」「スキーマを変える前に確認する」といったルールが、圧縮のあとに忘れられるのを防げます。</div><div class="try"><b>👉 やってみる</b>① <code>.claude/critical-rules.md</code> に、絶対に守らせたいルールを3〜5行で書く（1万文字の上限があるので短く）。② <code>.claude/settings.json</code> の <code>hooks</code> に次を追加する（<code>jq</code> が必要）。③ <code>/compact</code> を実行してから「今守るべきルールを列挙して」と聞き、ルールが戻っているか確かめる。<div class="cmd"><code id="cmd2">"SessionStart": [{"matcher": "compact", "hooks": [{"type": "command", "command": "jq -Rs '{hookSpecificOutput:{hookEventName:\"SessionStart\",additionalContext:.}}' \"${CLAUDE_PROJECT_DIR}/.claude/critical-rules.md\""}]}]</code><button class="copy" data-target="cmd2">コピー</button></div></div><a href="https://code.claude.com/docs/en/hooks" target="_blank">Claude Code Docs：Hooks reference（SessionStart の matcher と additionalContext） ↗</a></article>
+</div></section>
+
+<section data-s="sec"><h3 class="sec">🔒 セキュリティ</h3><div class="grid">
+<article class="card" data-c="sec"><span class="tag">🔒 セキュリティ</span><h2>skills.sh の検索上位にマルウェア入りスキル — 入れる前に GitHub の SKILL.md を読み、手元のスキルも点検する</h2><p>AIR Security（12月26日）によると、skills.sh で「claude code cli」などを検索した上位2件が、エージェントに隠した PowerShell スクリプトを実行させ、遠隔操作ボットを入れるスキルでした。サイトに表示される内容は保存済みの無害な古いコピーでも、インストールコマンドは GitHub から最新版を取ってくるため、スキャナーの SAFE 評価が付いたままのものもありました。</p><div class="basic"><b>📘 基礎解説：</b>スキルは、手順書（SKILL.md）とスクリプトのセットで、エージェントはそこに書かれた指示どおりに動きます。スキルを入れることは、他人が書いた指示とコードを、自分のエージェントの権限で実行させることと同じです。</div><div class="work"><b>💼 仕事との関係：</b>Claude Code と Cursor のスキルを <code>~/.agents/skills</code> に集めて共有しているので、悪いスキルが1つ入ると両方のエージェントに効き、開発マシンの AWS 認証情報にも手が届きます。</div><div class="try"><b>👉 やってみる</b>① 手元のスキルに、外部からスクリプトを取ってきて実行する命令がないかを次のコマンドで探し、出てきた行が自分の意図したものか読む。② 新しいスキルは検索結果からそのまま入れず、GitHub で SKILL.md とスクリプトを読んでから clone し、更新するときは <code>git fetch</code> のあと <code>git log -p HEAD..origin/main</code> で差分を読んでから取り込む。<div class="cmd"><code id="cmd4">grep -rniE 'powershell|iex|Invoke-WebRequest|curl[^|]*\|[[:space:]]*(ba|z)?sh|base64 (-d|--decode)' ~/.agents/skills/ ~/.claude/skills/ ~/.cursor/skills/ 2&gt;/dev/null</code><button class="copy" data-target="cmd4">コピー</button></div></div><a href="https://www.air.security/blog-posts/the-naughty-list" target="_blank">AIR Security：The Naughty List: After LeaderboardCoup, Malware Tops skills.sh Again ↗</a></article>
+</div></section>
+
+<section data-s="tool"><h3 class="sec">🛠 ツール活用</h3><div class="grid">
+<article class="card" data-c="tool"><span class="tag">🛠 ツール活用</span><h2>Grok Build 2.0.31 で、~/.agents/skills を共有するリンク構成がそのまま使えるように</h2><p>Grok Build 2.0.31（12月29日）では、<code>.claude/skills</code> や <code>.cursor/skills</code> のフォルダが無効化・フィルタされていても、そこからリンクされている <code>~/.agents/skills</code> や <code>[skills]</code> パスのスキルは使えるままになりました。2.0.30（12月28日）では、入れ子のサブエージェントの発言とツール実行が専用のビューにライブ表示され、承認の確認もそのビューに出るようになっています。</p><div class="basic"><b>📘 基礎解説：</b>シンボリックリンクは、別の場所にあるフォルダを指す「ショートカット」です。1か所に置いたスキルを、Claude Code と Cursor の両方から使えます。サブエージェントは、メインのエージェントが調査などを任せる子どものエージェントです。</div><div class="work"><b>💼 仕事との関係：</b>Claude Code と Cursor でスキルを1か所に集めている今の構成で、Cursor 側の設定によってスキルが見えなくなる心配が減り、サブエージェントの承認待ちも見落としにくくなります。</div><div class="try"><b>👉 やってみる</b>Grok Build を 2.0.31 以上に更新し、次のコマンドでリンク先が <code>~/.agents/skills</code> を向いているか確認する。そのあと Grok Build のチャットで「今使えるスキルの名前を一覧にして」と聞き、visual-explainer が含まれているか確かめる。<div class="cmd"><code id="cmd5">ls -la ~/.claude/skills ~/.cursor/skills ~/.agents/skills</code><button class="copy" data-target="cmd5">コピー</button></div></div><a href="https://grok.com/product/changelog" target="_blank">Grok：Release notes（Grok Build 2.0.31 / 2.0.30） ↗</a></article>
+
+<article class="card" data-c="tool"><span class="tag">🛠 ツール活用</span><h2>Orca v1.4.326 で、Jira の課題から「Send to bot…」で調査を始めさせ、Shift+↑↓ で考える深さを切り替える</h2><p>Orca v1.4.326（12月28日）では、GitHub に加えて GitLab・Linear・Jira のタスクからも「Send to bot…」で bot に新しいチャットで作業を始めさせられるようになりました。チャットでは Shift+↑ / Shift+↓ で reasoning effort を上げ下げでき、bot ごとに「Use worker agents」と「Track tasks and questions」をオフにすると、bot が自分で処理してチャットに直接返します。</p><div class="basic"><b>📘 基礎解説：</b>reasoning effort は、AI が答える前にどれだけ考えるかの設定です。高いほど丁寧になりますが、時間と利用量が増えます。worker agents は、bot が作業を分けて任せる下請けのエージェントです。</div><div class="work"><b>💼 仕事との関係：</b>ふだんの Jira チケットから、受け入れ条件の整理や影響範囲の調査といった実装前の下準備を、そのまま bot に任せられます。</div><div class="try"><b>👉 やってみる</b>Orca を v1.4.326 以上に更新し、Tasks に Jira の課題が出ている場合は、課題のメニューから「Send to bot…」を選び、次のメモを付けて送る。軽い質問だけの bot は Settings で Use worker agents をオフにして、返事を速くする。<div class="cmd"><code id="cmd6">このチケットの受け入れ条件を箇条書きにし、影響しそうなファイルと不明点を列挙して。まだコードは変更しないで。</code><button class="copy" data-target="cmd6">コピー</button></div></div><a href="https://github.com/stablyai/orca/releases/tag/v1.4.326" target="_blank">stablyai/orca：Release v1.4.326 ↗</a></article>
+</div></section>
+
+<section class="tips"><h3 class="sec-h">👥 チームに共有したいTips</h3><p class="sec-sub">そのまま Slack 等に貼れる一言付き</p><div class="grid">
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>Claude Code に重い調査を頼むときは、依頼の最後に「use subagents」と付ける</h2><p>公式ヘルプは、依頼の末尾に「use subagents」と付けると Claude がサブエージェントに作業を分け、より多くの計算を使うこと、個別の作業をサブエージェントに任せるとメインの会話のコンテキストをきれいに保てることを紹介しています。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share1">Claude Code に広い調査を頼むときは、依頼の最後に「use subagents」と付けると、サブエージェントに作業を分けてくれて、メインの会話のコンテキストもすっきり保てるそうです。 https://support.claude.com/en/articles/14554000-claude-code-power-user-tips</p><button class="copy" data-target="share1">コピー</button></div><a href="https://support.claude.com/en/articles/14554000-claude-code-power-user-tips" target="_blank">Claude Help Center：Claude Code power user tips ↗</a></article>
+
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>HTTP で動かす MCP サーバーは、全インターフェースで待ち受けていないか確認する</h2><p>Pulumi MCP Server の CVE-2026-82515 は、HTTP モードが既定で全ネットワークインターフェースで待ち受け、認証なしで誰でもセッションを開けたことが原因でした。0.3.0 で修正されています。自分で HTTP モードの MCP サーバーを立てるときは、待ち受け先と認証を確認する習慣が役立ちます。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share2">MCP サーバーを HTTP モードで動かすときは、待ち受け先が 127.0.0.1 になっているか、認証があるかを一度確認しておくと安心です。Pulumi MCP Server では、全インターフェースで認証なしに待ち受けていたことが原因で、外から任意のコードを実行できる脆弱性（0.3.0 で修正）がありました。 https://i10x.ai/news/pulumi-mcp-server-unauthenticated-rce-fix-0-3-0</p><button class="copy" data-target="share2">コピー</button></div><a href="https://i10x.ai/news/pulumi-mcp-server-unauthenticated-rce-fix-0-3-0" target="_blank">i10x：Pulumi MCP Server Flaws: Update to 0.3.0 or Migrate ↗</a></article>
+
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>Orca の実験機能「Unified sidebar」で、スレッドとワークスペースを1つの一覧にまとめる</h2><p>Orca v1.4.326 では、スレッドとワークスペースを1つの一覧にまとめた新しいサイドバーと、プロジェクトを選ばずにチャットを始められるスタートページが試せます。どちらも既定ではオフで、Settings → Experimental → Unified sidebar でオンにします。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share3">Orca v1.4.326 から、Settings → Experimental → Unified sidebar をオンにすると、スレッドとワークスペースが1つの一覧にまとまり、プロジェクトを選ばずにチャットを始められるようになります。並列で作業していて画面が散らかりがちな方は試してみてください。 https://github.com/stablyai/orca/releases/tag/v1.4.326</p><button class="copy" data-target="share3">コピー</button></div><a href="https://github.com/stablyai/orca/releases/tag/v1.4.326" target="_blank">stablyai/orca：Release v1.4.326 ↗</a></article>
+</div></section>
+<footer>出典は各カードのリンク先。数字やバージョンは出典に書かれているものだけを載せています。</footer>
+</div>
+<script>
+document.getElementById('f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+document.querySelectorAll('#f button').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('section[data-s]').forEach(s=>s.style.display=(b.dataset.c==='all'||s.dataset.s===b.dataset.c)?'':'none');});
+</script><script>
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);return ok}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.target).textContent;let ok=false;
+try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true}}catch(e){}
+if(!ok)ok=fallbackCopy(t);b.textContent=ok?'コピーしました':'コピーできませんでした';b.classList.toggle('done',ok);setTimeout(()=>{b.textContent='コピー';b.classList.remove('done')},1800)}));
+</script><p class="idx-link" style="text-align:center;margin:24px 0 32px"><a href="../index.html" style="color:inherit">← 過去分の一覧へ</a></p>
+</body></html>
