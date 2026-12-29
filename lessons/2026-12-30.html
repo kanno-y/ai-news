@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI の API の「混雑ルール」と「使った分だけの料金」（2026-12-30）</title>
+<style>
+:root{
+  --bg:#fbf7ee; --paper:#fffdf8; --ink:#2b2b2b; --dim:#6b6b6b; --line:#d9d2c3;
+  --blue:#2f6fd6; --blue-bg:#e6effc; --orange:#f2b13c; --green:#5fb45a; --green-bg:#eef8ec; --red:#c4472f; --red-bg:#fbeae5;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans CJK JP","Noto Sans JP","Meiryo",sans-serif;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --mono:"Noto Sans Mono CJK JP","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:17px}
+main{max-width:1120px;margin:0 auto;padding:36px 28px 64px}
+img,svg{max-width:100%}
+.eyebrow{margin:0;color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.04em}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.3;margin:6px 0 8px}
+.sub{margin:0 0 24px;font-size:clamp(17px,2vw,21px);color:#4a4a4a}
+
+/* 3行まとめ */
+.concl{background:var(--paper);border:3px solid var(--blue);border-radius:20px;padding:18px 24px 18px 20px;margin:0 0 36px}
+.concl h2{margin:0 0 8px;font-size:18px;color:var(--blue)}
+.concl ol{margin:0;padding-left:1.6em}
+.concl li{font-size:clamp(17px,2vw,21px);font-weight:700;margin:4px 0}
+
+/* eli5 ブロック */
+.block{margin:0 0 30px}
+.block h2{font-size:clamp(21px,2.6vw,28px);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.block h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--orange);color:#fff;font-size:.8em;flex:none}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
+.card{background:#fff;border:4px solid #ffd27a;border-radius:22px;padding:18px 10px;text-align:center;min-width:0}
+.card.blue{border-color:#9ad0ff}
+.card.green{border-color:#a8e6a3}
+.emoji{font-size:clamp(44px,5.5vw,64px);line-height:1.1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",var(--font)}
+.card p{font-size:clamp(15px,1.7vw,19px);font-weight:700;margin:8px 0 0;line-height:1.45}
+.card small{display:block;font-weight:400;color:var(--dim);font-size:14px;margin-top:4px;line-height:1.4}
+.arw{align-self:center;font-size:28px;color:#c79a3a;font-weight:700}
+.note{margin:12px 0 0;font-size:clamp(16px,1.8vw,19px)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#fff;border:4px solid #9ad0ff;border-radius:22px;padding:20px 18px;text-align:center}
+.panel.green{border-color:#a8e6a3}
+.panel.orange{border-color:#ffd27a}
+.panel .emoji{font-size:clamp(42px,4.8vw,56px)}
+.panel .t{font-size:clamp(18px,2.1vw,23px);font-weight:700;margin:6px 0 10px}
+.panel p{font-size:clamp(15px,1.7vw,18px);margin:8px 0 0}
+.panel ul{text-align:left;margin:8px auto 0;padding-left:1.3em;display:inline-block;font-size:clamp(15px,1.7vw,18px)}
+.panel li{margin:4px 0}
+
+.axes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.ax{background:#fff;border:2px solid #b7cdf2;border-radius:14px;padding:14px 12px;text-align:center}
+.ax b{display:block;color:var(--blue);font-size:17px;margin-bottom:4px}
+.ax span{font-size:14px;color:#444;line-height:1.5;display:block}
+
+/* サブトピック見出しタグ */
+.subtag{display:inline-block;margin:0 0 8px;padding:3px 11px;border-radius:999px;background:var(--blue-bg);color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.02em}
+
+/* もう一歩くわしく */
+details.more{margin:40px 0 36px;border:2px solid var(--line);border-radius:16px;background:var(--paper)}
+details.more>summary{cursor:pointer;list-style:none;padding:18px 22px;font-size:clamp(20px,2.4vw,26px);font-weight:700;display:flex;align-items:center;gap:12px;border-radius:14px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▶";font-size:.7em;color:var(--blue);transition:transform .2s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more>summary small{font-weight:400;font-size:.6em;color:var(--dim);margin-left:auto}
+.deep{padding:4px 26px 28px;border-top:1px solid var(--line)}
+.deep section{margin-top:32px}
+.deep .k{margin:0;color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.06em}
+.deep h3{font-family:var(--serif);font-size:clamp(20px,2.3vw,26px);margin:2px 0 12px;line-height:1.4}
+.deep h4{font-size:18px;margin:20px 0 8px}
+.deep p{margin:10px 0;max-width:46em}
+.deep figure{margin:14px 0;background:
+  radial-gradient(circle, #e3ddcf 1px, transparent 1px) 0 0/18px 18px, #f7f3ea;
+  border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
+.deep figcaption{font-size:15px;color:#444;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.fign{font-weight:700;margin-right:.6em;color:var(--dim)}
+.hint{font-size:14px;color:var(--dim)}
+
+/* 比較ボックス */
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.cmpbox{background:#fff;border:1.5px solid #b9b2a3;border-radius:10px;padding:14px 14px;text-align:left}
+.cmpbox.blue{border-color:#9ec0f2;background:#f5f9ff}
+.cmpbox.good{border-color:#9fd39a;background:#f6fbf5}
+.cmpbox h4{margin:0 0 6px;font-size:16px}
+.cmpbox ul{margin:0;padding-left:1.3em;font-size:15px}
+.cmpbox li{margin:4px 0}
+
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;background:#fff;margin-top:10px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{background:#f1ece0}
+.tbl small{display:block;color:var(--dim)}
+
+/* ロードマップ表示 */
+.rm{background:var(--blue-bg);border:2px solid #b7cdf2;border-radius:14px;padding:12px 16px;margin:0 0 22px;font-size:16px}
+.rm .rm-h{font-weight:700;color:var(--blue);margin:0 0 4px;font-size:15px}
+.rm a{color:var(--blue);font-weight:700;word-break:break-all}
+.rm ul{margin:6px 0 0;padding-left:1.3em}
+.rm li{margin:2px 0}
+.rm .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:6px}
+.rm small{display:block;color:var(--dim);margin-top:6px;font-size:13px}
+.topnav{font-size:14px;margin:0 0 10px}
+.topnav a{color:var(--blue)}
+
+/* セルフチェック */
+.check{background:#fff;border:4px solid var(--blue);border-radius:22px;padding:20px 24px;margin:0 0 28px}
+.check>h2{margin:0 0 4px;font-size:clamp(21px,2.6vw,28px)}
+.check>.lead{margin:0 0 12px;color:var(--dim);font-size:15px}
+.ck-group h3{font-size:18px;margin:18px 0 6px;color:var(--blue)}
+.ck-group .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:8px;font-weight:400}
+details.ans{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--paper)}
+details.ans>summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::after{content:"答えを見る ▾";margin-left:auto;flex:none;font-weight:400;font-size:13px;color:var(--blue)}
+details.ans[open]>summary::after{content:"閉じる ▴"}
+details.ans .qn{color:var(--blue);flex:none}
+details.ans p{margin:0;padding:10px 14px 12px;background:var(--green-bg);border-radius:0 0 10px 10px}
+
+/* 今日の問い */
+.try{background:#fff;border:4px solid var(--orange);border-radius:22px;padding:22px 24px;margin-top:8px}
+.try h2{margin:0 0 10px;font-size:clamp(21px,2.6vw,28px)}
+.try ol{margin:0 0 12px;padding-left:1.5em;font-size:clamp(16px,1.9vw,19px)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res div{border-radius:12px;padding:12px 14px;background:var(--bg)}
+.res b{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.res .ok b{background:var(--green)}
+.res .ng b{background:#d98a1f}
+.res p{margin:4px 0 0}
+
+/* 「読んだ」の記録 */
+.readbox{margin-top:28px;background:var(--paper);border:3px solid var(--blue);border-radius:18px;padding:18px 18px 14px;text-align:center}
+.readbox .rb-t{margin:0 0 10px;font-weight:700;font-size:clamp(16px,1.9vw,19px)}
+.read-toggle{display:inline-block;max-width:100%;font:inherit;font-size:clamp(16px,2vw,20px);font-weight:700;line-height:1.5;padding:12px 22px;border-radius:14px;cursor:pointer;background:var(--blue);border:3px solid var(--blue);color:#fff}
+.read-toggle:hover{filter:brightness(1.06)}
+.read-toggle[aria-pressed="true"]{background:var(--green-bg);border-color:#9fd39a;color:#2e7d32}
+.read-toggle:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.readbox .rb-n{margin:10px 0 0;color:var(--dim);font-size:13px}
+.readbox .rb-back{display:inline-block;margin-top:6px;color:var(--blue);font-weight:700}
+
+/* フッター */
+.next{margin-top:28px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.next b{color:var(--blue)}
+.next .nt{flex:1 1 100%}
+.next .nt small{display:block;color:var(--dim)}
+.fnav{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.fnav a{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--blue);font-weight:700;text-decoration:none}
+.fnav a:hover{background:var(--blue-bg)}
+
+.srcs{margin:8px 0 0;padding-left:1.3em;font-size:15px}
+.srcs li{margin:4px 0;word-break:break-all}
+
+@media (max-width:760px){
+  main{padding:22px 14px 48px}
+  .concl{padding:14px 14px 14px 12px}
+  .steps{grid-template-columns:1fr 1fr;gap:10px}
+  .steps .arw{display:none}
+  .two,.axes,.cmp2,.res{grid-template-columns:1fr}
+  .deep{padding:4px 12px 20px}
+  .deep figure{padding:12px 10px 8px}
+  details.more>summary{padding:14px}
+  details.more>summary small{display:none}
+  .tbl td:first-child,.tbl th:first-child{white-space:normal;width:30%;font-size:14px;word-break:break-all}
+  .check{padding:16px 14px}
+  .try{padding:16px 14px}
+}
+code{font-family:var(--mono);font-size:.92em;background:#f1ece0;border-radius:4px;padding:0 4px;word-break:break-all}
+</style>
+<body>
+<main>
+
+<!-- [必須1] ヘッダー -->
+<p class="topnav"><a href="index.html">← レッスン一覧へ</a></p>
+<p class="eyebrow">2026-12-30（水）｜ 10分ミニレッスン</p>
+<h1>AI の API の「混雑ルール」と「使った分だけの料金」</h1>
+<p class="sub">AI を API で呼ぶときに必ずぶつかる2つの現実、「一定時間に使える量には上限がある」と「料金は使ったトークンの量で決まる」を10分で整理します。</p>
+
+<aside class="rm" aria-label="ロードマップとの対応">
+  <p class="rm-h">🗺️ ロードマップの現在地：<a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">AI ロードマップを開く</a></p>
+  <ul>
+    <li><b>4 / 21　トピック：AI連携 ＞ レートリミット対応・従量課金の仕組み</b><span class="rid">s04-3 / s04-4</span></li>
+  </ul>
+  <small>トピック4「AI連携」の後半2項目です。読んだらロードマップ上の2項目ぶんのセルフチェック（計6問）にチェックを入れられます。</small>
+</aside>
+
+<!-- [必須2] 3行まとめ -->
+<section class="concl" aria-label="結論">
+  <h2>3行まとめ</h2>
+  <ol>
+    <li>AI の API には、<b>1分あたりのリクエスト数やトークン数の上限（レートリミット）</b>があり、超えると「429」というエラーが返ってくる。</li>
+    <li>エラーが出たら<b>すぐ再試行せず、待ち時間を少しずつ伸ばして再試行（バックオフ）</b>し、<b>再試行の回数にも上限</b>を決める。混みそうなら<b>キューに並べて順番に処理</b>する。何もしないと、アクセスが増えた瞬間にシステム中がエラーだらけになる。</li>
+    <li>料金は<b>入力と出力のトークン数に応じた従量課金</b>。基盤を選ぶ段階で「だいたいいくらになるか」を見積もり、<b>予算アラート</b>で想定外の急増に気づけるようにしておく。運用中に削っていく話（19. コスト）とは役割が別。</li>
+  </ol>
+</section>
+
+<!-- [必須3] eli5 パート -->
+<section class="block" aria-label="レートリミットとは">
+  <span class="subtag">4. AI連携 ＞ レートリミット対応</span>
+  <h2><span class="n">1</span>レートリミットは「1分あたりの入場制限」</h2>
+  <div class="two">
+    <div class="panel">
+      <div class="emoji">🎢</div>
+      <div class="t">遊園地の入場制限のようなもの</div>
+      <p>AI の API には、決まった時間の中で受け付ける量に<b>上限</b>がある。</p>
+      <ul>
+        <li>数えるのは<b>リクエストの回数</b>と<b>トークンの量</b>（入力・出力）</li>
+        <li>上限を超えると <b>429</b>（「多すぎます」）というエラーが返る</li>
+      </ul>
+    </div>
+    <div class="panel orange">
+      <div class="emoji">⚡</div>
+      <div class="t">「1分」でも、短い一気押しに注意</div>
+      <p>「1分に60回」は「1秒に1回」のように細かく見張られることがある。</p>
+      <ul>
+        <li>1分の合計が上限内でも、<b>一瞬にまとめて送る</b>とエラーになりうる</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-label="バックオフ">
+  <span class="subtag">4. AI連携 ＞ レートリミット対応</span>
+  <h2><span class="n">2</span>断られたら「少し待つ、もっと待つ」</h2>
+  <div class="axes">
+    <div class="ax">
+      <b>⏳ バックオフ</b>
+      <span>すぐ再試行しない。1秒 → 2秒 → 4秒…と<b>待ち時間を伸ばしながら</b>もう一度送る。</span>
+    </div>
+    <div class="ax">
+      <b>🔢 回数の上限</b>
+      <span>「最大3回まで」のように<b>あきらめる回数</b>を先に決める。永遠に再試行しない。</span>
+    </div>
+    <div class="ax">
+      <b>🚶 キューで並ばせる</b>
+      <span>混みそうなときは、リクエストを<b>行列（キュー）に入れて順番に</b>処理する。</span>
+    </div>
+  </div>
+  <p class="note">対策なしだと、アクセスが増えた瞬間に全員が一斉に再試行し、さらに混んで、<b>システム全体がエラーだらけ</b>になります。</p>
+</section>
+
+<section class="block" aria-label="従量課金">
+  <span class="subtag">4. AI連携 ＞ 従量課金の仕組み</span>
+  <h2><span class="n">3</span>料金は「使ったトークンの量」で決まる</h2>
+  <div class="two">
+    <div class="panel green">
+      <div class="emoji">🚰</div>
+      <div class="t">水道代のような従量課金</div>
+      <p>使えば使うほど料金が増える。月額の定額ではない。</p>
+      <ul>
+        <li><b>入力トークン</b>（送った文章）と<b>出力トークン</b>（AI の答え）で<b>単価が別</b></li>
+        <li>多くのモデルで、出力のほうが単価が高い</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="emoji">🧮</div>
+      <div class="t">選ぶ前に「ざっくり見積もる」</div>
+      <p>1日の呼び出し回数 × 1回のトークン数 × 単価 で、おおよその費用感をつかむ。</p>
+      <ul>
+        <li>あわせて<b>予算アラート</b>を設定し、想定外の急増にすぐ気づけるようにする</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-label="役割のちがい">
+  <span class="subtag">4. AI連携 ＞ 従量課金の仕組み</span>
+  <h2><span class="n">4</span>「選ぶとき」と「運用中」で役割がちがう</h2>
+  <div class="cmp2">
+    <div class="cmpbox good">
+      <h4>🧭 いまの話（4. AI連携）</h4>
+      <ul>
+        <li>基盤やサービスを<b>選ぶ段階</b></li>
+        <li>「そもそもどれくらいかかりそうか」をつかむ</li>
+        <li>急増に気づく予算アラートを<b>最初に</b>置いておく</li>
+      </ul>
+    </div>
+    <div class="cmpbox blue">
+      <h4>🔧 あとで学ぶ話（19. コスト）</h4>
+      <ul>
+        <li>動き始めたあとの<b>運用の段階</b></li>
+        <li>使った量やキャッシュの効き具合を<b>ずっと見張る</b></li>
+        <li>モデルの使い分けなどで<b>減らしていく</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- [必須4] もう一歩くわしく -->
+<details class="more">
+  <summary>もう一歩くわしく <small>図解2つ・用語表・出典</small></summary>
+  <div class="deep">
+
+    <section>
+      <p class="k">4. AI連携 ＞ レートリミット対応</p>
+      <h3>バックオフを時間の流れで見る</h3>
+      <figure>
+        <svg viewBox="0 0 760 220" width="100%" role="img" aria-label="待ち時間を伸ばしながら再試行し、上限回数であきらめる流れ">
+          <text x="16" y="26" font-size="14" fill="#6b6b6b">時間 →</text>
+          <rect x="16" y="50" width="70" height="34" rx="6" fill="#e6effc" stroke="#2f6fd6"/>
+          <text x="51" y="72" font-size="13" text-anchor="middle" fill="#2f6fd6">送る</text>
+          <text x="51" y="104" font-size="12" text-anchor="middle" fill="#c0392b">429</text>
+          <rect x="90" y="58" width="50" height="18" rx="4" fill="#f5f1e8" stroke="#d9d2c3"/>
+          <text x="115" y="72" font-size="11" text-anchor="middle" fill="#6b6b6b">1秒</text>
+          <rect x="144" y="50" width="70" height="34" rx="6" fill="#e6effc" stroke="#2f6fd6"/>
+          <text x="179" y="72" font-size="13" text-anchor="middle" fill="#2f6fd6">再試行1</text>
+          <text x="179" y="104" font-size="12" text-anchor="middle" fill="#c0392b">429</text>
+          <rect x="218" y="58" width="100" height="18" rx="4" fill="#f5f1e8" stroke="#d9d2c3"/>
+          <text x="268" y="72" font-size="11" text-anchor="middle" fill="#6b6b6b">2秒</text>
+          <rect x="322" y="50" width="70" height="34" rx="6" fill="#e6effc" stroke="#2f6fd6"/>
+          <text x="357" y="72" font-size="13" text-anchor="middle" fill="#2f6fd6">再試行2</text>
+          <text x="357" y="104" font-size="12" text-anchor="middle" fill="#c0392b">429</text>
+          <rect x="396" y="58" width="200" height="18" rx="4" fill="#f5f1e8" stroke="#d9d2c3"/>
+          <text x="496" y="72" font-size="11" text-anchor="middle" fill="#6b6b6b">4秒（＋ばらつき）</text>
+          <rect x="600" y="50" width="70" height="34" rx="6" fill="#eef8ec" stroke="#5fb45a"/>
+          <text x="635" y="72" font-size="13" text-anchor="middle" fill="#2e7d32">再試行3</text>
+          <text x="635" y="104" font-size="12" text-anchor="middle" fill="#2e7d32">成功 ✓</text>
+          <rect x="16" y="140" width="728" height="62" rx="10" fill="#fffdf8" stroke="#d9d2c3"/>
+          <text x="32" y="166" font-size="13" fill="#2b2b2b">決めておくこと：①待ち時間の伸ばし方 ②待ち時間の最大値 ③あきらめる回数（例：3回）</text>
+          <text x="32" y="190" font-size="13" fill="#2b2b2b">3回目でもダメなら「あとでもう一度」とエラーを返す ／ キューに戻す</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 1</span>待ち時間を倍々に伸ばす「指数バックオフ」。数字は説明用の例です。</figcaption>
+      </figure>
+      <p>Anthropic の公式ドキュメントでは、Messages API のレートリミットは<strong>1分あたりのリクエスト数（RPM）・入力トークン数（ITPM）・出力トークン数（OTPM）</strong>で測られ、どれかを超えると 429 エラーが返る、と説明されています。上限は「毎分ゼロに戻る」のではなく、<strong>トークンバケット</strong>という方式で少しずつ回復します。また「60 RPM が 1秒に1回として扱われることがある」ので、短い一気押しでもエラーになりえます。429 の応答には、どれだけ待てばよいかを示す <code>retry-after</code> ヘッダーが付くことがあります。</p>
+      <p>AWS の Builders' Library は、再試行のコツとして次をあげています。①すぐに何度も送らず、試すたびに待ち時間を伸ばす（<strong>指数バックオフ</strong>）。②待ち時間が伸びすぎないよう<strong>最大値</strong>を決める。③それでも全員が同じタイミングで再試行すると混雑が続くので、待ち時間に<strong>ランダムなばらつき（ジッター）</strong>を足す。④そして多くの場合、<strong>再試行の回数自体を制限</strong>し、失敗は早めに扱う。</p>
+      <p><b>対処しないとどうなる？</b> 混雑で 429 が出ているところに、すべての処理が待たずに一斉に再試行すると、リクエストがさらに増えて上限を超え続けます。こうして<strong>少しのエラーがシステム全体の障害に広がる</strong>のが最大のリスクです。アクセスが集中しそうな処理（夜間の一括処理など）は、キューに積んで上限に収まる速さで順番に流す設計が向きます。</p>
+      <p><b>注意：</b>429 には「上限を超えた（待てば回復）」のほかに、Anthropic では「月の利用上限に達した（待っても回復しない、<code>retry-after</code> なし）」という種類もあります。エラーの中身を見て、待つべきか止めるべきかを分けます。</p>
+    </section>
+
+    <section>
+      <p class="k">4. AI連携 ＞ 従量課金の仕組み</p>
+      <h3>料金の決まり方と、予算アラートの位置</h3>
+      <figure>
+        <svg viewBox="0 0 760 230" width="100%" role="img" aria-label="入力と出力のトークン数に単価をかけた合計が料金になり、予算アラートで急増に気づく図">
+          <rect x="16" y="30" width="200" height="56" rx="10" fill="#e6effc" stroke="#2f6fd6"/>
+          <text x="116" y="54" font-size="14" font-weight="700" text-anchor="middle" fill="#2f6fd6">入力トークン</text>
+          <text x="116" y="74" font-size="12" text-anchor="middle" fill="#2b2b2b">× 入力の単価</text>
+          <rect x="16" y="104" width="200" height="56" rx="10" fill="#fff4e0" stroke="#f2b13c"/>
+          <text x="116" y="128" font-size="14" font-weight="700" text-anchor="middle" fill="#b26a00">出力トークン</text>
+          <text x="116" y="148" font-size="12" text-anchor="middle" fill="#2b2b2b">× 出力の単価（高め）</text>
+          <line x1="216" y1="58" x2="300" y2="95" stroke="#6b6b6b" stroke-width="2"/>
+          <line x1="216" y1="132" x2="300" y2="100" stroke="#6b6b6b" stroke-width="2"/>
+          <rect x="300" y="70" width="150" height="56" rx="10" fill="#fffdf8" stroke="#6b6b6b"/>
+          <text x="375" y="104" font-size="15" font-weight="700" text-anchor="middle" fill="#2b2b2b">今月の料金</text>
+          <line x1="450" y1="98" x2="520" y2="98" stroke="#5fb45a" stroke-width="2"/>
+          <rect x="520" y="40" width="224" height="116" rx="10" fill="#eef8ec" stroke="#5fb45a"/>
+          <text x="632" y="66" font-size="14" font-weight="700" text-anchor="middle" fill="#2e7d32">予算アラート</text>
+          <text x="632" y="90" font-size="12" text-anchor="middle" fill="#2b2b2b">見積もりの 80% を超えたら通知</text>
+          <text x="632" y="110" font-size="12" text-anchor="middle" fill="#2b2b2b">「このままだと超えそう」でも通知</text>
+          <text x="632" y="136" font-size="12" text-anchor="middle" fill="#6b6b6b">（例：AWS Budgets）</text>
+          <text x="16" y="200" font-size="13" fill="#2b2b2b">見積もり ＝ 1日の呼び出し回数 × 1回あたりのトークン数 × 単価 × 日数</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 2</span>料金は入力と出力で別々に計算して足す。予算アラートは「急に増えた」に早く気づくための見張り役。</figcaption>
+      </figure>
+      <p>Anthropic の料金表（2026-12-30 時点で確認）は、モデルごとに<strong>100万トークンあたりの入力単価と出力単価</strong>を分けて載せています。たとえば Claude Sonnet 5.6 は入力 $2、出力 $10（いずれも100万トークンあたり）です。Amazon Bedrock のオンデマンド料金も、モデルごとに「100万入力トークンあたり」「100万出力トークンあたり」の単価で示されています。</p>
+      <p><b>見積もりの例（仮の利用量）：</b>1日1,000回、1回あたり入力2,000トークン・出力500トークンを Sonnet 5.6 で呼ぶと仮定すると、1日の入力は200万トークンで $4、出力は50万トークンで $5、合計 $9。30日で約 $270 です。利用量は仮の数字なので、自分の想定に置きかえて計算します。単価は変わるので、必ず最新の料金ページで確かめます。</p>
+      <p><b>予算アラートを最初に置く理由：</b>従量課金では、プログラムの不具合（無限に再試行する、同じ処理を何度も呼ぶ等）や急なアクセス増で、気づかないうちに料金がふくらむことがあります。AWS Budgets では月の予算を決め、<strong>実際の金額</strong>と<strong>予測の金額</strong>の両方で通知でき、たとえば予算の80%で知らせる設定ができます。Anthropic の API にも、組織が使える<strong>月の上限額</strong>（spend limit）の仕組みがあります。</p>
+      <p><b>19. コストとの違い：</b>ここでの視点は「基盤を選ぶとき、そもそも費用感はどれくらいか」と「急増に気づく仕掛けを最初に置く」こと。動き出したあとにトークン使用量やキャッシュの効き具合を見張り、モデルの使い分けなどで費用を減らしていくのは、トピック19「コスト」で扱います。</p>
+    </section>
+
+    <section>
+      <p class="k">まとめ</p>
+      <h3>今日の用語表</h3>
+      <table class="tbl">
+        <thead>
+          <tr><th>用語</th><th>ひとことで言うと</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>レートリミット<small>Rate limit</small></td><td>決まった時間の中で受け付けるリクエスト数・トークン数の上限。</td></tr>
+          <tr><td>429</td><td>「リクエストが多すぎます」を表す HTTP のエラー番号。</td></tr>
+          <tr><td>RPM / ITPM / OTPM</td><td>1分あたりのリクエスト数／入力トークン数／出力トークン数。</td></tr>
+          <tr><td>トークンバケット</td><td>使える量が「バケツ」に少しずつたまっていく形の上限の数え方。</td></tr>
+          <tr><td>バックオフ<small>Backoff</small></td><td>失敗したら、待ち時間を伸ばしながら再試行すること。倍々に伸ばすのが指数バックオフ。</td></tr>
+          <tr><td>ジッター<small>Jitter</small></td><td>待ち時間に足すランダムなばらつき。みんなが同時に再試行するのを防ぐ。</td></tr>
+          <tr><td>キュー<small>Queue</small></td><td>処理待ちのリクエストを並べておく行列。順番に取り出して処理する。</td></tr>
+          <tr><td>従量課金</td><td>使った量（AI ではトークン数）に応じて料金が決まる方式。</td></tr>
+          <tr><td>MTok</td><td>100万トークン（Million Tokens）。料金表の単位。</td></tr>
+          <tr><td>予算アラート</td><td>決めた金額に近づいたり超えそうになったりしたら知らせる仕組み（例：AWS Budgets）。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <p class="k">出典</p>
+      <h3>参考にした公式ドキュメント</h3>
+      <ul class="srcs">
+        <li>Anthropic Claude Docs「Rate limits」：<a href="https://platform.claude.com/docs/en/api/rate-limits" target="_blank" rel="noopener">https://platform.claude.com/docs/en/api/rate-limits</a></li>
+        <li>Anthropic Claude Docs「Claude API errors」：<a href="https://platform.claude.com/docs/en/api/errors" target="_blank" rel="noopener">https://platform.claude.com/docs/en/api/errors</a></li>
+        <li>AWS Builders' Library「Timeouts, retries, and backoff with jitter」：<a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/" target="_blank" rel="noopener">https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/</a></li>
+        <li>Anthropic Claude Docs「Pricing」：<a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">https://platform.claude.com/docs/en/about-claude/pricing</a></li>
+        <li>Amazon Bedrock「Pricing」：<a href="https://aws.amazon.com/bedrock/pricing/" target="_blank" rel="noopener">https://aws.amazon.com/bedrock/pricing/</a></li>
+        <li>AWS Cost Management User Guide「Managing your costs with AWS Budgets」：<a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html" target="_blank" rel="noopener">https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html</a></li>
+      </ul>
+    </section>
+
+  </div>
+</details>
+
+<!-- [必須5] セルフチェック -->
+<section class="check" aria-label="セルフチェック">
+  <h2>セルフチェック（計6問）</h2>
+  <p class="lead">ここまでの内容だけで答えられます。答えてみてから折りたたみを開き、OK ならロードマップにチェックを入れましょう。</p>
+
+  <div class="ck-group">
+    <h3>4. AI連携 ＞ レートリミット対応<span class="rid">s04-3</span></h3>
+    <details class="ans">
+      <summary><span class="qn">Q1.</span>レートリミットとは何ですか？</summary>
+      <p><b>模範解答：</b>AI の API が、決まった時間の中で受け付けるリクエストの回数やトークンの量（入力・出力）に設けている上限です。Anthropic の Messages API では1分あたりのリクエスト数・入力トークン数・出力トークン数で測られ、どれかを超えると 429 エラーが返されます。短い時間に一気に送ると、1分の合計が上限内でもエラーになることがあります。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q2.</span>バックオフとは、どんな考え方ですか？</summary>
+      <p><b>模範解答：</b>エラーが返ってきたときにすぐ再試行せず、1秒・2秒・4秒…のように待ち時間を少しずつ伸ばしながら再試行する考え方です。あわせて、待ち時間の最大値と再試行の回数の上限を先に決めておき、それでもだめなら失敗として扱います。みんなが同時に再試行しないよう、待ち時間にランダムなばらつき（ジッター）を足すのも定番です。混雑が予想されるときは、リクエストをキューに積んで順番に処理する設計も有効です。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q3.</span>レートリミットへの対処をしないと、どんなことが起きますか？</summary>
+      <p><b>模範解答：</b>アクセスが増えた瞬間に上限を超えて 429 が出はじめ、待たずに一斉に再試行するとリクエストがさらに増えて混雑が続きます。その結果、少しのエラーが広がって、システム全体がエラーだらけになる（障害になる）おそれがあります。</p>
+    </details>
+  </div>
+
+  <div class="ck-group">
+    <h3>4. AI連携 ＞ 従量課金の仕組み<span class="rid">s04-4</span></h3>
+    <details class="ans">
+      <summary><span class="qn">Q4.</span>AI の API の従量課金は、どんな仕組みですか？</summary>
+      <p><b>模範解答：</b>多くの API は、使ったトークン数に応じて料金がかかります。入力トークン（送った文章）と出力トークン（AI の答え）で単価が別に決まっていて、それぞれ「量 × 単価」を足したものが料金です。定額ではないので、使えば使うほど費用が増えます。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q5.</span>基盤を選ぶ段階で予算アラートを設定しておくのは、なぜですか？</summary>
+      <p><b>模範解答：</b>従量課金では、不具合（無限の再試行など）や急なアクセス増で、気づかないうちに料金がふくらむことがあるからです。選ぶ段階で想定の利用量からおおよその費用を見積もり、その金額をもとに予算アラートを置いておけば、想定外の急増にすぐ気づけます（例：AWS Budgets で実績・予測の両方を通知）。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q6.</span>この話は、トピック19「コスト管理と最適化」とどう役割がちがいますか？</summary>
+      <p><b>模範解答：</b>ここでの話は、基盤やサービスを選ぶ段階で「そもそもどれくらいの費用感になるか」をつかみ、急増に気づく仕掛けを最初に置いておくためのものです。トピック19は、動き出したあとの運用の段階で、トークン使用量やキャッシュの効き具合などを継続的に見張り、モデルの使い分けなどで費用を減らしていくためのものです。</p>
+    </details>
+  </div>
+</section>
+
+<!-- [必須6] 今日の問い -->
+<section class="try" aria-label="今日の問い">
+  <h2>sdpf-spec で試す今日の1問</h2>
+  <ol>
+    <li>sdpf-spec の質問応答に、<strong>「SDPF で外部のサービスや AWS の API を呼ぶところで、呼び出しの上限や混雑（スロットリング）に当たったときの再試行・待ち方・キューでの順番処理について、仕様に決まりは書かれていますか。書かれていればどこか、書かれていなければ、AI の API を呼ぶ機能を足すときに仕様として決めておくべき点は何か。仕様に書かれた事実と、そこからの考えを分けて答えてください」</strong>と聞いてみる。</li>
+  </ol>
+  <div class="res">
+    <div class="ok">
+      <b>こうなれば OK</b>
+      <p>仕様にある再試行やキューの記述（または「書かれていない」こと）が事実として示され、考えの部分で「再試行の回数・待ち時間の伸ばし方・あきらめたあとの扱い」などが決めておく点として挙がっている。</p>
+    </div>
+    <div class="ng">
+      <b>まだつかみにくいとき</b>
+      <p>機能を1つに絞って聞き直すか、「仕様に書かれていることだけ」と条件を足して、事実の部分を確かめてみる。</p>
+    </div>
+  </div>
+</section>
+
+<!-- [必須] 「読んだ」の記録 -->
+<section class="readbox" id="readbox" aria-label="読んだ記録">
+  <p class="rb-t">このレッスンを読み終えたら</p>
+  <button type="button" class="read-toggle" data-lesson-id="2026-12-30" aria-pressed="false">☐ このレッスンを読んだことにする</button>
+  <p class="rb-n">押した記録はこのブラウザだけに保存され、レッスン一覧にも反映されます（もう一度押すと未読に戻ります）。</p>
+  <a class="rb-back" href="index.html">📚 レッスン一覧へ戻る</a>
+</section>
+
+<!-- [必須7] フッター -->
+<div class="next">
+  <div class="nt"><b>次回</b>　5. AIDD ＞ AI駆動開発の全体像・開発アプローチの分類<small>AI と一緒に開発するとはどういうことか、と、進め方のいくつかの型</small></div>
+</div>
+<nav class="fnav" aria-label="フッター">
+  <a href="index.html">📚 レッスン一覧</a>
+  <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">🗺️ ロードマップ</a>
+</nav>
+
+</main>
+
+<script>
+/* 「読んだ」の記録（lessons/index.html と同じ localStorage キー） */
+(function(){
+  var KEY='ai_lessons_read_v1';
+  var btn=document.querySelector('.read-toggle[data-lesson-id]');
+  if(!btn)return;
+  var id=btn.getAttribute('data-lesson-id');
+  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'{}');return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}catch(e){return {};}}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  function render(){
+    var r=load()[id]===true;
+    btn.setAttribute('aria-pressed',r?'true':'false');
+    btn.textContent=r?'✓ 読んだ（クリックで未読に戻す）':'☐ このレッスンを読んだことにする';
+  }
+  btn.addEventListener('click',function(){
+    var st=load();
+    if(st[id]===true){delete st[id];}else{st[id]=true;}
+    save(st);render();
+  });
+  window.addEventListener('pageshow',render);
+  window.addEventListener('storage',function(e){if(!e.key||e.key===KEY)render();});
+  render();
+})();
+</script>
+</body>
+</html>
