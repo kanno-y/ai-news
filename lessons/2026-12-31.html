@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>「AI と一緒に作る」はどこまで広がる？ 開発全体の AI と、3つの進め方（2026-12-31）</title>
+<style>
+:root{
+  --bg:#fbf7ee; --paper:#fffdf8; --ink:#2b2b2b; --dim:#6b6b6b; --line:#d9d2c3;
+  --blue:#2f6fd6; --blue-bg:#e6effc; --orange:#f2b13c; --green:#5fb45a; --green-bg:#eef8ec; --red:#c4472f; --red-bg:#fbeae5;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans CJK JP","Noto Sans JP","Meiryo",sans-serif;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --mono:"Noto Sans Mono CJK JP","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:17px}
+main{max-width:1120px;margin:0 auto;padding:36px 28px 64px}
+img,svg{max-width:100%}
+.eyebrow{margin:0;color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.04em}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.3;margin:6px 0 8px}
+.sub{margin:0 0 24px;font-size:clamp(17px,2vw,21px);color:#4a4a4a}
+
+/* 3行まとめ */
+.concl{background:var(--paper);border:3px solid var(--blue);border-radius:20px;padding:18px 24px 18px 20px;margin:0 0 36px}
+.concl h2{margin:0 0 8px;font-size:18px;color:var(--blue)}
+.concl ol{margin:0;padding-left:1.6em}
+.concl li{font-size:clamp(17px,2vw,21px);font-weight:700;margin:4px 0}
+
+/* eli5 ブロック */
+.block{margin:0 0 30px}
+.block h2{font-size:clamp(21px,2.6vw,28px);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.block h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--orange);color:#fff;font-size:.8em;flex:none}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
+.card{background:#fff;border:4px solid #ffd27a;border-radius:22px;padding:18px 10px;text-align:center;min-width:0}
+.card.blue{border-color:#9ad0ff}
+.card.green{border-color:#a8e6a3}
+.emoji{font-size:clamp(44px,5.5vw,64px);line-height:1.1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",var(--font)}
+.card p{font-size:clamp(15px,1.7vw,19px);font-weight:700;margin:8px 0 0;line-height:1.45}
+.card small{display:block;font-weight:400;color:var(--dim);font-size:14px;margin-top:4px;line-height:1.4}
+.arw{align-self:center;font-size:28px;color:#c79a3a;font-weight:700}
+.note{margin:12px 0 0;font-size:clamp(16px,1.8vw,19px)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#fff;border:4px solid #9ad0ff;border-radius:22px;padding:20px 18px;text-align:center}
+.panel.green{border-color:#a8e6a3}
+.panel.orange{border-color:#ffd27a}
+.panel .emoji{font-size:clamp(42px,4.8vw,56px)}
+.panel .t{font-size:clamp(18px,2.1vw,23px);font-weight:700;margin:6px 0 10px}
+.panel p{font-size:clamp(15px,1.7vw,18px);margin:8px 0 0}
+.panel ul{text-align:left;margin:8px auto 0;padding-left:1.3em;display:inline-block;font-size:clamp(15px,1.7vw,18px)}
+.panel li{margin:4px 0}
+
+.axes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.ax{background:#fff;border:2px solid #b7cdf2;border-radius:14px;padding:14px 12px;text-align:center}
+.ax b{display:block;color:var(--blue);font-size:17px;margin-bottom:4px}
+.ax span{font-size:14px;color:#444;line-height:1.5;display:block}
+
+/* サブトピック見出しタグ */
+.subtag{display:inline-block;margin:0 0 8px;padding:3px 11px;border-radius:999px;background:var(--blue-bg);color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.02em}
+
+/* もう一歩くわしく */
+details.more{margin:40px 0 36px;border:2px solid var(--line);border-radius:16px;background:var(--paper)}
+details.more>summary{cursor:pointer;list-style:none;padding:18px 22px;font-size:clamp(20px,2.4vw,26px);font-weight:700;display:flex;align-items:center;gap:12px;border-radius:14px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▶";font-size:.7em;color:var(--blue);transition:transform .2s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more>summary small{font-weight:400;font-size:.6em;color:var(--dim);margin-left:auto}
+.deep{padding:4px 26px 28px;border-top:1px solid var(--line)}
+.deep section{margin-top:32px}
+.deep .k{margin:0;color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.06em}
+.deep h3{font-family:var(--serif);font-size:clamp(20px,2.3vw,26px);margin:2px 0 12px;line-height:1.4}
+.deep h4{font-size:18px;margin:20px 0 8px}
+.deep p{margin:10px 0;max-width:46em}
+.deep figure{margin:14px 0;background:
+  radial-gradient(circle, #e3ddcf 1px, transparent 1px) 0 0/18px 18px, #f7f3ea;
+  border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
+.deep figcaption{font-size:15px;color:#444;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.fign{font-weight:700;margin-right:.6em;color:var(--dim)}
+.hint{font-size:14px;color:var(--dim)}
+
+/* 比較ボックス */
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.cmpbox{background:#fff;border:1.5px solid #b9b2a3;border-radius:10px;padding:14px 14px;text-align:left}
+.cmpbox.blue{border-color:#9ec0f2;background:#f5f9ff}
+.cmpbox.good{border-color:#9fd39a;background:#f6fbf5}
+.cmpbox h4{margin:0 0 6px;font-size:16px}
+.cmpbox ul{margin:0;padding-left:1.3em;font-size:15px}
+.cmpbox li{margin:4px 0}
+
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;background:#fff;margin-top:10px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{background:#f1ece0}
+.tbl small{display:block;color:var(--dim)}
+
+/* ロードマップ表示 */
+.rm{background:var(--blue-bg);border:2px solid #b7cdf2;border-radius:14px;padding:12px 16px;margin:0 0 22px;font-size:16px}
+.rm .rm-h{font-weight:700;color:var(--blue);margin:0 0 4px;font-size:15px}
+.rm a{color:var(--blue);font-weight:700;word-break:break-all}
+.rm ul{margin:6px 0 0;padding-left:1.3em}
+.rm li{margin:2px 0}
+.rm .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:6px}
+.rm small{display:block;color:var(--dim);margin-top:6px;font-size:13px}
+.topnav{font-size:14px;margin:0 0 10px}
+.topnav a{color:var(--blue)}
+
+/* セルフチェック */
+.check{background:#fff;border:4px solid var(--blue);border-radius:22px;padding:20px 24px;margin:0 0 28px}
+.check>h2{margin:0 0 4px;font-size:clamp(21px,2.6vw,28px)}
+.check>.lead{margin:0 0 12px;color:var(--dim);font-size:15px}
+.ck-group h3{font-size:18px;margin:18px 0 6px;color:var(--blue)}
+.ck-group .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:8px;font-weight:400}
+details.ans{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--paper)}
+details.ans>summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::after{content:"答えを見る ▾";margin-left:auto;flex:none;font-weight:400;font-size:13px;color:var(--blue)}
+details.ans[open]>summary::after{content:"閉じる ▴"}
+details.ans .qn{color:var(--blue);flex:none}
+details.ans p{margin:0;padding:10px 14px 12px;background:var(--green-bg);border-radius:0 0 10px 10px}
+
+/* 今日の問い */
+.try{background:#fff;border:4px solid var(--orange);border-radius:22px;padding:22px 24px;margin-top:8px}
+.try h2{margin:0 0 10px;font-size:clamp(21px,2.6vw,28px)}
+.try ol{margin:0 0 12px;padding-left:1.5em;font-size:clamp(16px,1.9vw,19px)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res div{border-radius:12px;padding:12px 14px;background:var(--bg)}
+.res b{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.res .ok b{background:var(--green)}
+.res .ng b{background:#d98a1f}
+.res p{margin:4px 0 0}
+
+/* 「読んだ」の記録 */
+.readbox{margin-top:28px;background:var(--paper);border:3px solid var(--blue);border-radius:18px;padding:18px 18px 14px;text-align:center}
+.readbox .rb-t{margin:0 0 10px;font-weight:700;font-size:clamp(16px,1.9vw,19px)}
+.read-toggle{display:inline-block;max-width:100%;font:inherit;font-size:clamp(16px,2vw,20px);font-weight:700;line-height:1.5;padding:12px 22px;border-radius:14px;cursor:pointer;background:var(--blue);border:3px solid var(--blue);color:#fff}
+.read-toggle:hover{filter:brightness(1.06)}
+.read-toggle[aria-pressed="true"]{background:var(--green-bg);border-color:#9fd39a;color:#2e7d32}
+.read-toggle:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.readbox .rb-n{margin:10px 0 0;color:var(--dim);font-size:13px}
+.readbox .rb-back{display:inline-block;margin-top:6px;color:var(--blue);font-weight:700}
+
+/* フッター */
+.next{margin-top:28px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.next b{color:var(--blue)}
+.next .nt{flex:1 1 100%}
+.next .nt small{display:block;color:var(--dim)}
+.fnav{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.fnav a{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--blue);font-weight:700;text-decoration:none}
+.fnav a:hover{background:var(--blue-bg)}
+
+.srcs{margin:8px 0 0;padding-left:1.3em;font-size:15px}
+.srcs li{margin:4px 0;word-break:break-all}
+
+@media (max-width:760px){
+  main{padding:22px 14px 48px}
+  .concl{padding:14px 14px 14px 12px}
+  .steps{grid-template-columns:1fr 1fr;gap:10px}
+  .steps .arw{display:none}
+  .two,.axes,.cmp2,.res{grid-template-columns:1fr}
+  .deep{padding:4px 12px 20px}
+  .deep figure{padding:12px 10px 8px}
+  details.more>summary{padding:14px}
+  details.more>summary small{display:none}
+  .tbl td:first-child,.tbl th:first-child{white-space:normal;width:30%;font-size:14px;word-break:break-all}
+  .check{padding:16px 14px}
+  .try{padding:16px 14px}
+}
+code{font-family:var(--mono);font-size:.92em;background:#f1ece0;border-radius:4px;padding:0 4px;word-break:break-all}
+</style>
+<body>
+<main>
+
+<!-- [必須1] ヘッダー -->
+<p class="topnav"><a href="index.html">← レッスン一覧へ</a></p>
+<p class="eyebrow">2026-12-31（木）｜ 10分ミニレッスン</p>
+<h1>「AI と一緒に作る」はどこまで広がる？ 開発全体の AI と、3つの進め方</h1>
+<p class="sub">AI に「コードの続きを書いてもらう」から一歩進んで、開発の流れ全体に AI を入れるとはどういうことか。そして、AI と進めるときの代表的な3つの型と選び方を10分で整理します。</p>
+
+<aside class="rm" aria-label="ロードマップとの対応">
+  <p class="rm-h">🗺️ ロードマップの現在地：<a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">AI ロードマップを開く</a></p>
+  <ul>
+    <li><b>5 / 21　トピック：AIDD ＞ AI駆動開発の全体像・開発アプローチの分類</b><span class="rid">s05-1 / s05-2</span></li>
+  </ul>
+  <small>トピック5「AIDD」の前半2項目です。読んだらロードマップ上の2項目ぶんのセルフチェック（計6問）にチェックを入れられます。</small>
+</aside>
+
+<!-- [必須2] 3行まとめ -->
+<section class="concl" aria-label="結論">
+  <h2>3行まとめ</h2>
+  <ol>
+    <li><b>AI駆動開発（AIDD）</b>は、書きかけのコードの続きを出してもらう<b>「コード補完」だけではなく</b>、企画・設計・実装・テスト・レビュー・運用まで、<b>開発の流れ全体に AI を入れる</b>考え方。</li>
+    <li>入れると、人の時間の使い方が<b>「自分で手を動かす」から「AI に頼む・確かめる・決める」</b>へ移っていく。</li>
+    <li>進め方には3つの型がある：<b>バイブコーディング</b>（会話しながら素早く・個人の試作向き）、<b>エージェンティック開発</b>（大きめの仕事を任せ、AI が計画から確認まで進める）、<b>仕様駆動開発（SDD）</b>（先に仕様を書き、それを基準に作る・チームで品質重視）。<b>仕事の性質と体制で選ぶ</b>。</li>
+  </ol>
+</section>
+
+<!-- [必須3] eli5 パート -->
+<section class="block" aria-label="補完とAIDDの違い">
+  <span class="subtag">5. AIDD ＞ AI駆動開発の全体像</span>
+  <h2><span class="n">1</span>「隣で続きを書く人」と「チーム全体にいる仲間」</h2>
+  <div class="two">
+    <div class="panel">
+      <div class="emoji">⌨️</div>
+      <div class="t">コード補完</div>
+      <p>いま書いている<b>関数やコードのかたまり</b>の続きを提案してくれる。</p>
+      <ul>
+        <li>助けてくれるのは<b>「書く」場面だけ</b></li>
+        <li>流れ全体は、これまでどおり人が回す</li>
+      </ul>
+    </div>
+    <div class="panel green">
+      <div class="emoji">🤝</div>
+      <div class="t">AI駆動開発（AIDD）</div>
+      <p>企画から運用まで、<b>開発のどの工程にも AI が関わる</b>前提で進め方を組み立てる。</p>
+      <ul>
+        <li>「書く」以外の、聞き取り・設計・テスト・レビュー・運用も対象</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-label="工程ごとの例">
+  <span class="subtag">5. AIDD ＞ AI駆動開発の全体像</span>
+  <h2><span class="n">2</span>工程ごとに、AI ができること</h2>
+  <div class="steps">
+    <div class="card"><div class="emoji">💡</div><p>企画・要件<br><small>聞き取りを手伝い、仕様のたたき台を作る</small></p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">📐</div><p>設計<br><small>実装の進め方の案を出す</small></p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">🛠️</div><p>実装<br><small>コードを書く</small></p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">🧪</div><p>テスト<br><small>テストコードを作る</small></p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">🔍</div><p>レビュー<br><small>自分の変更を見直す／PR を先に読む</small></p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">📟</div><p>運用<br><small>ログを分析し、アラートを一次判断する</small></p></div>
+  </div>
+  <p class="note">コード補完が手伝うのは、このうち「実装」の一部だけ。AIDD は6つすべてを AI と組む候補として見ます。</p>
+</section>
+
+<section class="block" aria-label="何が変わるか">
+  <span class="subtag">5. AIDD ＞ AI駆動開発の全体像</span>
+  <h2><span class="n">3</span>入れると、人の時間の使い方が変わる</h2>
+  <div class="axes">
+    <div class="ax">
+      <b>⏪ これまで</b>
+      <span>時間の多くを、<b>自分で書く・自分で調べる</b>作業そのものに使う。</span>
+    </div>
+    <div class="ax">
+      <b>⏩ AIDD では</b>
+      <span>AI に<b>何をしてほしいか伝える</b>、出てきたものを<b>確かめる</b>、どれを採るか<b>決める</b>、に時間を使う。</span>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-label="3つの型">
+  <span class="subtag">5. AIDD ＞ 開発アプローチの分類</span>
+  <h2><span class="n">4</span>AI と進める3つの型</h2>
+  <div class="axes">
+    <div class="ax">
+      <b>🎸 バイブコーディング</b>
+      <span>仕様はゆるいまま、<b>AI と会話をくり返して</b>とにかく早く動くものを作る。<b>速さ重視・個人向き</b>。</span>
+    </div>
+    <div class="ax">
+      <b>🤖 エージェンティック開発</b>
+      <span>AI エージェントに<b>大きめの仕事をまるごと渡し</b>、AI が自分で<b>計画→実行→確認</b>まで進める。</span>
+    </div>
+    <div class="ax">
+      <b>📜 仕様駆動開発（SDD）</b>
+      <span>作る前に<b>仕様を文章にし</b>、それを基準に AI に実装させる。<b>品質と再現性重視・チーム向き</b>。</span>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-label="選び方">
+  <span class="subtag">5. AIDD ＞ 開発アプローチの分類</span>
+  <h2><span class="n">5</span>どれを選ぶ？ 仕事の性質と体制で決める</h2>
+  <div class="two">
+    <div class="panel orange">
+      <div class="emoji">🧭</div>
+      <div class="t">こんなときは…</div>
+      <ul>
+        <li>ひとりで試す・捨ててもよい試作 → <b>バイブコーディング</b></li>
+        <li>大きめの作業を自律的に進めてほしい → <b>エージェンティック開発</b></li>
+        <li>複数人で、品質や「なぜこう作ったか」を追えるようにしたい → <b>SDD</b></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="emoji">🧩</div>
+      <div class="t">混ぜてもいい</div>
+      <p>たとえば「SDD で仕様を固め、実装はエージェントに任せる」のように、<b>組み合わせて使う</b>こともできます。型は排他的なルールではなく、選ぶための目安です。</p>
+    </div>
+  </div>
+</section>
+
+<!-- [必須4] もう一歩くわしく -->
+<details class="more">
+  <summary>もう一歩くわしく <small>図解2つ・用語表・出典</small></summary>
+  <div class="deep">
+
+    <section>
+      <p class="k">5. AIDD ＞ AI駆動開発の全体像</p>
+      <h3>補完の範囲と、AIDD の範囲</h3>
+      <figure>
+        <svg viewBox="0 0 760 230" width="100%" role="img" aria-label="開発の6工程のうち、コード補完は実装の一部だけ、AIDDは全工程を対象にする図">
+          <text x="16" y="24" font-size="13" fill="#6b6b6b">開発の流れ →</text>
+          <g font-size="13" text-anchor="middle">
+            <rect x="16" y="40" width="114" height="44" rx="8" fill="#fffdf8" stroke="#d9d2c3"/><text x="73" y="67" fill="#2b2b2b">企画・要件</text>
+            <rect x="138" y="40" width="114" height="44" rx="8" fill="#fffdf8" stroke="#d9d2c3"/><text x="195" y="67" fill="#2b2b2b">設計</text>
+            <rect x="260" y="40" width="114" height="44" rx="8" fill="#fffdf8" stroke="#d9d2c3"/><text x="317" y="67" fill="#2b2b2b">実装</text>
+            <rect x="382" y="40" width="114" height="44" rx="8" fill="#fffdf8" stroke="#d9d2c3"/><text x="439" y="67" fill="#2b2b2b">テスト</text>
+            <rect x="504" y="40" width="114" height="44" rx="8" fill="#fffdf8" stroke="#d9d2c3"/><text x="561" y="67" fill="#2b2b2b">レビュー</text>
+            <rect x="626" y="40" width="118" height="44" rx="8" fill="#fffdf8" stroke="#d9d2c3"/><text x="685" y="67" fill="#2b2b2b">運用</text>
+          </g>
+          <rect x="280" y="100" width="74" height="30" rx="6" fill="#fff4e0" stroke="#f2b13c"/>
+          <text x="317" y="120" font-size="12" text-anchor="middle" fill="#b26a00">補完</text>
+          <text x="370" y="120" font-size="12" fill="#6b6b6b">← コードを書く場面の一部だけ</text>
+          <rect x="16" y="146" width="728" height="30" rx="6" fill="#eef8ec" stroke="#5fb45a"/>
+          <text x="380" y="166" font-size="13" text-anchor="middle" fill="#2e7d32">AIDD：すべての工程で「AI と組めるところ」を探す</text>
+          <text x="16" y="210" font-size="13" fill="#2b2b2b">人の役目：伝える → 確かめる → 決める（どの工程でも最後は人が判断）</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 1</span>補完は「書く」場面の手助け。AIDD は開発の流れ全体を対象にする。</figcaption>
+      </figure>
+      <p>AWS は2025年7月のブログで、AI を開発に使う今のやり方を、ドキュメント作成・コード補完・テストなど<strong>特定の作業だけを AI に手伝わせるやり方</strong>と、要件から<strong>アプリ全体を人の関与なしに作らせようとするやり方</strong>の2つに分け、どちらも速さと品質の面で物足りないと述べています。そのうえで、AI を開発の流れ全体の「中心の協力者」に置く方法論として <strong>AI-DLC（AI-Driven Development Life Cycle）</strong>を紹介しています。</p>
+      <p>AI-DLC では、<strong>AI が作業計画を作り、分からないことを質問し、人の確認を受けてから実装する</strong>という型を、開発のあらゆる作業でくり返します。大きくは「要件を固める段階」「設計・コード・テストを作る段階」「インフラやデプロイを扱う運用の段階」の3つに分かれ、前の段階で固めた内容が次の段階の材料になります。重要な判断は人にゆだねる、とされています。これは AWS が提案する一つの方法論で、AIDD の唯一の正解ではありませんが、「全工程に AI を入れる」とはどういうことかを考える具体例になります。</p>
+      <p><b>何が変わる？</b> 工程ごとに AI がたたき台やテスト、レビューの下読みを出してくれるようになると、人は<strong>「何を作るか・どれを採るか」を決めることと、AI が出したものが正しいかを確かめること</strong>に時間を使うようになります。逆に言えば、指示があいまいだったり、確かめる力が弱かったりすると、AI の出したものをそのまま通してしまう危険があります。</p>
+    </section>
+
+    <section>
+      <p class="k">5. AIDD ＞ 開発アプローチの分類</p>
+      <h3>3つの型を並べてみる</h3>
+      <figure>
+        <svg viewBox="0 0 760 220" width="100%" role="img" aria-label="仕様の固さと任せる大きさで3つの型を位置づけた図">
+          <line x1="60" y1="190" x2="740" y2="190" stroke="#6b6b6b" stroke-width="2"/>
+          <line x1="60" y1="190" x2="60" y2="20" stroke="#6b6b6b" stroke-width="2"/>
+          <text x="740" y="210" font-size="12" text-anchor="end" fill="#6b6b6b">先に仕様をどれだけ固めるか →</text>
+          <text x="66" y="30" font-size="12" fill="#6b6b6b">↑ AI にまとめて任せる仕事の大きさ</text>
+          <rect x="90" y="120" width="190" height="52" rx="10" fill="#fff4e0" stroke="#f2b13c"/>
+          <text x="185" y="142" font-size="14" font-weight="700" text-anchor="middle" fill="#b26a00">バイブコーディング</text>
+          <text x="185" y="162" font-size="12" text-anchor="middle" fill="#2b2b2b">小さく会話をくり返す</text>
+          <rect x="300" y="44" width="200" height="52" rx="10" fill="#e6effc" stroke="#2f6fd6"/>
+          <text x="400" y="66" font-size="14" font-weight="700" text-anchor="middle" fill="#2f6fd6">エージェンティック開発</text>
+          <text x="400" y="86" font-size="12" text-anchor="middle" fill="#2b2b2b">大きな仕事を自律実行</text>
+          <rect x="530" y="96" width="200" height="52" rx="10" fill="#eef8ec" stroke="#5fb45a"/>
+          <text x="630" y="118" font-size="14" font-weight="700" text-anchor="middle" fill="#2e7d32">仕様駆動開発（SDD）</text>
+          <text x="630" y="138" font-size="12" text-anchor="middle" fill="#2b2b2b">仕様を基準に作る・追える</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 2</span>位置はおおまかなイメージ。実際の仕事では組み合わせて使うことも多い。</figcaption>
+      </figure>
+      <table class="tbl">
+        <thead><tr><th>型</th><th>進め方と向く場面</th></tr></thead>
+        <tbody>
+          <tr><td>バイブコーディング</td><td>やりたいことを伝え、出てきたものを動かし、気になる点をまた伝える…を素早くくり返す。仕様は厳密に決めない。<b>個人の試作・探りながらの作業</b>向き。</td></tr>
+          <tr><td>エージェンティック開発</td><td>AI エージェントに比較的大きなタスクを渡し、AI が自分で調べて計画し、変更し、テストなどで確かめるところまで進める。<b>まとまった作業を任せたいとき</b>向き。</td></tr>
+          <tr><td>仕様駆動開発（SDD）</td><td>実装の前に「何を・なぜ作るか」を仕様として書き、それを基準に計画・タスク分け・実装を進める。<b>複数人で品質や再現性、仕様から実装までの追跡（トレーサビリティ）を大事にしたいとき</b>向き。</td></tr>
+        </tbody>
+      </table>
+      <p><b>バイブコーディング：</b>Google Cloud の解説によると、この言葉は2025年はじめに AI 研究者の Andrej Karpathy さんが言い出したもので、コードを1行ずつ書く代わりに、会話で AI に作らせ・直させる進め方を指します。もっとも振り切った形は「コードがあることすら忘れる」ほど AI を信じる使い方で、<strong>使い捨ての週末プロジェクトのような、速さがいちばん大事な場面</strong>に向くと説明されています。仕事で使う場合は、AI の出したコードを人がレビュー・テストして理解し、最終的な責任を持つ形が必要だとしています。</p>
+      <p><b>エージェンティック開発：</b>たとえば GitHub Copilot は、リポジトリを調べ、変更を計画し、<strong>バックグラウンドで実装</strong>まで進められると説明されています。クラウドの開発環境でファイルを編集し、テストやリンター（コードの書き方チェック）を実行できます。人は細かい1行ずつではなく、まとまった変更（プルリクエストなど）を受け取って確かめる役になります。</p>
+      <p><b>仕様駆動開発（SDD）：</b>GitHub のブログは、「目的を伝えてコードを受け取る」バイブコーディング的なやり方は<strong>試作には便利だが、重要なシステムや既存のコードベースでは当てにしにくい</strong>と述べています。そこで仕様を「みんなが立ち返るよりどころ（信頼できる唯一の情報源）」とし、<strong>Specify（何を・なぜ）→ Plan（技術方針）→ Tasks（小さく確かめられる単位に分ける）→ Implement（実装）</strong>の順に進めるツール（Spec Kit）を公開しています。AWS の Kiro も、要件（requirements.md）・設計（design.md）・タスク（tasks.md）の3つのファイルで仕様を形にし、プロダクト側と開発側の協力に役立つと説明しています。</p>
+      <p><b>どう選ぶか：</b>「捨ててもいいか」「どれくらい大きく任せたいか」「何人で関わり、あとから理由を追う必要があるか」の3点で考えると選びやすくなります。ひとりで捨ててもよい試作ならバイブコーディング、大きく任せたいならエージェンティック開発、チームで品質と追跡が大事なら SDD。1つの仕事の中で、探る段階はバイブコーディング、固まったら SDD、実装はエージェント、と<strong>段階ごとに切り替える</strong>こともできます。</p>
+    </section>
+
+    <section>
+      <p class="k">まとめ</p>
+      <h3>今日の用語表</h3>
+      <table class="tbl">
+        <thead><tr><th>用語</th><th>ひとことで言うと</th></tr></thead>
+        <tbody>
+          <tr><td>AI駆動開発（AIDD）<small>AI-Driven Development</small></td><td>企画から運用まで、開発の流れ全体に AI を組み込む考え方。</td></tr>
+          <tr><td>コード補完</td><td>書いている途中のコードの続きを AI が提案すること。「書く」場面の手助け。</td></tr>
+          <tr><td>AI-DLC</td><td>AWS が提案する、AI を開発全体の中心に置く方法論の名前。</td></tr>
+          <tr><td>バイブコーディング<small>Vibe coding</small></td><td>仕様をゆるくしたまま、AI との会話で素早く作っていく進め方。</td></tr>
+          <tr><td>AI エージェント</td><td>目的を渡すと、自分で計画を立て、道具を使って作業し、結果を確かめる AI。</td></tr>
+          <tr><td>エージェンティック開発<small>Agentic</small></td><td>AI エージェントに大きめの仕事を任せ、計画・実行・確認まで進めてもらう進め方。</td></tr>
+          <tr><td>仕様駆動開発（SDD）<small>Spec-Driven Development</small></td><td>先に仕様を書き、それを基準に AI に作らせる進め方。</td></tr>
+          <tr><td>トレーサビリティ</td><td>「この実装はどの仕様・どの判断から来たか」をあとからたどれること。</td></tr>
+          <tr><td>リンター<small>Linter</small></td><td>コードの書き方や怪しい箇所を自動でチェックする道具。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <p class="k">出典</p>
+      <h3>参考にした資料</h3>
+      <ul class="srcs">
+        <li>AWS DevOps Blog「AI-Driven Development Life Cycle: Reimagining Software Engineering」（2025-07-31）：<a href="https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/" target="_blank" rel="noopener">https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/</a></li>
+        <li>Google Cloud「What is vibe coding?」：<a href="https://cloud.google.com/discover/what-is-vibe-coding" target="_blank" rel="noopener">https://cloud.google.com/discover/what-is-vibe-coding</a></li>
+        <li>The GitHub Blog「Spec-driven development with AI: Get started with a new open source toolkit」（2025-09-02）：<a href="https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/" target="_blank" rel="noopener">https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/</a></li>
+        <li>GitHub Docs「GitHub Copilot on GitHub.com and GitHub Mobile」：<a href="https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-coding-agent" target="_blank" rel="noopener">https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-coding-agent</a></li>
+        <li>Kiro Docs「Specs」：<a href="https://kiro.dev/docs/specs/" target="_blank" rel="noopener">https://kiro.dev/docs/specs/</a></li>
+      </ul>
+    </section>
+
+  </div>
+</details>
+
+<!-- [必須5] セルフチェック -->
+<section class="check" aria-label="セルフチェック">
+  <h2>セルフチェック（計6問）</h2>
+  <p class="lead">ここまでの内容だけで答えられます。答えてみてから折りたたみを開き、OK ならロードマップにチェックを入れましょう。</p>
+
+  <div class="ck-group">
+    <h3>5. AIDD ＞ AI駆動開発の全体像<span class="rid">s05-1</span></h3>
+    <details class="ans">
+      <summary><span class="qn">Q1.</span>AI駆動開発（AIDD）とコード補完は、何がちがいますか？</summary>
+      <p><b>模範解答：</b>コード補完は、いま書いている関数やコードのかたまりの続きを AI が提案するもので、助けるのは「書く」場面の一部だけです。AIDD は、企画・設計・実装・テスト・レビュー・運用という開発の流れ全体に AI を組み込む考え方で、書くこと以外の工程も AI と組む対象にします。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q2.</span>企画から運用までのどの工程で、AI がどう関われますか？ 例をあげてください。</summary>
+      <p><b>模範解答：</b>企画・要件では聞き取りを手伝って仕様のたたき台を作る、設計では実装の進め方の案を出す、実装ではコードを書く、テストではテストコードを作る、レビューでは実装後に自分の変更を AI に見直させたり PR を先に読ませたりする、運用ではログを分析したりアラートの一次判断をさせたりする、などです。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q3.</span>AIDD を取り入れると、何が変わりますか？ 自分の言葉で説明してください。</summary>
+      <p><b>模範解答：</b>人の時間の使い方が変わります。これまでは自分で書く・調べる作業そのものに多くの時間を使っていましたが、AIDD では AI に何をしてほしいか伝える、出てきたものが正しいか確かめる、どれを採るか決める、といったことに時間を使うようになります。そのぶん、指示のはっきりさと確かめる力が大事になります。</p>
+    </details>
+  </div>
+
+  <div class="ck-group">
+    <h3>5. AIDD ＞ 開発アプローチの分類<span class="rid">s05-2</span></h3>
+    <details class="ans">
+      <summary><span class="qn">Q4.</span>バイブコーディングとエージェンティック開発は、どうちがいますか？</summary>
+      <p><b>模範解答：</b>バイブコーディングは、仕様をあまり固めずに AI と会話をくり返し、素早く動くものを作る進め方で、速さ重視・個人の試作向きです。人が小さな単位で何度も指示し、結果を見て直していきます。エージェンティック開発は、AI エージェントに比較的大きなタスクをまとめて渡し、AI が自分で計画・実行・確認（テストなど）まで進める進め方です。人はまとまった変更を受け取って確かめる役になります。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q5.</span>仕様駆動開発（SDD）が役に立つのは、どんな場面ですか？</summary>
+      <p><b>模範解答：</b>複数人で開発していて、品質や再現性、「この実装はどの仕様から来たか」を追えること（トレーサビリティ）を大事にしたい場面です。実装前に仕様を文章にして基準にするので、重要なシステムや既存のコードベースのように、ぶれずに作りたいときに向きます。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q6.</span>仕事の性質によって、どの型を選べばよいですか？</summary>
+      <p><b>模範解答：</b>ひとりで試す・捨ててもよい試作や探りながらの作業ならバイブコーディング、まとまった作業を AI に自律的に進めてほしいならエージェンティック開発、複数人で品質や仕様の追跡を大事にするなら SDD を選びます。「捨ててもいいか」「どれくらい大きく任せたいか」「何人で関わるか」で考え、段階ごとに組み合わせてもかまいません。</p>
+    </details>
+  </div>
+</section>
+
+<!-- [必須6] 今日の問い -->
+<section class="try" aria-label="今日の問い">
+  <h2>sdpf-spec で試す今日の1問</h2>
+  <ol>
+    <li>sdpf-spec の質問応答に、<strong>「SDPF の開発の流れ（要件・仕様 → 設計 → 実装 → テスト → レビュー → 運用）のうち、仕様や設計として文書に残っている工程はどこで、文書が少ない工程はどこですか。AI に仕事を渡すときの材料（仕様駆動開発の“よりどころ”）として見たとき、足りないものは何か。仕様に書かれた事実と、そこからの考えを分けて答えてください」</strong>と聞いてみる。</li>
+  </ol>
+  <div class="res">
+    <div class="ok">
+      <b>こうなれば OK</b>
+      <p>文書になっている工程・なっていない工程が具体的な場所つきで事実として示され、考えの部分で「AI に渡すならここを先に書くとよい」という候補が挙がっている。</p>
+    </div>
+    <div class="ng">
+      <b>まだつかみにくいとき</b>
+      <p>機能を1つに絞って「この機能の仕様と設計はどこに書かれていますか」と聞き直し、事実の部分から確かめてみる。</p>
+    </div>
+  </div>
+</section>
+
+<!-- [必須] 「読んだ」の記録 -->
+<section class="readbox" id="readbox" aria-label="読んだ記録">
+  <p class="rb-t">このレッスンを読み終えたら</p>
+  <button type="button" class="read-toggle" data-lesson-id="2026-12-31" aria-pressed="false">☐ このレッスンを読んだことにする</button>
+  <p class="rb-n">押した記録はこのブラウザだけに保存され、レッスン一覧にも反映されます（もう一度押すと未読に戻ります）。</p>
+  <a class="rb-back" href="index.html">📚 レッスン一覧へ戻る</a>
+</section>
+
+<!-- [必須7] フッター -->
+<div class="next">
+  <div class="nt"><b>次回</b>　5. AIDD ＞ 人間とAIの役割分担・Agentic SDLC<small>人と AI はそれぞれ何を受け持つのか、と、AI が工程をまたいで進める流れ</small></div>
+</div>
+<nav class="fnav" aria-label="フッター">
+  <a href="index.html">📚 レッスン一覧</a>
+  <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">🗺️ ロードマップ</a>
+</nav>
+
+</main>
+<script>
+/* 「読んだ」の記録（lessons/index.html と同じ localStorage キー） */
+(function(){
+  var KEY='ai_lessons_read_v1';
+  var btn=document.querySelector('.read-toggle[data-lesson-id]');
+  if(!btn)return;
+  var id=btn.getAttribute('data-lesson-id');
+  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'{}');return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}catch(e){return {};}}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  function render(){
+    var r=load()[id]===true;
+    btn.setAttribute('aria-pressed',r?'true':'false');
+    btn.textContent=r?'✓ 読んだ（クリックで未読に戻す）':'☐ このレッスンを読んだことにする';
+  }
+  btn.addEventListener('click',function(){
+    var st=load();
+    if(st[id]===true){delete st[id];}else{st[id]=true;}
+    save(st);render();
+  });
+  window.addEventListener('pageshow',render);
+  window.addEventListener('storage',function(e){if(!e.key||e.key===KEY)render();});
+  render();
+})();
+</script>
+</body>
+</html>
