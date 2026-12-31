@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIニュース朝刊 2027-01-01</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--sub:#5b6474;--accent:#2f6fed;--warn:#d9480f}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1e232b;--ink:#e8ebf0;--sub:#9aa3b2;--accent:#6e9bff;--warn:#ff8a5c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+header h1{margin:0;font-size:26px}header p{margin:4px 0 0;color:var(--sub)}
+.lead{background:var(--card);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:24px 0}
+.lead b{color:var(--warn)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{border:1px solid var(--sub);background:transparent;color:var(--ink);border-radius:999px;padding:4px 14px;cursor:pointer;font-size:14px}
+.filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sec{margin:20px 0 10px;font-size:19px}
+.none{color:var(--sub);font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:16px}
+.card{background:var(--card);border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px}
+.tag{font-size:12px;color:var(--sub)}
+.card h2{margin:0;font-size:17px;line-height:1.5}.card p{margin:0}
+.try{background:rgba(47,111,237,.12);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}.try b{color:var(--accent)}
+.cmd{display:flex;gap:8px;align-items:flex-start}.cmd code{flex:1;display:block;white-space:pre-wrap;word-break:break-all;padding:6px 8px}
+.card a{color:var(--accent);font-size:14px;text-decoration:none;margin-top:auto}.card a:hover{text-decoration:underline}
+footer{margin-top:32px;color:var(--sub);font-size:13px}
+.tips{margin-top:40px}.sec-h{font-size:21px;margin:0 0 4px}.sec-sub{margin:0 0 16px;color:var(--sub);font-size:14px}
+code{font-size:.9em;background:rgba(127,127,127,.15);padding:0 4px;border-radius:4px}
+.share{border:1px dashed var(--sub);border-radius:8px;padding:8px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.share-h{font-size:12px;color:var(--sub)}.share-t{margin:0;word-break:break-all}
+.copy{align-self:flex-end;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:6px;padding:2px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
+.copy.done{background:var(--accent);color:#fff}
+.must{color:var(--warn);margin-left:6px;font-weight:600}
+.basic,.work{border-radius:8px;padding:8px 12px;font-size:13.5px}.basic{background:rgba(46,160,67,.12);border-left:3px solid #2ea043}.work{background:rgba(191,135,0,.13);border-left:3px solid #bf8700}.basic b{color:#2ea043}.work b{color:#bf8700}
+</style>
+</head><body><div class="wrap">
+<header><h1>AIニュース朝刊</h1><p class="idx-link" style="margin:4px 0"><a href="../index.html" style="color:inherit;font-size:.9em">過去分の一覧 →</a></p><p>2027年1月1日（金）　ニュース4件・Tips3件</p></header>
+<div class="lead"><b>今日のひとこと</b>　まず「🧭 エージェント活用スキル」の4行を、いつも使うリポジトリの <code>CLAUDE.md</code> に貼り、次の小さな修正でテストの回し方が変わるか見てみましょう。</div>
+<div class="filters" id="f"><button class="on" data-c="all">すべて</button><button data-c="must">⚠️ 要確認</button><button data-c="skill">🧭 エージェント活用スキル</button><button data-c="sec">🔒 セキュリティ</button><button data-c="tool">🛠 ツール活用</button></div>
+
+<section data-s="must"><h3 class="sec">⚠️ 要確認</h3><p class="none">今回は対応が必要な更新はありません。</p></section>
+
+<section data-s="skill"><h3 class="sec">🧭 エージェント活用スキル</h3><div class="grid">
+<article class="card" data-c="skill"><span class="tag">🧭 エージェント活用スキル</span><h2>CLAUDE.md に「どこまで確かめるか」を書き、小さな修正で延々とテストさせない</h2><p>Claude Code チームの記事「Getting the most out of Opus 5.6」（12月21日）は、Opus 5.6 は以前より自分で確認する作業が多く、時間がかかることがあるので、どこまで確認してほしいかを先に伝えるよう勧めています。移行のような危ない変更ではしっかり確かめさせ、小さな修正では止めどきを指示する、という使い分けです。記事には CLAUDE.md にそのまま書ける4行の例が載っています。</p><div class="basic"><b>📘 基礎解説：</b>CLAUDE.md は、Claude Code が毎回最初に読む「このプロジェクトでの約束ごと」を書いたファイルです。エフォート（effort）は、AI がどれだけ時間をかけて考えるかの度合いで、記事では既定の medium から始め、前のモデルで使っていた設定は試し直すよう書かれています。</div><div class="work"><b>💼 仕事との関係：</b>Lambda の小さな修正や Next.js の文言変更ではテストを1回で済ませ、Aurora のマイグレーションや AppSync のスキーマ変更のような危ない変更だけ念入りに確かめさせる、という使い分けを CLAUDE.md に書いておけます。</div><div class="try"><b>👉 やってみる</b>① リポジトリの <code>CLAUDE.md</code> の末尾に、記事の例を次のように日本語にして追加する。② 小さな修正を1つ頼み、テストの実行が「変えた部分で1回、最後に全体で1回」になっているかを見る。③ 長い作業では、記事にある次のプロンプトで、始める前に方針を言わせ、大きな区切りごとに短く報告させる。<div class="cmd"><code id="cmd1">## 確認のしかた
+- 変更した部分のテストを1回だけ実行し、最後に全体のテストを1回実行する。
+- 頼まれない限り、ベンチマーク、新旧の比較、通ったテストの再実行はしない。
+- 頼まれたことだけをする。ほかにやるとよさそうな作業に気づいたら、最後に一覧にして手は付けない。
+- 再現しにくいバグや、マイグレーションのような危ない変更は、必要なだけ確認してよい。</code><button class="copy" data-target="cmd1">コピー</button></div><div class="cmd"><code id="cmd2">始める前に、何をするつもりかを1〜2文で教えてください。作業中は、大きな作業に取りかかるとき、計画を変えるとき、時間のかかる処理を始めるときに、短く報告してください。</code><button class="copy" data-target="cmd2">コピー</button></div></div><a href="https://claude.dev/blog/getting-the-most-out-of-opus-5-6/" target="_blank">claude.dev Blog：Getting the most out of Opus 5.6 ↗</a></article>
+</div></section>
+
+<section data-s="sec"><h3 class="sec">🔒 セキュリティ</h3><div class="grid">
+<article class="card" data-c="sec"><span class="tag">🔒 セキュリティ</span><h2>MCP サーバーは「127.0.0.1 で待ち受けていれば安全」ではない — UI-TARS の事例で手元の MCP を点検する</h2><p>ByteDance の UI-TARS 向け MCP サーバー（<code>@agent-infra/mcp-server-commands</code> など）は、HTTP モードで認証なしにコマンド実行を受け付ける欠陥（CVE-2026-81735）が実際に悪用されました。Corgea のまとめ（12月31日更新）によると、12月30日の修正版 1.2.30 は待ち受け先を <code>127.0.0.1</code> に変えただけで、認証も Host ヘッダーの確認もないため DNS リバインディングの問題は残り、ファイル操作用のサーバーは stdio で動かしても許可フォルダの外に出られる問題（CVE-2026-150238）が未修正です。</p><div class="basic"><b>📘 基礎解説：</b>MCP サーバーは、AI エージェントにファイル操作やコマンド実行などの道具を渡す小さなプログラムです。DNS リバインディングは、悪いWebページがドメイン名の行き先を途中で自分のPC（127.0.0.1）にすり替え、ブラウザを踏み台にして手元のサーバーへ命令を送る攻撃で、待ち受け先を自分のPCだけに絞っても防げません。stdio は、ネットワークを使わずにプログラム同士が標準入出力でやり取りする方式です。</div><div class="work"><b>💼 仕事との関係：</b>Claude Code や Cursor に MCP サーバーを足している開発マシンには AWS の認証情報や SSH 鍵があるので、HTTP で動く MCP サーバーに認証がないと、ブラウザで開いたページからそれらに手が届くおそれがあります。</div><div class="try"><b>👉 やってみる</b>① 次のコマンドで、設定ファイルやグローバルインストールに該当パッケージがないかを探す（見つかったら記事のとおり使用をやめる）。② 待ち受け中のポートを一覧にし、node などで動いている見覚えのない MCP サーバーがないか確かめる。③ 自分で HTTP の MCP サーバーを使うときは、待ち受け先だけでなく「認証があるか」「Host ヘッダーを確認しているか」を README で確かめ、できるものは stdio で動かす。<div class="cmd"><code id="cmd3">grep -nE 'agent-infra|mcp-http-server' ~/.claude.json ~/.cursor/mcp.json .mcp.json .cursor/mcp.json 2&gt;/dev/null; npm ls -g --depth=0 2&gt;/dev/null | grep -E 'agent-infra|mcp-http-server'</code><button class="copy" data-target="cmd3">コピー</button></div><div class="cmd"><code id="cmd4">lsof -nP -iTCP -sTCP:LISTEN | grep -iE 'node|python|bun'</code><button class="copy" data-target="cmd4">コピー</button></div></div><a href="https://corgea.com/research/ui-tars-agent-infra-mcp-server-unauthenticated-rce-cve-2026-81735-december-2026" target="_blank">Corgea：UI-TARS MCP servers: RCE fixed, filesystem escape remains ↗</a></article>
+</div></section>
+
+<section data-s="tool"><h3 class="sec">🛠 ツール活用</h3><div class="grid">
+<article class="card" data-c="tool"><span class="tag">🛠 ツール活用</span><h2>Orca v1.4.329 で、エージェントのファイル編集を承認カードの差分を見てから許可する</h2><p>Orca v1.4.329（12月31日）では、Claude・Codex・OpenCode がファイル編集の許可を求めると、変更の最初の数行が赤と緑の差分で承認カードに出るようになり、<b>Details</b> で全文を見られます。新しいチャットの最初のプロンプトで <code>@</code> からボットを選ぶと、終わった結果をそのボットに送らせることもできます。</p><div class="basic"><b>📘 基礎解説：</b>差分（diff）は、ファイルの「消える行（赤）」と「増える行（緑）」だけを並べた表示です。承認カードは、エージェントが危ないかもしれない操作をする前に「やってよいか」を人に聞く画面です。</div><div class="work"><b>💼 仕事との関係：</b>Orca 経由で Claude Code に IaC や Lambda のコードを直させるとき、何を変えるのかを見ないまま許可してしまう事故を減らせます。</div><div class="try"><b>👉 やってみる</b>① Orca を v1.4.329 以上に更新する。② ネイティブチャットで Claude に、次のような小さな編集を頼み、承認カードに差分が出るか、<b>Details</b> で全文を見られるかを確かめる。③ 差分を読んで、意図しないファイルや行が入っていないかを見てから許可する習慣にする。<div class="cmd"><code id="cmd5">README.md の「セットアップ」の節に、Node.js の必要バージョンを1行だけ追記してください。ほかのファイルは変えないでください。</code><button class="copy" data-target="cmd5">コピー</button></div></div><a href="https://github.com/stablyai/orca/releases/tag/v1.4.329" target="_blank">GitHub：stablyai/orca v1.4.329 ↗</a></article>
+
+<article class="card" data-c="tool"><span class="tag">🛠 ツール活用</span><h2>Orca のワーカーに別モデルでレビューさせ、実装したモデルとは違う目で確かめる</h2><p>Orca v1.4.328（12月30日）のリリースノートは、エージェントにサブタスクを Orca のワーカーへ分けさせ、それぞれ独立した子ワークツリーで、Claude・Codex・Antigravity などのモデルに独立したレビューをさせ、結果を自動で報告させる使い方を紹介しています。同じリリースで、<b>Settings → Agents</b> から ACP レジストリのエージェントや独自の CLI エージェントを追加できるようになりました。</p><div class="basic"><b>📘 基礎解説：</b>ワークツリー（git worktree）は、同じリポジトリを別フォルダに取り出して、複数の作業を互いに邪魔せず進められる Git の機能です。ACP（Agent Client Protocol）は、エディタやツールとAIエージェントをつなぐための共通のやり取りの決まりです。</div><div class="work"><b>💼 仕事との関係：</b>Claude Code に書かせた AppSync のリゾルバーや Next.js のコンポーネントを、別のモデルにレビューさせることで、同じモデルの思い込みで見落とした点に気づきやすくなります。</div><div class="try"><b>👉 やってみる</b>① Orca を v1.4.328 以上に更新する。② 実装が終わったブランチで、Orca のチャットから次のように頼む。③ 返ってきた指摘を、自分で直すか、元のエージェントに渡して直させる。<div class="cmd"><code id="cmd6">このブランチの変更（main との差分）を、Orca のワーカーに子ワークツリーで別モデル（Codex など）を使ってレビューさせてください。観点はバグ、認可漏れ、テスト不足の3つです。ワーカーは指摘だけをし、コードは変えないでください。結果は重要度順の一覧で報告してください。</code><button class="copy" data-target="cmd6">コピー</button></div></div><a href="https://github.com/stablyai/orca/releases/tag/v1.4.328" target="_blank">GitHub：stablyai/orca v1.4.328 ↗</a></article>
+</div></section>
+
+<section class="tips"><h3 class="sec-h">👥 チームに共有したいTips</h3><p class="sec-sub">そのまま Slack 等に貼れる一言付き</p><div class="grid">
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>CLAUDE.md の古い「書き方ルール」を <code>/doctor prompt-audit</code> で見つける</h2><p>Claude Code チームの記事は、「文法を気にするな」のような古い書き方のルールがあると Opus 5.6 の返事が読みにくくなるので消すよう勧め、最新の Claude Code では <code>/doctor prompt-audit</code> がそうしたルールを見つけられると書いています。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share1">CLAUDE.md に昔書いた「文法は気にしなくていい」のような書き方ルールが残っていると、Opus 5.6 の返事が読みにくくなることがあるそうです。最新の Claude Code なら /doctor prompt-audit で見つけられるので、一度試してみてください。 https://claude.dev/blog/getting-the-most-out-of-opus-5-6/</p><button class="copy" data-target="share1">コピー</button></div><a href="https://claude.dev/blog/getting-the-most-out-of-opus-5-6/" target="_blank">claude.dev Blog：Getting the most out of Opus 5.6 ↗</a></article>
+
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>長い作業は「60分くらいを目安に」と時間の目安を伝える</h2><p>同じ記事では、長い作業に「Aim for about 60 minutes」と目安を伝えるとかなり速くなった一方、終わる前に止まるものもあったと書かれています。結果を自分でレビューする作業に向いていて、始める前に所要時間を見積もらせることもできます。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share2">Claude に長い作業を頼むときは「60分くらいを目安に」と伝えると速くなったそうです（途中で止まることもあるので、結果を自分で見る作業向きとのこと）。始める前に所要時間を聞くのもおすすめされていました。 https://claude.dev/blog/getting-the-most-out-of-opus-5-6/</p><button class="copy" data-target="share2">コピー</button></div><a href="https://claude.dev/blog/getting-the-most-out-of-opus-5-6/" target="_blank">claude.dev Blog：Getting the most out of Opus 5.6 ↗</a></article>
+
+<article class="card" data-c="team"><span class="tag">👥 チームTips</span><h2>Orca のボットとの長いチャットは <code>!compact</code> で要約して続ける</h2><p>Orca v1.4.329 のリリースノートによると、チャットアプリの DM で <code>!new</code> を送るとボットの記憶を残したまま会話をやり直せ、Claude や Codex などでは <code>!compact</code> で長い会話を要約して続けられます。Claude では <code>!compact keep the login part</code> のように残したい内容を指定できます。</p><div class="share"><div class="share-h">共有用</div><p class="share-t" id="share3">Orca のボットと長くやり取りしたときは、DM で !compact と送ると会話を要約して続けられます。Claude なら「!compact keep the login part」のように残したい話を指定できるそうです。 https://github.com/stablyai/orca/releases/tag/v1.4.329</p><button class="copy" data-target="share3">コピー</button></div><a href="https://github.com/stablyai/orca/releases/tag/v1.4.329" target="_blank">GitHub：stablyai/orca v1.4.329 ↗</a></article>
+</div></section>
+<footer>出典は各カードのリンク先。数字やバージョンは出典に書かれているものだけを載せています。</footer>
+</div>
+<script>
+document.getElementById('f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+document.querySelectorAll('#f button').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('section[data-s]').forEach(s=>s.style.display=(b.dataset.c==='all'||s.dataset.s===b.dataset.c)?'':'none');});
+</script><script>
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);return ok}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.target).textContent;let ok=false;
+try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true}}catch(e){}
+if(!ok)ok=fallbackCopy(t);b.textContent=ok?'コピーしました':'コピーできませんでした';b.classList.toggle('done',ok);setTimeout(()=>{b.textContent='コピー';b.classList.remove('done')},1800)}));
+</script><p class="idx-link" style="text-align:center;margin:24px 0 32px"><a href="../index.html" style="color:inherit">← 過去分の一覧へ</a></p>
+</body></html>
+== news/2026-12-25.html
+== news/2026-12-28.html
