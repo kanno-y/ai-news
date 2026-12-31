@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>「なぜ・何を」は人、「どう作るか」は AI　役割分担と、工程をまたいで進む AI（Agentic SDLC）（2027-01-01）</title>
+<style>
+:root{
+  --bg:#fbf7ee; --paper:#fffdf8; --ink:#2b2b2b; --dim:#6b6b6b; --line:#d9d2c3;
+  --blue:#2f6fd6; --blue-bg:#e6effc; --orange:#f2b13c; --green:#5fb45a; --green-bg:#eef8ec; --red:#c4472f; --red-bg:#fbeae5;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans CJK JP","Noto Sans JP","Meiryo",sans-serif;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --mono:"Noto Sans Mono CJK JP","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:17px}
+main{max-width:1120px;margin:0 auto;padding:36px 28px 64px}
+img,svg{max-width:100%}
+.eyebrow{margin:0;color:var(--blue);font-weight:700;font-size:15px;letter-spacing:.04em}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.3;margin:6px 0 8px}
+.sub{margin:0 0 24px;font-size:clamp(17px,2vw,21px);color:#4a4a4a}
+
+/* 3行まとめ */
+.concl{background:var(--paper);border:3px solid var(--blue);border-radius:20px;padding:18px 24px 18px 20px;margin:0 0 36px}
+.concl h2{margin:0 0 8px;font-size:18px;color:var(--blue)}
+.concl ol{margin:0;padding-left:1.6em}
+.concl li{font-size:clamp(17px,2vw,21px);font-weight:700;margin:4px 0}
+
+/* eli5 ブロック */
+.block{margin:0 0 30px}
+.block h2{font-size:clamp(21px,2.6vw,28px);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.block h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--orange);color:#fff;font-size:.8em;flex:none}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
+.card{background:#fff;border:4px solid #ffd27a;border-radius:22px;padding:18px 10px;text-align:center;min-width:0}
+.card.blue{border-color:#9ad0ff}
+.card.green{border-color:#a8e6a3}
+.emoji{font-size:clamp(44px,5.5vw,64px);line-height:1.1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",var(--font)}
+.card p{font-size:clamp(15px,1.7vw,19px);font-weight:700;margin:8px 0 0;line-height:1.45}
+.card small{display:block;font-weight:400;color:var(--dim);font-size:14px;margin-top:4px;line-height:1.4}
+.arw{align-self:center;font-size:28px;color:#c79a3a;font-weight:700}
+.note{margin:12px 0 0;font-size:clamp(16px,1.8vw,19px)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#fff;border:4px solid #9ad0ff;border-radius:22px;padding:20px 18px;text-align:center}
+.panel.green{border-color:#a8e6a3}
+.panel.orange{border-color:#ffd27a}
+.panel .emoji{font-size:clamp(42px,4.8vw,56px)}
+.panel .t{font-size:clamp(18px,2.1vw,23px);font-weight:700;margin:6px 0 10px}
+.panel p{font-size:clamp(15px,1.7vw,18px);margin:8px 0 0}
+.panel ul{text-align:left;margin:8px auto 0;padding-left:1.3em;display:inline-block;font-size:clamp(15px,1.7vw,18px)}
+.panel li{margin:4px 0}
+
+.axes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.ax{background:#fff;border:2px solid #b7cdf2;border-radius:14px;padding:14px 12px;text-align:center}
+.ax b{display:block;color:var(--blue);font-size:17px;margin-bottom:4px}
+.ax span{font-size:14px;color:#444;line-height:1.5;display:block}
+
+/* サブトピック見出しタグ */
+.subtag{display:inline-block;margin:0 0 8px;padding:3px 11px;border-radius:999px;background:var(--blue-bg);color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.02em}
+
+/* もう一歩くわしく */
+details.more{margin:40px 0 36px;border:2px solid var(--line);border-radius:16px;background:var(--paper)}
+details.more>summary{cursor:pointer;list-style:none;padding:18px 22px;font-size:clamp(20px,2.4vw,26px);font-weight:700;display:flex;align-items:center;gap:12px;border-radius:14px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▶";font-size:.7em;color:var(--blue);transition:transform .2s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more>summary small{font-weight:400;font-size:.6em;color:var(--dim);margin-left:auto}
+.deep{padding:4px 26px 28px;border-top:1px solid var(--line)}
+.deep section{margin-top:32px}
+.deep .k{margin:0;color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.06em}
+.deep h3{font-family:var(--serif);font-size:clamp(20px,2.3vw,26px);margin:2px 0 12px;line-height:1.4}
+.deep h4{font-size:18px;margin:20px 0 8px}
+.deep p{margin:10px 0;max-width:46em}
+.deep figure{margin:14px 0;background:
+  radial-gradient(circle, #e3ddcf 1px, transparent 1px) 0 0/18px 18px, #f7f3ea;
+  border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px}
+.deep figcaption{font-size:15px;color:#444;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.fign{font-weight:700;margin-right:.6em;color:var(--dim)}
+.hint{font-size:14px;color:var(--dim)}
+
+/* 比較ボックス */
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.cmpbox{background:#fff;border:1.5px solid #b9b2a3;border-radius:10px;padding:14px 14px;text-align:left}
+.cmpbox.blue{border-color:#9ec0f2;background:#f5f9ff}
+.cmpbox.good{border-color:#9fd39a;background:#f6fbf5}
+.cmpbox h4{margin:0 0 6px;font-size:16px}
+.cmpbox ul{margin:0;padding-left:1.3em;font-size:15px}
+.cmpbox li{margin:4px 0}
+
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;background:#fff;margin-top:10px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{background:#f1ece0}
+.tbl small{display:block;color:var(--dim)}
+
+/* ロードマップ表示 */
+.rm{background:var(--blue-bg);border:2px solid #b7cdf2;border-radius:14px;padding:12px 16px;margin:0 0 22px;font-size:16px}
+.rm .rm-h{font-weight:700;color:var(--blue);margin:0 0 4px;font-size:15px}
+.rm a{color:var(--blue);font-weight:700;word-break:break-all}
+.rm ul{margin:6px 0 0;padding-left:1.3em}
+.rm li{margin:2px 0}
+.rm .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:6px}
+.rm small{display:block;color:var(--dim);margin-top:6px;font-size:13px}
+.topnav{font-size:14px;margin:0 0 10px}
+.topnav a{color:var(--blue)}
+
+/* セルフチェック */
+.check{background:#fff;border:4px solid var(--blue);border-radius:22px;padding:20px 24px;margin:0 0 28px}
+.check>h2{margin:0 0 4px;font-size:clamp(21px,2.6vw,28px)}
+.check>.lead{margin:0 0 12px;color:var(--dim);font-size:15px}
+.ck-group h3{font-size:18px;margin:18px 0 6px;color:var(--blue)}
+.ck-group .rid{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:8px;font-weight:400}
+details.ans{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--paper)}
+details.ans>summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::after{content:"答えを見る ▾";margin-left:auto;flex:none;font-weight:400;font-size:13px;color:var(--blue)}
+details.ans[open]>summary::after{content:"閉じる ▴"}
+details.ans .qn{color:var(--blue);flex:none}
+details.ans p{margin:0;padding:10px 14px 12px;background:var(--green-bg);border-radius:0 0 10px 10px}
+
+/* 今日の問い */
+.try{background:#fff;border:4px solid var(--orange);border-radius:22px;padding:22px 24px;margin-top:8px}
+.try h2{margin:0 0 10px;font-size:clamp(21px,2.6vw,28px)}
+.try ol{margin:0 0 12px;padding-left:1.5em;font-size:clamp(16px,1.9vw,19px)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res div{border-radius:12px;padding:12px 14px;background:var(--bg)}
+.res b{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.res .ok b{background:var(--green)}
+.res .ng b{background:#d98a1f}
+.res p{margin:4px 0 0}
+
+/* 「読んだ」の記録 */
+.readbox{margin-top:28px;background:var(--paper);border:3px solid var(--blue);border-radius:18px;padding:18px 18px 14px;text-align:center}
+.readbox .rb-t{margin:0 0 10px;font-weight:700;font-size:clamp(16px,1.9vw,19px)}
+.read-toggle{display:inline-block;max-width:100%;font:inherit;font-size:clamp(16px,2vw,20px);font-weight:700;line-height:1.5;padding:12px 22px;border-radius:14px;cursor:pointer;background:var(--blue);border:3px solid var(--blue);color:#fff}
+.read-toggle:hover{filter:brightness(1.06)}
+.read-toggle[aria-pressed="true"]{background:var(--green-bg);border-color:#9fd39a;color:#2e7d32}
+.read-toggle:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.readbox .rb-n{margin:10px 0 0;color:var(--dim);font-size:13px}
+.readbox .rb-back{display:inline-block;margin-top:6px;color:var(--blue);font-weight:700}
+
+/* フッター */
+.next{margin-top:28px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.next b{color:var(--blue)}
+.next .nt{flex:1 1 100%}
+.next .nt small{display:block;color:var(--dim)}
+.fnav{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.fnav a{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--blue);font-weight:700;text-decoration:none}
+.fnav a:hover{background:var(--blue-bg)}
+
+.srcs{margin:8px 0 0;padding-left:1.3em;font-size:15px}
+.srcs li{margin:4px 0;word-break:break-all}
+
+@media (max-width:760px){
+  main{padding:22px 14px 48px}
+  .concl{padding:14px 14px 14px 12px}
+  .steps{grid-template-columns:1fr 1fr;gap:10px}
+  .steps .arw{display:none}
+  .two,.axes,.cmp2,.res{grid-template-columns:1fr}
+  .deep{padding:4px 12px 20px}
+  .deep figure{padding:12px 10px 8px}
+  details.more>summary{padding:14px}
+  details.more>summary small{display:none}
+  .tbl td:first-child,.tbl th:first-child{white-space:normal;width:30%;font-size:14px;word-break:break-all}
+  .check{padding:16px 14px}
+  .try{padding:16px 14px}
+}
+code{font-family:var(--mono);font-size:.92em;background:#f1ece0;border-radius:4px;padding:0 4px;word-break:break-all}
+</style>
+<body>
+<main>
+
+<!-- [必須1] ヘッダー -->
+<p class="topnav"><a href="index.html">← レッスン一覧へ</a></p>
+<p class="eyebrow">2027-01-01（金）｜ 10分ミニレッスン</p>
+<h1>「なぜ・何を」は人、「どう作るか」は AI　役割分担と、工程をまたいで進む AI（Agentic SDLC）</h1>
+<p class="sub">AI がたくさんコードを書けるようになっても、人がやめてはいけない仕事は何か。そして、AI が設計から実装・テストまでまとめて進めるようになると、レビューはどう変わるのか。10分で整理します。</p>
+
+<aside class="rm" aria-label="ロードマップとの対応">
+  <p class="rm-h">🗺️ ロードマップの現在地：<a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">AI ロードマップを開く</a></p>
+  <ul>
+    <li><b>5 / 21　トピック：AIDD ＞ 人間とAIの役割分担・Agentic SDLC</b><span class="rid">s05-3 / s05-4</span></li>
+  </ul>
+  <small>トピック5「AIDD」の後半2項目です。これでトピック5の4項目がそろいます。読んだらロードマップ上の2項目ぶんのセルフチェック（計6問）にチェックを入れられます。</small>
+</aside>
+
+<!-- [必須2] 3行まとめ -->
+<section class="concl" aria-label="結論">
+  <h2>3行まとめ</h2>
+  <ol>
+    <li>役割分担の基本：<b>人は「なぜ作るか（Why）」「何を作るか（What）」を決めてレビューする</b>。<b>AI は「どう作るか（How）」を実行する</b>。</li>
+    <li>AI がどれだけ自分で進めても、<b>採用する・リリースする判断と、問題が起きたときの責任は人</b>にある。だから AI の出したものが Why / What に合っているかの<b>確認（レビュー）は省けない</b>。</li>
+    <li><b>Agentic SDLC</b>（エージェント型の開発サイクル）では、AI が設計・実装・テストを<b>人の細かい指示なしにまたいで進め</b>、最後に<b>PR（変更のまとまり）</b>を人が見る。レビューは「1行ずつ」から「PR として妥当か・AI の判断は正しいか」を見る形へ移っていく。</li>
+  </ol>
+</section>
+
+<!-- [必須3] eli5 パート -->
+<section class="block" aria-label="WhyWhatとHow">
+  <span class="subtag">5. AIDD ＞ 人間とAIの役割分担</span>
+  <h2><span class="n">1</span>旅行にたとえると：行き先は人、道順は AI</h2>
+  <div class="two">
+    <div class="panel green">
+      <div class="emoji">🧭</div>
+      <div class="t">人の担当：Why / What</div>
+      <p><b>なぜ</b>行くのか、<b>どこへ</b>行くのかを決める。</p>
+      <ul>
+        <li>開発なら「なぜこの機能が要るか」「何を作るか」</li>
+        <li>できあがったものが、その目的に合っているかを<b>確かめる</b></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="emoji">🗺️</div>
+      <div class="t">AI の担当：How</div>
+      <p>決まった行き先への<b>道順を考えて、運転する</b>。</p>
+      <ul>
+        <li>開発なら「どう実装するか」を考え、コードやテストを書く</li>
+        <li>手段の部分は任せてよい</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">AI に「どこへ行くか」まで決めさせると、とても上手に<b>違う場所</b>へ着くことがあります。</p>
+</section>
+
+<section class="block" aria-label="最終責任">
+  <span class="subtag">5. AIDD ＞ 人間とAIの役割分担</span>
+  <h2><span class="n">2</span>最後の「はい、これで行こう」は人が言う</h2>
+  <div class="steps">
+    <div class="card"><div class="emoji">🤖</div><p>AI が作る<br><small>設計案・コード・テスト</small></p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">🔍</div><p>人が確かめる<br><small>Why / What に合っている？</small></p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">✅</div><p>人が決める<br><small>採用する？ リリースする？</small></p></div>
+    <div class="arw">→</div>
+    <div class="card"><div class="emoji">🙋</div><p>責任も人<br><small>問題が起きたら人が対応</small></p></div>
+  </div>
+  <p class="note">実務では「AI がそう言ったから」で通さない、ということ。<b>レビューの工程は飛ばさない</b>。</p>
+</section>
+
+<section class="block" aria-label="AgenticSDLC">
+  <span class="subtag">5. AIDD ＞ Agentic SDLC</span>
+  <h2><span class="n">3</span>工程ごとに止まる流れ → AI がまとめて走る流れ</h2>
+  <div class="axes">
+    <div class="ax">
+      <b>⏪ これまで</b>
+      <span>設計 → 👀人 → 実装 → 👀人 → テスト → 👀人。<b>工程の切れ目ごとに人が見て、次を指示</b>する。</span>
+    </div>
+    <div class="ax">
+      <b>⏩ Agentic SDLC</b>
+      <span>AI が <b>設計 → 実装 → テスト をまとめて進め</b>、できた<b>PR（変更のまとまり）</b>を最後に 👀人 が確認する。</span>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-label="レビューの変化">
+  <span class="subtag">5. AIDD ＞ Agentic SDLC</span>
+  <h2><span class="n">4</span>レビューは「虫めがね」から「地図」へ</h2>
+  <div class="two">
+    <div class="panel">
+      <div class="emoji">🔎</div>
+      <div class="t">これまでのレビュー</div>
+      <p><b>1行ずつ</b>、書き方や細かいミスを追う。</p>
+    </div>
+    <div class="panel green">
+      <div class="emoji">🗺️</div>
+      <div class="t">これからのレビュー</div>
+      <p><b>PR まるごと</b>で「この変更は目的に合う？ AI の設計判断は妥当？」を見わたす。</p>
+    </div>
+  </div>
+  <p class="note">細部を見なくてよい、ではありません。テストや自動チェックに細部を任せ、人は<b>判断の正しさ</b>に目を使う、という重心の移動です。</p>
+</section>
+
+<!-- [必須4] もう一歩くわしく -->
+<details class="more">
+  <summary>もう一歩くわしく <small>図解2つ・用語表・出典</small></summary>
+  <div class="deep">
+
+    <section>
+      <p class="k">5. AIDD ＞ 人間とAIの役割分担</p>
+      <h3>Why / What / How の3段と、確認のループ</h3>
+      <figure>
+        <svg viewBox="0 0 760 250" width="100%" role="img" aria-label="Why と What は人、How は AI。AI の成果物は人のレビューで Why/What と照合され、採用とリリースは人が決める図">
+          <rect x="16" y="20" width="330" height="56" rx="10" fill="#eef8ec" stroke="#5fb45a"/>
+          <text x="181" y="44" font-size="15" font-weight="700" text-anchor="middle" fill="#2e7d32">Why（なぜ作るか）</text>
+          <text x="181" y="64" font-size="12" text-anchor="middle" fill="#2b2b2b">目的・解きたい困りごと</text>
+          <rect x="16" y="90" width="330" height="56" rx="10" fill="#eef8ec" stroke="#5fb45a"/>
+          <text x="181" y="114" font-size="15" font-weight="700" text-anchor="middle" fill="#2e7d32">What（何を作るか）</text>
+          <text x="181" y="134" font-size="12" text-anchor="middle" fill="#2b2b2b">要件・仕様・受け入れ条件</text>
+          <rect x="16" y="160" width="330" height="56" rx="10" fill="#e6effc" stroke="#2f6fd6"/>
+          <text x="181" y="184" font-size="15" font-weight="700" text-anchor="middle" fill="#2f6fd6">How（どう作るか）</text>
+          <text x="181" y="204" font-size="12" text-anchor="middle" fill="#2b2b2b">実装方法・コード・テスト</text>
+          <text x="360" y="88" font-size="13" fill="#2e7d32">👤 人が決める</text>
+          <text x="360" y="194" font-size="13" fill="#2f6fd6">🤖 AI が実行</text>
+          <rect x="500" y="90" width="244" height="70" rx="10" fill="#fff4e0" stroke="#f2b13c"/>
+          <text x="622" y="116" font-size="14" font-weight="700" text-anchor="middle" fill="#b26a00">👤 レビュー</text>
+          <text x="622" y="138" font-size="12" text-anchor="middle" fill="#2b2b2b">成果物を Why / What と照らす</text>
+          <path d="M460 190 C 560 200, 610 190, 622 164" fill="none" stroke="#6b6b6b" stroke-width="1.5" marker-end="url(#ar1)"/>
+          <path d="M622 86 C 610 40, 560 40, 460 50" fill="none" stroke="#6b6b6b" stroke-width="1.5" marker-end="url(#ar1)"/>
+          <text x="560" y="34" font-size="12" text-anchor="middle" fill="#6b6b6b">合わなければ差し戻す</text>
+          <text x="16" y="240" font-size="13" fill="#2b2b2b">採用・リリースの判断と、問題が起きたときの責任 ＝ 人</text>
+          <defs><marker id="ar1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b6b6b"/></marker></defs>
+        </svg>
+        <figcaption><span class="fign">Fig. 1</span>上の2段（Why / What）は人、下の段（How）は AI。AI の成果物はレビューで上の2段と照らし合わせる。</figcaption>
+      </figure>
+      <p><b>なぜこの分け方？</b> AWS が提案する開発方法論 AI-DLC では、AI が作業計画を作り、分からない点を質問し、<strong>重要な判断は人にゆだねる</strong>としています。その理由として、ビジネス上の要件や背景を理解して判断できるのは人だけだから、と説明しています。また AI は人の確認（承認）を受けてから実装する、という流れをくり返します。「なぜ・何を」は事業や利用者の事情と結びついているので、人が持つべき判断だ、ということです。</p>
+      <p><b>「最終責任は人」が実務で意味すること：</b></p>
+      <ul>
+        <li>AI の提案を<strong>そのまま信じて通さない</strong>。GitHub の公式ドキュメントも、Copilot は誤ったコードやセキュリティ上の弱点を含むコードを出すことがあるので、本番で使う前にレビューとテストをするよう求めています。</li>
+        <li>AI が作った設計や実装が、<strong>もともとの Why / What に合っているか</strong>を人が必ず確認する。動くコードでも、目的からずれていれば不採用です。</li>
+        <li>だから<strong>レビュー工程は省略しない</strong>。急いでいるときほど「AI がやったから大丈夫」と飛ばしたくなりますが、そこが事故の入口です。</li>
+      </ul>
+      <p><b>任せてよい判断・人がする判断の境目の考え方：</b>迷ったら「その判断を変えると、<strong>目的や作るものが変わるか</strong>」で考えます。</p>
+      <table class="tbl">
+        <thead><tr><th>AI に任せてよい（How）</th><th>人が決める（Why / What）</th></tr></thead>
+        <tbody>
+          <tr><td>関数の分け方、変数名、ループの書き方</td><td>そもそもこの機能を作るか、誰のためか</td></tr>
+          <tr><td>決まった仕様を満たすテストコードの作成</td><td>何ができたら「完成」とするか（受け入れ条件）</td></tr>
+          <tr><td>同じ結果になるリファクタリング（中身の整理）</td><td>仕様の解釈が分かれるときにどちらを採るか</td></tr>
+          <tr><td>ライブラリの使い方の調べもの</td><td>この変更を採用するか、いつリリースするか</td></tr>
+        </tbody>
+      </table>
+      <p>手段のつもりでも、セキュリティ・費用・利用者への影響など<strong>目的に関わる結果を変える選択</strong>になったら、それは人が判断する側に入ります。</p>
+    </section>
+
+    <section>
+      <p class="k">5. AIDD ＞ Agentic SDLC</p>
+      <h3>従来の流れと Agentic SDLC を並べる</h3>
+      <figure>
+        <svg viewBox="0 0 760 220" width="100%" role="img" aria-label="従来は工程ごとに人が確認する。Agentic SDLC は AI が設計・実装・テストを続けて進め、最後に PR を人が確認する図">
+          <text x="16" y="24" font-size="13" font-weight="700" fill="#2b2b2b">従来</text>
+          <g font-size="13" text-anchor="middle">
+            <rect x="16" y="36" width="100" height="40" rx="8" fill="#fffdf8" stroke="#d9d2c3"/><text x="66" y="61" fill="#2b2b2b">設計</text>
+            <rect x="136" y="36" width="70" height="40" rx="8" fill="#eef8ec" stroke="#5fb45a"/><text x="171" y="61" fill="#2e7d32">👤確認</text>
+            <rect x="226" y="36" width="100" height="40" rx="8" fill="#fffdf8" stroke="#d9d2c3"/><text x="276" y="61" fill="#2b2b2b">実装</text>
+            <rect x="346" y="36" width="70" height="40" rx="8" fill="#eef8ec" stroke="#5fb45a"/><text x="381" y="61" fill="#2e7d32">👤確認</text>
+            <rect x="436" y="36" width="100" height="40" rx="8" fill="#fffdf8" stroke="#d9d2c3"/><text x="486" y="61" fill="#2b2b2b">テスト</text>
+            <rect x="556" y="36" width="70" height="40" rx="8" fill="#eef8ec" stroke="#5fb45a"/><text x="591" y="61" fill="#2e7d32">👤確認</text>
+          </g>
+          <text x="16" y="104" font-size="12" fill="#6b6b6b">工程の切れ目ごとに人が見て、次の指示を出す</text>
+          <text x="16" y="140" font-size="13" font-weight="700" fill="#2b2b2b">Agentic SDLC</text>
+          <rect x="16" y="152" width="520" height="40" rx="8" fill="#e6effc" stroke="#2f6fd6"/>
+          <text x="276" y="177" font-size="13" text-anchor="middle" fill="#2f6fd6">🤖 AI が 設計 → 実装 → テスト を続けて進める</text>
+          <rect x="556" y="152" width="188" height="40" rx="8" fill="#fff4e0" stroke="#f2b13c"/>
+          <text x="650" y="177" font-size="13" text-anchor="middle" fill="#b26a00">👤 PR をまとめて確認</text>
+        </svg>
+        <figcaption><span class="fign">Fig. 2</span>人の確認が「工程ごと」から「変更のまとまり（PR）ごと」へ。</figcaption>
+      </figure>
+      <p><b>何がちがう？</b> 従来は工程の合間に人のレビューと指示が入りました。Agentic SDLC は、AI エージェントが<strong>複数の工程を、人の細かい指示を毎回はさまずに自分でまたいで</strong>進め、結果を PR という形で人に渡す、という開発サイクルの流れ（潮流）です。たとえば GitHub Copilot は、リポジトリを調べて変更を計画し、<strong>バックグラウンドで実装</strong>まで進め、クラウドの開発環境でファイル編集・テスト・リンター（書き方チェック）を実行できると説明されています。1つのタスクにつき1つの PR を作る形です。</p>
+      <p><b>なぜレビューの単位が「行」から「PR」へ？</b></p>
+      <ul>
+        <li>AI は一度にまとまった量の変更を出すので、<strong>すべての行を人が同じ速さで追うのは現実的でなくなる</strong>。</li>
+        <li>途中の工程を人が見ていないぶん、<strong>「この変更全体は目的に合っているか」という単位で見ないと判断できない</strong>。1行ずつ正しくても、全体として違うものを作っていることがありうる。</li>
+        <li>書き方や細かな不具合は、テスト・リンター・AI によるレビューなどの<strong>自動チェックが受け持てる部分が増えた</strong>（GitHub には PR を AI がレビューする Copilot code review もあります）。</li>
+      </ul>
+      <p><b>人のレビューの役割はどう変わる？</b> 実装の細部を追う役から、<strong>AI がした意思決定や設計判断が妥当かを俯瞰（全体を見わたすこと）して判断する役</strong>へ移っていきます。見るポイントは「この PR は Why / What に合うか」「なぜこの設計を選んだのか、別の選び方はなかったか」「影響範囲は想定どおりか」など。GitHub のドキュメントでも、エージェントの作業記録（セッションログ）で何をしたかは追えるが、<strong>ログは自分のレビューやテストの代わりにはならない</strong>とされています。つまり、1つ目のサブトピックの「最終責任は人」は、Agentic SDLC でもそのままです。</p>
+    </section>
+
+    <section>
+      <p class="k">まとめ</p>
+      <h3>今日の用語表</h3>
+      <table class="tbl">
+        <thead><tr><th>用語</th><th>ひとことで言うと</th></tr></thead>
+        <tbody>
+          <tr><td>Why / What / How</td><td>なぜ作るか・何を作るか・どう作るか。前の2つは人、最後は AI が担うのが基本。</td></tr>
+          <tr><td>最終責任</td><td>採用・リリースを決め、問題が起きたら対応する責任。AI ではなく人にある。</td></tr>
+          <tr><td>レビュー</td><td>できたものを、目的や仕様に照らして確かめること。</td></tr>
+          <tr><td>SDLC<small>Software Development Life Cycle</small></td><td>ソフトウェア開発の一連の流れ（要件 → 設計 → 実装 → テスト → リリース → 運用）。</td></tr>
+          <tr><td>Agentic SDLC</td><td>AI エージェントが複数の工程を自分でまたいで進め、人は結果の PR を確認する開発サイクル。</td></tr>
+          <tr><td>PR（プルリクエスト）</td><td>「この変更を取り込んでください」という変更のまとまり。レビューの単位になる。</td></tr>
+          <tr><td>俯瞰的なレビュー</td><td>細部ではなく、変更全体と AI の判断の妥当性を見わたして確かめること。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h3>参考にした資料</h3>
+      <ul class="srcs">
+        <li>AWS DevOps Blog「AI-Driven Development Life Cycle: Reimagining Software Engineering」（2025-07-31）：<a href="https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/" target="_blank" rel="noopener">https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/</a></li>
+        <li>GitHub Docs「GitHub Copilot on GitHub.com and GitHub Mobile」：<a href="https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-coding-agent" target="_blank" rel="noopener">https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-coding-agent</a></li>
+      </ul>
+    </section>
+
+  </div>
+</details>
+
+<!-- [必須5] セルフチェック -->
+<section class="check" aria-label="セルフチェック">
+  <h2>セルフチェック（計6問）</h2>
+  <p class="lead">ここまでの内容だけで答えられます。答えてみてから折りたたみを開き、OK ならロードマップにチェックを入れましょう。</p>
+
+  <div class="ck-group">
+    <h3>5. AIDD ＞ 人間とAIの役割分担<span class="rid">s05-3</span></h3>
+    <details class="ans">
+      <summary><span class="qn">Q1.</span>人と AI の役割分担を「Why / What」と「How」という言葉で説明してください。</summary>
+      <p><b>模範解答：</b>人は「なぜ作るか（Why）」「何を作るか（What）」という意思決定と、できたもののレビューを担います。AI は「どう作るか（How）」、つまり実装方法を考えてコードやテストを書く実行の部分を担います。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q2.</span>「最終的な責任は人にある」とは、実務ではどういうことですか？</summary>
+      <p><b>模範解答：</b>AI がどれだけ自分で作っても、成果物を採用するか・リリースするかを決めるのも、問題が起きたときに責任を負うのも人だということです。そのため AI の提案をそのまま信じて通さず、AI が作った設計や実装が本来の Why / What に合っているかを人が必ず確認します。レビューの工程は省略しません。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q3.</span>AI に任せてよい判断と、人がするべき判断の境目はどう考えればよいですか？</summary>
+      <p><b>模範解答：</b>「どう実装するか」という手段の判断（関数の分け方、決まった仕様を満たすテストの書き方、同じ結果になるリファクタリングなど）は AI に任せてよいです。「そもそも何を、なぜ作るか」、完成の条件、仕様の解釈、採用・リリースの判断は人がします。迷ったら「その判断を変えると目的や作るものが変わるか」で考え、セキュリティや費用、利用者への影響など目的に関わる選択は人の側に入れます。</p>
+    </details>
+  </div>
+
+  <div class="ck-group">
+    <h3>5. AIDD ＞ Agentic SDLC<span class="rid">s05-4</span></h3>
+    <details class="ans">
+      <summary><span class="qn">Q4.</span>Agentic SDLC は、これまでの開発の流れと何がちがいますか？</summary>
+      <p><b>模範解答：</b>これまでは設計・実装・テストなど工程の合間ごとに人がレビューして次を指示していました。Agentic SDLC では、AI エージェントが人の細かい指示を毎回はさまずに複数の工程を自分でまたいで進め、できあがった変更のまとまり（PR）を人が確認します。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q5.</span>レビューの単位が「1行ずつ」から「PR ごと」へ変わるのはなぜですか？</summary>
+      <p><b>模範解答：</b>AI が一連の工程をまとめて進め、一度にまとまった量の変更を出すので、途中を人が見ていないぶん、変更全体が目的に合っているかという単位で見ないと判断できないからです。すべての行を人が同じ速さで追うのも現実的でなくなり、書き方などの細部はテストや自動チェックに任せられる部分が増えています。そのため「1つの PR・1つの変更セットとして妥当か」を確認するレビューになります。</p>
+    </details>
+    <details class="ans">
+      <summary><span class="qn">Q6.</span>Agentic SDLC が進むと、人のレビューの役割はどう変わると考えられますか？</summary>
+      <p><b>模範解答：</b>実装の細部を1つずつ追う役から、AI が行った意思決定や設計判断が妥当かを全体を見わたして判断する役へ移っていきます。「この PR は Why / What に合うか」「その設計を選んだ理由は妥当か」「影響範囲は想定どおりか」を見ます。作業ログがあってもレビューやテストの代わりにはならず、最終責任が人にあることは変わりません。</p>
+    </details>
+  </div>
+</section>
+
+<!-- [必須6] 今日の問い -->
+<section class="try" aria-label="今日の問い">
+  <h2>sdpf-spec で試す今日の1問</h2>
+  <ol>
+    <li>sdpf-spec の質問応答に、<strong>「SDPF の機能を1つ例にして、その機能の『なぜ作るか（目的）』『何を作るか（要件・受け入れ条件）』『どう作るか（実装方針）』が、仕様のどこにどう書かれているかを分けて示してください。もし AI エージェントがこの機能の変更 PR を出してきたら、レビューで妥当かを判断するよりどころになる記述はどれですか。仕様に書かれた事実と、そこからの考えを分けて答えてください」</strong>と聞いてみる。</li>
+  </ol>
+  <div class="res">
+    <div class="ok">
+      <b>こうなれば OK</b>
+      <p>Why / What / How がそれぞれ具体的な場所つきで示され、「PR を見るときはこの目的・この条件に合っているかを見る」という基準が、事実と考えに分かれて挙がっている。</p>
+    </div>
+    <div class="ng">
+      <b>まだつかみにくいとき</b>
+      <p>「この機能の目的はどこに書かれていますか」とまず Why だけを聞き、書かれていなければ、それ自体が「人が決めて書いておくべきところ」の発見だと考えてみる。</p>
+    </div>
+  </div>
+</section>
+
+<!-- [必須] 「読んだ」の記録 -->
+<section class="readbox" id="readbox" aria-label="読んだ記録">
+  <p class="rb-t">このレッスンを読み終えたら</p>
+  <button type="button" class="read-toggle" data-lesson-id="2027-01-01" aria-pressed="false">☐ このレッスンを読んだことにする</button>
+  <p class="rb-n">押した記録はこのブラウザだけに保存され、レッスン一覧にも反映されます（もう一度押すと未読に戻ります）。</p>
+  <a class="rb-back" href="index.html">📚 レッスン一覧へ戻る</a>
+</section>
+
+<!-- [必須7] フッター -->
+<div class="next">
+  <div class="nt"><b>次回</b>　6. 実践手順 ＞ 初期タスクの選び方・ツール導入と初期設定<small>最初に AI に任せる仕事の選び方と、ツールと設定ファイルの始め方</small></div>
+</div>
+<nav class="fnav" aria-label="フッター">
+  <a href="index.html">📚 レッスン一覧</a>
+  <a href="https://kokosyna.com/roadmap/1561b645-a651-4fde-91cf-b8c2f99d458f/ai" target="_blank" rel="noopener">🗺️ ロードマップ</a>
+</nav>
+
+</main>
+<script>
+/* 「読んだ」の記録（lessons/index.html と同じ localStorage キー） */
+(function(){
+  var KEY='ai_lessons_read_v1';
+  var btn=document.querySelector('.read-toggle[data-lesson-id]');
+  if(!btn)return;
+  var id=btn.getAttribute('data-lesson-id');
+  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'{}');return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}catch(e){return {};}}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  function render(){
+    var r=load()[id]===true;
+    btn.setAttribute('aria-pressed',r?'true':'false');
+    btn.textContent=r?'✓ 読んだ（クリックで未読に戻す）':'☐ このレッスンを読んだことにする';
+  }
+  btn.addEventListener('click',function(){
+    var st=load();
+    if(st[id]===true){delete st[id];}else{st[id]=true;}
+    save(st);render();
+  });
+  window.addEventListener('pageshow',render);
+  window.addEventListener('storage',function(e){if(!e.key||e.key===KEY)render();});
+  render();
+})();
+</script>
+</body>
+</html>
